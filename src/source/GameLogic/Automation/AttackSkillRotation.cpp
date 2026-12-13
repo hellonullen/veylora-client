@@ -40,8 +40,7 @@ bool IsValidSkill(uint32_t skill)
 
 bool IsAutomaticSlot(const ConfigData& config, int slot)
 {
-    return IsValidSkill(config.aiSkill[slot]) &&
-           (slot == 0 || !(config.aiSkillCondition[slot] & (MUHelper::ON_TIMER | MUHelper::ON_CONDITION)));
+    return slot == 0 && IsValidSkill(config.aiSkill[slot]);
 }
 
 bool IsConditionMet(uint32_t condition, std::size_t nearby, std::size_t attacking)
