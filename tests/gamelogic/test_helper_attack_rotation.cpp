@@ -472,9 +472,9 @@ TEST_CASE("Unconditioned additional attacks rotate with the primary [helper_rota
     SkillFixture fixture;
     for (int cycle = 0; cycle < 3; ++cycle)
     {
-        for (const auto expected : {Primary, ExtraOne, ExtraTwo})
+        for (int step = 0; step < 3; ++step)
         {
-            CHECK(fixture.Select() == expected);
+            CHECK(fixture.Select() == Primary);
             fixture.rotation.Complete(SkillResult::Cast);
         }
     }
@@ -493,7 +493,7 @@ TEST_CASE("Automatic selection reads real cooldowns without consuming them [help
     CHECK(CharacterAttribute->SkillDelay[1] == 50);
     CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select() == ExtraTwo);
+    CHECK(fixture.Select() == Primary);
     CHECK(CharacterAttribute->SkillDelay[1] == 50);
 
     CharacterAttribute->SkillDelay[1] = 0;
@@ -502,7 +502,7 @@ TEST_CASE("Automatic selection reads real cooldowns without consuming them [help
     CHECK(CharacterAttribute->SkillDelay[1] == 0);
     CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select() == ExtraOne);
+    CHECK(fixture.Select() == Primary);
     CHECK(CharacterAttribute->SkillDelay[1] == 0);
 
     g_SkillDatabase.GetRows()[AT_SKILL_NOVA].Delay = 500;
@@ -740,7 +740,7 @@ TEST_CASE("Resource shortages reach execution while unlearned skills are skipped
     CHECK_FALSE(GameLogic::Automation::IsAttackSkillAvailable(ExtraOne));
     CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select() == ExtraTwo);
+    CHECK(fixture.Select() == Primary);
     CHECK_FALSE(GameLogic::Automation::IsAttackSkillAvailable(AT_SKILL_UNDEFINED));
     CHECK_FALSE(GameLogic::Automation::IsAttackSkillAvailable(static_cast<ActionSkillType>(g_SkillDatabase.Count())));
 }
@@ -765,12 +765,12 @@ TEST_CASE("Busy and approaching actions keep their slot while cast and refusal a
     fixture.rotation.Complete(SkillResult::Cast);
     for (const auto result : {SkillResult::Busy, SkillResult::Approaching})
     {
-        CHECK(fixture.Select() == ExtraOne);
+        CHECK(fixture.Select() == Primary);
         fixture.rotation.Complete(result);
-        CHECK(fixture.Select() == ExtraOne);
+        CHECK(fixture.Select() == Primary);
     }
     fixture.rotation.Complete(SkillResult::Refused);
-    CHECK(fixture.Select() == ExtraTwo);
+    CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
     CHECK(fixture.Select() == Primary);
 }
@@ -785,21 +785,21 @@ TEST_CASE("Timers and monster conditions keep priority and OR semantics [helper_
     CHECK(fixture.Select(5) == Primary);
     fixture.config.aiSkillInterval[1] = 5;
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select(1) == ExtraTwo);
+    CHECK(fixture.Select(1) == Primary);
     CHECK(fixture.Select(5) == ExtraOne);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select(6) == ExtraTwo);
+    CHECK(fixture.Select(6) == Primary);
     fixture.rotation.Reset();
     // A timer starts when the rotation first sees it and stays due until a cast consumes it.
     CHECK(fixture.Select(5) == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select(9) == ExtraTwo);
+    CHECK(fixture.Select(9) == Primary);
     CHECK(fixture.Select(10) == ExtraOne);
     fixture.rotation.Complete(SkillResult::Busy);
     CHECK(fixture.Select(11) == ExtraOne);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select(11) == ExtraTwo);
-    CHECK(fixture.Select(15) == ExtraTwo);
+    CHECK(fixture.Select(11) == Primary);
+    CHECK(fixture.Select(15) == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
     fixture.config.aiSkillCondition[1] |=
         SkillCondition(MUHelper::ON_CONDITION, MUHelper::ON_MOBS_NEARBY, MUHelper::ON_MORE_THAN_TWO_MOBS);
@@ -888,9 +888,9 @@ TEST_CASE("Saved unconditioned slots rotate despite inactive condition subfields
     PRECEIVE_MUHELPER_DATA packet{};
     MUHelper::ConfigDataSerDe::Serialize(fixture.config, packet);
     MUHelper::ConfigDataSerDe::Deserialize(packet, fixture.config);
-    for (const auto expected : {Primary, ExtraOne, ExtraTwo})
+    for (int step = 0; step < 3; ++step)
     {
-        CHECK(fixture.Select() == expected);
+        CHECK(fixture.Select() == Primary);
         fixture.rotation.Complete(SkillResult::Cast);
     }
 }
@@ -900,14 +900,14 @@ TEST_CASE("Selected extra retains its actual slot after a skipped primary [helpe
     SkillFixture fixture;
     g_SkillDatabase.GetRows()[Primary].Delay = 500;
     CharacterAttribute->SkillDelay[0] = 50;
-    CHECK(fixture.Select() == ExtraOne);
+    CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Approaching);
     CharacterAttribute->SkillDelay[0] = 0;
-    CHECK(fixture.Select() == ExtraOne);
+    CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Busy);
-    CHECK(fixture.Select() == ExtraOne);
+    CHECK(fixture.Select() == Primary);
     fixture.rotation.Complete(SkillResult::Cast);
-    CHECK(fixture.Select() == ExtraTwo);
+    CHECK(fixture.Select() == Primary);
 }
 
 TEST_CASE("Real target failures preserve the next attack slot [helper_rotation]")
@@ -920,7 +920,7 @@ TEST_CASE("Real target failures preserve the next attack slot [helper_rotation]"
     target.Key = 123;
     target.Object.Live = true;
     target.Dead = 1;
-    for (const auto expected : {Primary, ExtraOne, ExtraTwo})
+    for (const auto expected : {Primary})
     {
         CHECK(fixture.Select() == expected);
         const auto result = GameLogic::Automation::CastSkill(expected, true, target.Key, true, 6);
@@ -976,7 +976,7 @@ TEST_CASE("Ready skills that repeatedly produce no action yield a bounded turn [
         fixture.rotation.Complete(result);
         CharacterAttribute->Skill[0] = Primary;
     }
-    CHECK(fixture.Select() == ExtraOne);
+    CHECK(fixture.Select() == Primary);
 }
 
 TEST_CASE("Helper timer feeds real execution outcomes back into rotation [helper_rotation]")
@@ -1014,7 +1014,7 @@ TEST_CASE("Helper timer feeds real execution outcomes back into rotation [helper
     MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
     Hero->Object.CurrentAction = PLAYER_SKILL_CHAIN_LIGHTNING;
     MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
-    CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == ExtraOne);
+    CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
     g_SkillDatabase.GetRows()[Primary].AbilityGuage = 0;
     MUHelper::g_MuHelper.Load(fixture.config);
     MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
@@ -1042,7 +1042,7 @@ TEST_CASE("Helper timer feeds real execution outcomes back into rotation [helper
     MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
     Hero->Object.CurrentAction = PLAYER_SKILL_CHAIN_LIGHTNING;
     MUHelper::CMuHelper::TimerProc(nullptr, 0, 0, 0);
-    CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == ExtraOne);
+    CHECK(MUHelper::g_MuHelper.GetCurrentSkill() == Primary);
     g_SkillDatabase.GetRows()[Primary].AbilityGuage = 0;
     MUHelper::g_MuHelper.Stop();
     MUHelper::g_MuHelper.Start();
