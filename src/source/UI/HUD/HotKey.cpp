@@ -283,7 +283,7 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         return false;
     }
-    else if (mu::ui::window::IsPress(VK_TAB) == true && gMapManager.InBattleCastle() == true && battleCastle::IsBattleCastleStart() == true)
+    else if (mu::ui::window::IsPress(VK_TAB) && gMapManager.InBattleCastle() && battleCastle::IsBattleCastleStart())
     {
         g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_SIEGEWARFARE);
         PlayBuffer(SOUND_CLICK01);
