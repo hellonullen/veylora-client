@@ -14,6 +14,7 @@ from ci_job_annotations import REQUEST_ERRORS, api_headers, fetch_json
 
 
 UPSTREAM_REPOSITORY = "sven-n/MuMain"
+RELEASE_REPOSITORIES = {UPSTREAM_REPOSITORY, "hellonullen/MuMain"}
 MAIN_REF = "refs/heads/main"
 RELEASE_EVENTS = {"schedule", "workflow_dispatch"}
 DATA_PREFIXES = ("src/bin/Data/", "src/bin/fonts/")
@@ -73,7 +74,7 @@ def needs_native_build(paths):
 def build_plan(event_name, ref, repository, event, paths):
     if event_name in RELEASE_EVENTS and ref != MAIN_REF:
         raise ValueError("Run scheduled/manual release builds from main only")
-    release = event_name in RELEASE_EVENTS and repository == UPSTREAM_REPOSITORY
+    release = event_name in RELEASE_EVENTS and repository in RELEASE_REPOSITORIES
     if release and event_name == "schedule":
         release = scheduled_release_needed()
     pull_request = event_name == "pull_request"

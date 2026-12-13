@@ -287,10 +287,14 @@ namespace MUHelper
 
         _targetsLock.unlock();
 
-        // Only an attack on the hero may redirect combat; a sighting must not.
+        // Only an attack on the hero may redirect combat when no live target is currently engaged.
         if (bIsAttacking && m_config.bUseSelfDefense && IsMonster(pTarget) && !IsTargetCoolingDown(iTargetId))
         {
-            m_iCurrentTarget = iTargetId;
+            const CHARACTER* pCurrent = m_iCurrentTarget != -1 ? FindCharacterByKey(m_iCurrentTarget) : nullptr;
+            if (!pCurrent || pCurrent->Dead > 0 || !pCurrent->Object.Live)
+            {
+                m_iCurrentTarget = iTargetId;
+            }
         }
     }
 
