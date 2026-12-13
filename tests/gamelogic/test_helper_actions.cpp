@@ -271,7 +271,7 @@ TEST_CASE("Blocked loot and return paths still submit successful cast actions [h
     REQUIRE(submittedCasts.size() == TicksThroughReturn);
     for (int tick = 0; tick < TicksThroughReturn; ++tick)
     {
-        CHECK(submittedCasts[tick].first == (tick % 2 == 0 ? Primary : Extra));
+        CHECK(submittedCasts[tick].first == Primary);
         CHECK(submittedCasts[tick].second == 123);
     }
     CHECK(pickupAttempts == std::vector<int>{DropSlot, DropSlot});
