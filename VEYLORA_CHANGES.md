@@ -1,0 +1,44 @@
+# Veylora MU Client Özelleştirmeleri ve Güncelleme Rehberi
+
+> [!CAUTION]
+> **ÖNEMLİ UYARI:** Upstream `sven-n/MuMain` reposundan güncelleme çekerken veya yeni `Main.exe` derlemesini Patch CDN'e (`/home/veyloramu/htdocs/veyloramu.com/patch/`) atarken **ASLA `Data/` klasörünün üzerine topluca yazmayın**. Özel kanatlarımız (Wings), harita yamalarımız, X-Shop scripti ve option JSON dosyaları yalnızca Patch CDN tarafındaki `Data/` klasöründe tutulmaktadır.
+
+---
+
+## 1. Kaynak Kodda (`Main.exe` / CI) Değiştirilen Dosyalar
+Bu dosyalar bu private repoda (`hellonullen/veylora-client`, `main` dalı) commitli durumdadır:
+
+| Dosya | Yapılan Değişiklik |
+|---|---|
+| `src/source/UI/HUD/HotKey.cpp` (satır ~286) | Loren Deep haritasında Castle Siege savaşı dışındayken `Tab` tuşuyla normal mini-map açılmasını sağlar (`InBattleCastle() && battleCastle::IsBattleCastleStart()`). |
+| `src/source/MUHelper/MuHelper.cpp` (satır ~290-299) | MU Helper'ın başka bir canavardan hasar alınca mevcut canlı hedefi bırakmadan önce onu öldürmesini sağlar. |
+| `scripts/ci_build_plan.py` | Private repo (`hellonullen/veylora-client`) üzerinde de `workflow_dispatch` ile Windows `Main.exe` release artifact'ının üretilmesini sağlar. |
+| `VEYLORA_CHANGES.md` | Tüm client ve `Data/` özelleştirmelerini takip eden bu doküman. |
+
+---
+
+## 2. Patch CDN (`Data/`) Özelleştirmeleri — Üzerine Yazılmayacaklar!
+Bu dosyalar `Main.exe` GitHub Actions (`no-data` artifact) dışında, doğrudan `/home/veyloramu/htdocs/veyloramu.com/patch/Data/` altında tutulur (ve `MuMain` CTest snapshot testleri bozulmaması için `Option.json`/`Wings.json` git reposuna konmaz):
+
+- **Özel Kanatlar / 3D Modeller / Dokular (`Data/Item/`, `Data/Player/`, vb.):**
+  - Sunucuya özel eklenen tüm 4. seviye, 5. seviye ve özel seri kanat görselleri/modelleri (`Data/` içinde).
+- **`Data/Items/Options/Option.json` & `Data/Items/Options/Wings.json`:**
+  - `+28` / `%7` Jewel of Life (7 kademe) iyileşme ve ek seçenek gösterimi desteği.
+- **`Data/InGameShopScript/512.2012.084/IBSPackage.txt`:**
+  - X-Shop içinde yalnızca çalışan 22 paketi listeleyen filtrelenmiş script (bozuk paketler ve Summoner/RF Card kaldırıldı).
+- **`Data/World31/mini_map.OZT`:**
+  - Loren Deep için `Tab` mini-map dosyası.
+- **`Data/World7/EncTerrain7.att` & `Data/World7/mini_map.OZT`:**
+  - Arena 11 kabininin gerçek 3D kapı direkleri (`type=9`) arasından giriş kapılarının açılmış haritası (tel çitler `type=10` kapalı, sunucu `GameMapDefinition.TerrainData` ile 0-fark senkron) ve doğru `X <-> Y` ekseninde üretilmiş Arena `Tab` mini-map'i.
+
+---
+
+## 3. Upstream (`sven-n/MuMain`) Güncellemesi Nasıl Güvenle Çekilir?
+1. Yeni güncellemeyi upstream'den çekip **merge** edin (dosyaları ezmeden):
+   ```bash
+   cd /games/mu-online/mumain-src
+   git fetch upstream
+   git merge upstream/main
+   ```
+2. Eğer `HotKey.cpp`, `MuHelper.cpp` veya `ci_build_plan.py` içinde çakışma çıkarsa yukarıdaki özelleştirmelerimizi koruyarak çözün.
+3. GitHub Actions'tan (`workflow_dispatch`) yeni build alıp **yalnızca `Main.exe` dosyasını** çıkarın, `/home/veyloramu/htdocs/veyloramu.com/patch/Main.exe` üzerine kopyalayın (kesinlikle `Data/` klasörüne dokunmayın) ve `/games/mu-online/update-patch.sh` çalıştırın.
