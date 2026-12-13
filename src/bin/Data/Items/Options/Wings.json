@@ -14,7 +14,7 @@
       "openMu": {"id": "00000083-c000-0000-0000-000000000000", "name": "Wings of Elf Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"}
       ]
     },
     {
@@ -30,7 +30,7 @@
       "openMu": {"id": "00000083-c001-0000-0000-000000000000", "name": "Wings of Heaven Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"}
+        {"number": 0, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"}
       ]
     },
     {
@@ -46,7 +46,7 @@
       "openMu": {"id": "00000083-c002-0000-0000-000000000000", "name": "Wings of Satan Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"}
+        {"number": 0, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"}
       ]
     },
     {
@@ -62,7 +62,7 @@
       "openMu": {"id": "00000083-c029-0000-0000-000000000000", "name": "Wings of Curse Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"}
+        {"number": 0, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"}
       ]
     },
     {
@@ -78,8 +78,8 @@
       "openMu": {"id": "00000083-c003-0000-0000-000000000000", "name": "Wings of Spirits Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 2, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 0, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"}
+        {"number": 2, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 0, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"}
       ]
     },
     {
@@ -95,8 +95,8 @@
       "openMu": {"id": "00000083-c004-0000-0000-000000000000", "name": "Wings of Soul Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 2, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 2, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"}
       ]
     },
     {
@@ -112,8 +112,8 @@
       "openMu": {"id": "00000083-c005-0000-0000-000000000000", "name": "Wings of Dragon Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 2, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 2, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"}
       ]
     },
     {
@@ -129,8 +129,8 @@
       "openMu": {"id": "00000083-c006-0000-0000-000000000000", "name": "Wings of Darkness Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"},
-        {"number": 2, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"}
+        {"number": 0, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"},
+        {"number": 2, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"}
       ]
     },
     {
@@ -146,8 +146,8 @@
       "openMu": {"id": "00000083-c02a-0000-0000-000000000000", "name": "Wings of Despair Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "curseBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalCurseDamage"},
-        {"number": 2, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"}
+        {"number": 0, "attribute": "curseBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalCurseDamage"},
+        {"number": 2, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"}
       ]
     },
     {
@@ -163,8 +163,8 @@
       "openMu": {"id": "00000083-c031-0000-0000-000000000000", "name": "Cape of Fighter Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 2, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 2, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"}
       ]
     },
     {
@@ -180,7 +180,7 @@
       "openMu": {"id": "00000083-d01e-0000-0000-000000000000", "name": "Cape of Lord Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"}
+        {"number": 0, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"}
       ]
     },
     {
@@ -196,9 +196,9 @@
       "openMu": {"id": "00000083-c024-0000-0000-000000000000", "name": "Wing of Storm Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"},
-        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDefense"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"},
+        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16]}, "text": "additionalDefense"}
       ]
     },
     {
@@ -214,9 +214,9 @@
       "openMu": {"id": "00000083-c025-0000-0000-000000000000", "name": "Wing of Eternal Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"},
-        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDefense"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"},
+        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16]}, "text": "additionalDefense"}
       ]
     },
     {
@@ -232,9 +232,9 @@
       "openMu": {"id": "00000083-c026-0000-0000-000000000000", "name": "Wing of Illusion Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"},
-        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDefense"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"},
+        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16]}, "text": "additionalDefense"}
       ]
     },
     {
@@ -250,9 +250,9 @@
       "openMu": {"id": "00000083-c027-0000-0000-000000000000", "name": "Wing of Ruin Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"},
-        {"number": 2, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"},
+        {"number": 2, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"}
       ]
     },
     {
@@ -268,9 +268,9 @@
       "openMu": {"id": "00000083-c028-0000-0000-000000000000", "name": "Cape of Emperor Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"},
-        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDefense"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"},
+        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16]}, "text": "additionalDefense"}
       ]
     },
     {
@@ -286,9 +286,9 @@
       "openMu": {"id": "00000083-c02b-0000-0000-000000000000", "name": "Wing of Dimension Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalWizardryDamage"},
-        {"number": 2, "attribute": "curseBaseDmg", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalCurseDamage"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "wizardryBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalWizardryDamage"},
+        {"number": 2, "attribute": "curseBaseDmg", "add": {"values": [4, 8, 12, 16]}, "text": "additionalCurseDamage"}
       ]
     },
     {
@@ -304,9 +304,9 @@
       "openMu": {"id": "00000083-c032-0000-0000-000000000000", "name": "Cape of Overrule Options"},
       "server": {"addsRandomly": true, "addChance": 0.25, "maximumOptionsPerItem": 1},
       "options": [
-        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4, 5, 6, 7]}, "text": "automaticHpRecovery"},
-        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDamage"},
-        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16, 20, 24, 28]}, "text": "additionalDefense"}
+        {"number": 0, "attribute": "healthRecoveryMultiplier", "percent": {"values": [1, 2, 3, 4]}, "text": "automaticHpRecovery"},
+        {"number": 3, "attribute": "physicalBaseDmg", "addFinal": {"values": [4, 8, 12, 16]}, "text": "additionalDamage"},
+        {"number": 2, "attribute": "defenseBase", "add": {"values": [4, 8, 12, 16]}, "text": "additionalDefense"}
       ]
     },
     {
