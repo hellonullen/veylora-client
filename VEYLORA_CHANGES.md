@@ -13,6 +13,7 @@ Bu dosyalar bu private repoda (`hellonullen/veylora-client`, `main` dalı) commi
 | `src/source/UI/HUD/HotKey.cpp` (satır ~286) | Loren Deep haritasında Castle Siege savaşı dışındayken `Tab` tuşuyla normal mini-map açılmasını sağlar (`InBattleCastle() && battleCastle::IsBattleCastleStart()`). |
 | `src/source/MUHelper/MuHelper.cpp` (satır ~290-299) | MU Helper'ın başka bir canavardan hasar alınca mevcut canlı hedefi bırakmadan önce onu öldürmesini sağlar. |
 | `src/source/GameLogic/Automation/AttackSkillRotation.cpp` (`IsAutomaticSlot`) | MU Helper Activation Skill 1 ve 2 (`slot == 1, 2`) yalnızca `Delay` veya `Con` tiklerinden biri işaretli ve tetiklendiğinde kullanılır; tik işaretli değilse otomatik rotasyona sokulmaz. |
+| `src/source/GameLogic/Items/MixMgr.cpp` (`EvaluateMixItems`) | 380 PvP (pembe opsiyon) Chaos Machine kontrolünü `RequireLevel >= 380` yanında `ItemAddOptioninfo` üzerinden de tanır; böylece eşyaların Level şartı kaldırılsa bile 380 PvP opsiyon basımı çalışır. |
 | `scripts/ci_build_plan.py` | Private repo (`hellonullen/veylora-client`) üzerinde de `workflow_dispatch` ile Windows `Main.exe` release artifact'ının üretilmesini sağlar. |
 | `VEYLORA_CHANGES.md` | Tüm client ve `Data/` özelleştirmelerini takip eden bu doküman. |
 
