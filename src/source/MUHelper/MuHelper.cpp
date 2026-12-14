@@ -397,7 +397,8 @@ namespace MUHelper
             }
 
             int iDistance = ComputeDistanceFromTarget(pTarget);
-            if (iDistance <= iMinDistance)
+            if (iDistance <= iMinDistance &&
+                ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance)
             {
                 iMinDistance = iDistance;
                 iClosestMonsterId = iMonsterId;
@@ -476,7 +477,8 @@ namespace MUHelper
         }
 
         const bool bCounterAttack = m_config.bLongRangeCounterAttack && m_setTargetsAttacking.count(iTargetId) > 0;
-        return bCounterAttack || ComputeDistanceFromTarget(pTarget) <= m_iHuntingDistance;
+        return bCounterAttack ||
+               ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
     }
 
     int CMuHelper::ActivatePet()
@@ -1163,8 +1165,9 @@ namespace MUHelper
             int iItemX = (int)(Items[iItemId].Object.Position[0] / TERRAIN_SCALE);
             int iItemY = (int)(Items[iItemId].Object.Position[1] / TERRAIN_SCALE);
 
-            int iDistance = ComputeDistanceBetween({ Hero->PositionX, Hero->PositionY }, { iItemX, iItemY });
-            if (iDistance <= iMinDistance)
+            int iDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, {iItemX, iItemY});
+            if (iDistance <= iMinDistance &&
+                ComputeDistanceBetween(m_posOriginal, {iItemX, iItemY}) <= m_iObtainingDistance)
             {
                 iMinDistance = iDistance;
                 iClosestItemId = iItemId;
