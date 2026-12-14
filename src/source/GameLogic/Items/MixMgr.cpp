@@ -171,8 +171,10 @@ void CMixItem::SetItem(ITEM* pItem, DWORD dwMixValue)
             break;
         }
     }
-    if (pItem->ExcellentFlags > 0) m_dwSpecialItem |= RCP_SP_EXCELLENT;
-    if (pItem->RequireLevel >= 380 || (g_pItemAddOptioninfo != nullptr && pItem->Type >= ITEM_SWORD && pItem->Type <= ITEM_BOOTS + MAX_ITEM_INDEX - 1 &&
+    if (pItem->ExcellentFlags > 0)
+        m_dwSpecialItem |= RCP_SP_EXCELLENT;
+    const bool isEquipRange = pItem->Type >= ITEM_SWORD && pItem->Type <= ITEM_BOOTS + MAX_ITEM_INDEX - 1;
+    if (pItem->RequireLevel >= 380 || (isEquipRange && g_pItemAddOptioninfo != nullptr &&
                                        g_pItemAddOptioninfo->GetItemAddOtioninfo(pItem->Type).m_byOption1 != 0))
     {
         m_dwSpecialItem |= RCP_SP_ADD380ITEM;
