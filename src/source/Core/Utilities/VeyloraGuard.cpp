@@ -181,9 +181,13 @@ bool CheckCriticalDataFiles()
 bool ContainsBlacklistedName(const std::wstring& lowerText)
 {
     static constexpr const wchar_t* kBlacklist[] = {
-        L"cheat engine",   L"cheatengine",   L"x64dbg",   L"x32dbg",  L"ollydbg",
-        L"wpe pro",        L"wpepro",        L"hastymu",  L"muproxy", L"mu proxy",
-        L"process hacker", L"processhacker", L"artmoney", L"hithack", L"speedhack",
+        L"cheat engine", L"cheatengine", L"x64dbg",       L"x32dbg",      L"ollydbg",        L"wpe pro",
+        L"wpepro",       L"hastymu",     L"muproxy",      L"mu proxy",    L"process hacker", L"processhacker",
+        L"artmoney",     L"hithack",     L"speedhack",    L"cpoint",      L"cpotion",        L"xpotion",
+        L"mupot",        L"autoqwe",     L"qweclicker",   L"autoclicker", L"auto clicker",   L"auto-clicker",
+        L"autopot",      L"auto pot",    L"auto-pot",     L"autohotkey",  L"combobot",       L"combo bot",
+        L"muclicker",    L"mu clicker",  L"eliteclicker", L"tinytask",    L"macro recorder", L"clickermann",
+        L"fastclicker",  L"pulover",     L"jitbit",       L"keyran",      L"botmek",
     };
 
     for (const wchar_t* sig : kBlacklist)
