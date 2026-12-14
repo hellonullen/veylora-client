@@ -130,15 +130,15 @@ AttackResult AttackObject(int targetKey, bool allowPlayers, int huntingDistance)
     // reaches: across a fence or a stretch of water, where the point of
     // having range is that the walk is not needed.
     const bool inRange = CheckTile(Hero, &Hero->Object, range);
-    if (inRange && !CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY))
+    if (!CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY))
     {
         SelectedCharacter = previousSelection;
         return AttackResult::Blocked;
     }
 
     PATH_t path;
-    if (!inRange && !PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &path,
-                                  static_cast<float>(huntingDistance) + range))
+    if (!inRange && (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &path, range) ||
+                     path.PathNum > huntingDistance + 2))
     {
         SelectedCharacter = previousSelection;
         return AttackResult::NoPath;

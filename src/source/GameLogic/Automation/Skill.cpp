@@ -126,15 +126,15 @@ static SkillResult AimAtTarget(int targetKey, bool allowPlayers, int huntingDist
     // reaches: across a fence or a stretch of water, where the point of
     // having range is that the walk is not needed.
     const bool inRange = CheckTile(Hero, &Hero->Object, skillDistance);
-    if (inRange && !CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY))
+    if (!CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY))
     {
         SelectedCharacter = previousSelection;
         return SkillResult::Blocked;
     }
 
     PATH_t path;
-    if (!inRange && !PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &path,
-                                  static_cast<float>(huntingDistance) + skillDistance))
+    if (!inRange && (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &path, skillDistance) ||
+                     path.PathNum > huntingDistance + 2))
     {
         SelectedCharacter = previousSelection;
         return SkillResult::NoPath;

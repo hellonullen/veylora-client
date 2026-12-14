@@ -8,10 +8,11 @@
 #include "GameLogic/Combat/SkillExecution.h"
 #include "GameLogic/Items/ShopRestrictions.h"
 
-#include <thread>
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <thread>
 
 #include "Engine/AI/ZzzAI.h"
 #include "Engine/Object/ZzzCharacter.h"
@@ -119,6 +120,7 @@ void CMuHelper::Start()
     }
 
     m_attackSkills.Reset();
+    DeleteAllTargets();
     m_iTotalCost = 0;
     m_combo.Reset();
     m_iCurrentBuffIndex = 0;
@@ -270,9 +272,11 @@ void CMuHelper::AddTarget(int iTargetId, bool bIsAttacking)
         return;
     }
 
-    int iDistance = ComputeDistanceFromTarget(pTarget);
+    const int iDistance = ComputeDistanceFromTarget(pTarget);
+    const int iOriginDistance = ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY});
 
-    if ((iDistance > m_iHuntingDistance) && !(bIsAttacking && m_config.bLongRangeCounterAttack))
+    if ((iDistance > m_iHuntingDistance || iOriginDistance > m_iHuntingDistance) &&
+        !(bIsAttacking && m_config.bLongRangeCounterAttack))
     {
         return;
     }
@@ -289,7 +293,8 @@ void CMuHelper::AddTarget(int iTargetId, bool bIsAttacking)
     _targetsLock.unlock();
 
     // Only an attack on the hero may redirect combat when no live target is currently engaged.
-    if (bIsAttacking && m_config.bUseSelfDefense && IsMonster(pTarget) && !IsTargetCoolingDown(iTargetId))
+    if (bIsAttacking && m_config.bUseSelfDefense && IsMonster(pTarget) && !IsTargetCoolingDown(iTargetId) &&
+        IsWithinHuntingRange(iTargetId))
     {
         const CHARACTER* pCurrent = m_iCurrentTarget != -1 ? FindCharacterByKey(m_iCurrentTarget) : nullptr;
         if (!pCurrent || pCurrent->Dead > 0 || !pCurrent->Object.Live)
@@ -352,7 +357,7 @@ void CMuHelper::DeleteAllTargets()
 
 int CMuHelper::ComputeDistanceByRange(int iRange)
 {
-    return ComputeDistanceBetween({0, 0}, {iRange, iRange});
+    return std::max(0, iRange);
 }
 
 int CMuHelper::ComputeDistanceFromTarget(CHARACTER* pTarget)
@@ -387,9 +392,13 @@ int CMuHelper::GetNearestTarget()
     for (const int& iMonsterId : setTargets)
     {
         int iIndex = FindCharacterIndex(iMonsterId);
-        CHARACTER* pTarget = &CharactersClient[iIndex];
+        if (iIndex == MAX_CHARACTERS_CLIENT)
+        {
+            continue;
+        }
 
-        if (!IsMonster(pTarget) || IsTargetCoolingDown(iMonsterId))
+        CHARACTER* pTarget = &CharactersClient[iIndex];
+        if (!pTarget->Object.Live || pTarget->Dead > 0 || !IsMonster(pTarget) || IsTargetCoolingDown(iMonsterId))
         {
             continue;
         }
@@ -421,9 +430,18 @@ int CMuHelper::GetNearestAttackingTarget()
     for (const int& iMonsterId : setTargets)
     {
         int iIndex = FindCharacterIndex(iMonsterId);
-        CHARACTER* pTarget = &CharactersClient[iIndex];
+        if (iIndex == MAX_CHARACTERS_CLIENT)
+        {
+            continue;
+        }
 
-        if (!IsMonster(pTarget) || IsTargetCoolingDown(iMonsterId))
+        CHARACTER* pTarget = &CharactersClient[iIndex];
+        if (!pTarget->Object.Live || pTarget->Dead > 0 || !IsMonster(pTarget) || IsTargetCoolingDown(iMonsterId))
+        {
+            continue;
+        }
+
+        if (ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) > m_iHuntingDistance)
         {
             continue;
         }
@@ -474,9 +492,7 @@ bool CMuHelper::IsWithinHuntingRange(int iTargetId)
         return false;
     }
 
-    const bool bCounterAttack = m_config.bLongRangeCounterAttack && m_setTargetsAttacking.count(iTargetId) > 0;
-    return bCounterAttack ||
-           ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
+    return ComputeDistanceBetween(m_posOriginal, {pTarget->PositionX, pTarget->PositionY}) <= m_iHuntingDistance;
 }
 
 int CMuHelper::ActivatePet()
@@ -984,7 +1000,12 @@ int CMuHelper::SimulateBasicAttack(int iTarget)
 
 int CMuHelper::Regroup()
 {
-    if (!m_config.bReturnToOriginalPosition || m_iSecondsAway <= m_config.iMaxSecondsAway)
+    if (!m_config.bReturnToOriginalPosition)
+        return 1;
+
+    const int iOriginDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, m_posOriginal);
+    const int iLeashDistance = std::max(m_iHuntingDistance, 1);
+    if (m_iSecondsAway <= m_config.iMaxSecondsAway && iOriginDistance <= iLeashDistance)
         return 1;
 
     using GameLogic::Automation::MoveResult;
@@ -1150,7 +1171,7 @@ int CMuHelper::SelectItemToObtain()
 
     for (const int& iItemId : setItems)
     {
-        if (!ShouldObtainItem(iItemId, m_now))
+        if (!Items[iItemId].Object.Live || !ShouldObtainItem(iItemId, m_now))
         {
             continue;
         }

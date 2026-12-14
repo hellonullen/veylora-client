@@ -476,18 +476,23 @@ TEST_CASE("The long range counterattack does not leave monsters in range for a f
     };
     place(1, 124, HeroTile + 1, true);
     place(2, 125, HeroTile + 20, true);
-    place(3, 126, HeroTile + 15, true);
+    place(3, 126, HeroTile - 11, true);
 
     fixture.Tick();
     REQUIRE(submittedCasts.size() == 1);
     CHECK(submittedCasts[0].second == 123);
 
-    // With nothing left in range, the counterattack goes for the nearest attacker.
+    // With nothing left near the hero, counterattack picks the attacker within m_posOriginal range and ignores far
+    // ones.
     MUHelper::g_MuHelper.DeleteTarget(123);
     MUHelper::g_MuHelper.DeleteTarget(124);
     fixture.Tick();
     REQUIRE(submittedCasts.size() == 2);
     CHECK(submittedCasts[1].second == 126);
+
+    MUHelper::g_MuHelper.DeleteTarget(126);
+    fixture.Tick();
+    CHECK(submittedCasts.size() == 2);
 }
 
 TEST_CASE("An unreachable monster waits out a cooldown while a reachable one is attacked [helper_actions]")

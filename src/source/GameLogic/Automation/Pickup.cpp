@@ -55,7 +55,8 @@ PickupResult PickUpItem(int itemIndex, int maximumDistance)
 
     if (!CheckTile(Hero, &Hero->Object, PickupReach))
     {
-        if (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path))
+        if (!CheckWall(Hero->PositionX, Hero->PositionY, TargetX, TargetY) ||
+            !PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path))
         {
             return PickupResult::NoPath;
         }

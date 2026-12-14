@@ -34,7 +34,8 @@ MoveResult WalkTo(int tileX, int tileY)
         return MoveResult::Arrived;
     }
 
-    if (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path))
+    if (!PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path) &&
+        !PathFinding2(Hero->PositionX, Hero->PositionY, TargetX, TargetY, &Hero->Path, ArrivalTolerance))
     {
         return MoveResult::NoPath;
     }
