@@ -14,6 +14,7 @@ Bu dosyalar bu private repoda (`hellonullen/veylora-client`, `main` dalı) commi
 | `src/source/MUHelper/MuHelper.cpp` (satır ~290-299) | MU Helper'ın başka bir canavardan hasar alınca mevcut canlı hedefi bırakmadan önce onu öldürmesini ve hedef/drop menzilini `m_posOriginal` başlangıç noktasına göre kilitlemesini sağlar. |
 | `src/source/GameLogic/Automation/AttackSkillRotation.cpp` (`IsAutomaticSlot`) | MU Helper Activation Skill 1 ve 2 (`slot == 1, 2`) yalnızca `Delay` veya `Con` tiklerinden biri işaretli ve tetiklendiğinde kullanılır; tik işaretli değilse otomatik rotasyona sokulmaz. |
 | `src/source/GameLogic/Items/MixMgr.cpp` (`EvaluateMixItems`) | 380 PvP (pembe opsiyon) Chaos Machine kontrolünü `RequireLevel >= 380` yanında `ItemAddOptioninfo` üzerinden de tanır; böylece eşyaların Level şartı kaldırılsa bile 380 PvP opsiyon basımı çalışır. |
+| `src/source/Core/Utilities/VeyloraGuard.{h,cpp}` + `LoginWin.cpp` / `ReconnectManager.cpp` / `Winmain.cpp` / `SceneManager.cpp` | Gömülü VeyloraGuard koruma modülü: donanım HWID parmak izi (Login Serial), 20 sn periyodik imzalı ChecksumResponse heartbeat, kritik `Data/` dosya bütünlük kontrolü, debugger/Cheat Engine/WPE/MU Proxy taraması ve `GetTickCount64` vs sistem saati hız hilesi tespiti. |
 | `scripts/ci_build_plan.py` | Private repo (`hellonullen/veylora-client`) üzerinde de `workflow_dispatch` ile Windows `Main.exe` release artifact'ının üretilmesini sağlar. |
 | `VEYLORA_CHANGES.md` | Tüm client ve `Data/` özelleştirmelerini takip eden bu doküman. |
 

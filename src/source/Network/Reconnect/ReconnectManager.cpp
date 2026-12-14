@@ -15,6 +15,7 @@
 #include "MUHelper/MuHelper.h"         // MUHelper::g_MuHelper
 #include "UI/Chat/ChatMessages.h"
 #include "I18N/All.h"
+#include "Core/Utilities/VeyloraGuard.h"
 
 // Timing (milliseconds). WorldTime is the wall-clock ms timer the rest of the
 // client uses for timeouts (see ZzzAI.cpp).
@@ -327,7 +328,9 @@ void ReconnectManager::UpdateConnecting()
         LogIn = 1;
         wcscpy_s(LogInID, _countof(LogInID), m_username);
         CurrentProtocolState = REQUEST_LOG_IN;
-        SocketClient->ToGameServer()->SendLogin(m_username, m_password, Version, Serial);
+        BYTE guardSerial[16]{};
+        VeyloraGuard::BuildLoginSerial(guardSerial);
+        SocketClient->ToGameServer()->SendLogin(m_username, m_password, Version, guardSerial);
 
         EnterPhase(Phase::LoggingIn);
         return;

@@ -37,6 +37,7 @@
 #include "UI/RmlBridge/RmlNativeText.h"
 #include "UI/RmlBridge/RmlTheme.h"
 #include "Core/Utilities/StringUtils.h"
+#include "Core/Utilities/VeyloraGuard.h"
 #include <RmlUi/Core/ElementDocument.h>
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/Context.h>
@@ -582,7 +583,9 @@ void CLoginWin::SubmitCredentials(const wchar_t* pszUsername, const wchar_t* psz
     LogInID[MAX_USERNAME_SIZE] = L'\0';
     CurrentProtocolState = REQUEST_LOG_IN;
 
-    SocketClient->ToGameServer()->SendLogin(pszUsername, pszPassword, Version, Serial);
+    BYTE guardSerial[16]{};
+    VeyloraGuard::BuildLoginSerial(guardSerial);
+    SocketClient->ToGameServer()->SendLogin(pszUsername, pszPassword, Version, guardSerial);
 
     // Keep the credentials in memory so auto-reconnect can re-login
     // without prompting after an in-game disconnect.

@@ -27,6 +27,7 @@
 #include "Network/RoundTripMeter.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Utilities/PlatformInfo.h"
+#include "Core/Utilities/VeyloraGuard.h"
 #include "Core/Text/Utf8.h"
 #include "Core/Text/WideString.h"
 #include "Render/Text/CUIRenderText.h"
@@ -1366,6 +1367,7 @@ void RenderScene(HDC hDC)
     // character and loading scenes on its way back into the game.
     ReconnectManager::Instance().Update();
     UpdateLoginSceneReconnect();
+    VeyloraGuard::Tick();
 
     g_frameTiming.MarkFrameRendered();
 

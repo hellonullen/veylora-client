@@ -5,6 +5,7 @@
 #include "Core/Input/KeyState.h"
 #include "Core/Utilities/FrameProfiler.h"
 #include "Core/Utilities/TeardownStack.h"
+#include "Core/Utilities/VeyloraGuard.h"
 #include "Core/Input/SyntheticInput.h"
 #include "Core/Platform/ErrorDialog.h"
 #include "Core/Platform/GameWindow.h"
@@ -2666,6 +2667,9 @@ bool StartClient(char* szCmdLine)
     Core::Input::Synthetic::SetEventDelivery([](SDL_Event& event, bool& propagates)
                                              { return RouteActionInput(event, true, propagates); }, g_sdlWindow);
     g_teardown.Push([] { Core::Input::Synthetic::SetEventDelivery(nullptr, nullptr); });
+
+    VeyloraGuard::Initialize();
+    g_teardown.Push([] { VeyloraGuard::Shutdown(); });
 
     g_cpuUsageRecorder = std::thread(RecordCpuUsage);
     g_teardown.Push(
