@@ -134,10 +134,14 @@ void ConfigDataSerDe::Serialize(const ConfigData& gameData, PRECEIVE_MUHELPER_DA
             break;
         }
 
-        size_t n = wcstombs(netData.ExtraItems[iItemIndex], wsItem.c_str(), 15);
-        if (n == (size_t)-1 || n == 15)
+        size_t n = wcstombs(netData.ExtraItems[iItemIndex], wsItem.c_str(), 14);
+        if (n == (size_t)-1)
         {
             memset(netData.ExtraItems[iItemIndex], 0, 15);
+        }
+        else
+        {
+            netData.ExtraItems[iItemIndex][14] = '\0';
         }
         iItemIndex++;
     }

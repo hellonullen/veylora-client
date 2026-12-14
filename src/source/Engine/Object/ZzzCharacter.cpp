@@ -96,60 +96,60 @@ static bool s_bShowCharacterPickBoxes = false;
 
 namespace
 {
-    // Character selection screen: generous axis-aligned pick box dimensions.
-    constexpr float CHARSCENE_PICK_MIN_HEIGHT = 300.0f;
-    constexpr float CHARSCENE_PICK_HALF_WIDTH = 72.0f;
+// Character selection screen: generous axis-aligned pick box dimensions.
+constexpr float CHARSCENE_PICK_MIN_HEIGHT = 300.0f;
+constexpr float CHARSCENE_PICK_HALF_WIDTH = 72.0f;
 
-    // The draws the original client made for an idle sound while walking:
-    // one in 64 for the hero (a transformed player hears its own monster
-    // sounds), one in 16 for others, which the sets' idle events keep.
-    constexpr int HeroWalkIdleOneIn = 64;
-    constexpr int WalkIdleOneIn = 16;
+// The draws the original client made for an idle sound while walking:
+// one in 64 for the hero (a transformed player hears its own monster
+// sounds), one in 16 for others, which the sets' idle events keep.
+constexpr int HeroWalkIdleOneIn = 64;
+constexpr int WalkIdleOneIn = 16;
 
-    // The sound events of the monster's sound set at the moment (monsters
-    // design, Q-MN76, Q-MN78), where the sound slots played; `chanceDrawn`
-    // as SoundEvents::PlayMoment.
-    void PlayMonsterMoment(CHARACTER* c, Data::Monsters::MonsterSoundMoment moment, bool chanceDrawn = false)
-    {
-        GameLogic::Monsters::SoundEvents::PlayMoment(*c, moment, chanceDrawn);
-    }
-
-    bool IsSkeleton(const OBJECT* o)
-    {
-        return o->SubType >= MODEL_SKELETON1 && o->SubType <= MODEL_SKELETON3;
-    }
-
-    // A character that sounds as a monster, not a player, when it attacks, is
-    // hit or dies (no weapon swing, no voice): of a monster model, or a
-    // skeleton of the player model.
-    bool SoundsAsMonster(const OBJECT* o)
-    {
-        return o->Type != MODEL_PLAYER || IsSkeleton(o);
-    }
-
-    // The idle sounds of a step without a mount's sound, where the sound slots
-    // played them: the walk moment of the character's set (players have
-    // none), for the hero one time in 64 in place of the events' chance, and
-    // a skeleton's bone sound one time in 16.
-    void PlayWalkIdle(CHARACTER* c, OBJECT* o)
-    {
-        if (c == Hero)
-        {
-            if (rand_fps_check(HeroWalkIdleOneIn))
-            {
-                if (IsSkeleton(o))
-                    PlayBuffer(SOUND_BONE1, o);
-                PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Walk, true);
-            }
-            return;
-        }
-        if (o->Type == MODEL_PLAYER && rand_fps_check(WalkIdleOneIn) && IsSkeleton(o))
-        {
-            PlayBuffer(SOUND_BONE1, o);
-        }
-        PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Walk);
-    }
+// The sound events of the monster's sound set at the moment (monsters
+// design, Q-MN76, Q-MN78), where the sound slots played; `chanceDrawn`
+// as SoundEvents::PlayMoment.
+void PlayMonsterMoment(CHARACTER* c, Data::Monsters::MonsterSoundMoment moment, bool chanceDrawn = false)
+{
+    GameLogic::Monsters::SoundEvents::PlayMoment(*c, moment, chanceDrawn);
 }
+
+bool IsSkeleton(const OBJECT* o)
+{
+    return o->SubType >= MODEL_SKELETON1 && o->SubType <= MODEL_SKELETON3;
+}
+
+// A character that sounds as a monster, not a player, when it attacks, is
+// hit or dies (no weapon swing, no voice): of a monster model, or a
+// skeleton of the player model.
+bool SoundsAsMonster(const OBJECT* o)
+{
+    return o->Type != MODEL_PLAYER || IsSkeleton(o);
+}
+
+// The idle sounds of a step without a mount's sound, where the sound slots
+// played them: the walk moment of the character's set (players have
+// none), for the hero one time in 64 in place of the events' chance, and
+// a skeleton's bone sound one time in 16.
+void PlayWalkIdle(CHARACTER* c, OBJECT* o)
+{
+    if (c == Hero)
+    {
+        if (rand_fps_check(HeroWalkIdleOneIn))
+        {
+            if (IsSkeleton(o))
+                PlayBuffer(SOUND_BONE1, o);
+            PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Walk, true);
+        }
+        return;
+    }
+    if (o->Type == MODEL_PLAYER && rand_fps_check(WalkIdleOneIn) && IsSkeleton(o))
+    {
+        PlayBuffer(SOUND_BONE1, o);
+    }
+    PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Walk);
+}
+} // namespace
 
 void BuildCharacterScenePickOBB(const OBJECT* o, OBB_t& outOBB)
 {
@@ -178,26 +178,22 @@ extern EGameScene SceneFlag;
 
 namespace
 {
-    // Draws the pick volume used by SelectCharacter as a wireframe box.
-    // Main scene: model OBB. Character scene: our synthesized box.
-    void RenderCharacterPickBoxDebug(const OBJECT* o)
+// Draws the pick volume used by SelectCharacter as a wireframe box.
+// Main scene: model OBB. Character scene: our synthesized box.
+void RenderCharacterPickBoxDebug(const OBJECT* o)
+{
+    if (SceneFlag == CHARACTER_SCENE)
     {
-        if (SceneFlag == CHARACTER_SCENE)
-        {
-            OBB_t pickBox;
-            BuildCharacterScenePickOBB(o, pickBox);
-            RenderDebugBox(pickBox.StartPos,
-                           pickBox.XAxis[0], pickBox.YAxis[1], pickBox.ZAxis[2],
-                           0.0f, 1.0f, 1.0f);
-        }
-        else
-        {
-            RenderDebugBox(o->OBB.StartPos,
-                           o->OBB.XAxis[0], o->OBB.YAxis[1], o->OBB.ZAxis[2],
-                           0.0f, 1.0f, 1.0f);
-        }
+        OBB_t pickBox;
+        BuildCharacterScenePickOBB(o, pickBox);
+        RenderDebugBox(pickBox.StartPos, pickBox.XAxis[0], pickBox.YAxis[1], pickBox.ZAxis[2], 0.0f, 1.0f, 1.0f);
+    }
+    else
+    {
+        RenderDebugBox(o->OBB.StartPos, o->OBB.XAxis[0], o->OBB.YAxis[1], o->OBB.ZAxis[2], 0.0f, 1.0f, 1.0f);
     }
 }
+} // namespace
 #endif
 
 #include "GameLogic/Events/CSChaosCastle.h"
@@ -227,44 +223,34 @@ CHARACTER CharacterView;
 CHARACTER* Hero;
 extern CKanturuDirection KanturuDirection;
 float g_fBoneSave[10][3][4];
-static  wchar_t    vec_list[35] =
-{
-     5,  6, 33, 53, 35, 49, 50, 45, 46, 41,
-    42, 37, 38, 11, 31, 13, 27, 28, 23, 24,
-    19, 20, 15, 16, 54, 55, 62, 69, 70, 77,
-     2, 79, 81, 84, 86
+static wchar_t vec_list[35] = {5,  6,  33, 53, 35, 49, 50, 45, 46, 41, 42, 37, 38, 11, 31, 13, 27, 28,
+                               23, 24, 19, 20, 15, 16, 54, 55, 62, 69, 70, 77, 2,  79, 81, 84, 86};
+static wchar_t wingLeft[15][2] = {{0, 2},  {2, 3},  {2, 4},   {4, 5}, {5, 6}, {4, 7},  {7, 8},  {4, 9},
+                                  {9, 10}, {4, 11}, {11, 12}, {6, 5}, {8, 7}, {10, 9}, {12, 11}};
+static wchar_t wingRight[15][2] = {{0, 13},  {13, 14}, {13, 15}, {15, 16}, {16, 17}, {15, 18}, {18, 19}, {15, 20},
+                                   {20, 21}, {15, 22}, {22, 23}, {17, 16}, {19, 18}, {21, 20}, {23, 22}};
+static wchar_t arm_leg_Left[4][2] = {
+    {29, 28},
+    {28, 27},
+    {34, 33},
+    {33, 30},
 };
-static  wchar_t    wingLeft[15][2] =
-{
-    {0,2},  {2,3}, {2,4},  {4,5}, {5,6}, {4,7}, {7,8}, {4,9}, {9,10}, {4,11}, {11,12},
-    {6,5}, {8,7}, {10,9},{12,11}
-};
-static  wchar_t    wingRight[15][2] =
-{
-    {0,13}, {13,14}, {13,15}, {15,16}, {16,17}, {15,18}, {18,19}, {15,20}, {20,21}, {15,22}, {22,23},
-    {17,16},{19,18}, {21,20}, {23,22}
-};
-static  wchar_t    arm_leg_Left[4][2] =
-{
-    {29,28}, {28,27}, {34,33}, {33,30},
-};
-static  wchar_t    arm_leg_Right[4][2] =
-{
-    {26,25}, {25,24}, {32,31}, {31,30},
+static wchar_t arm_leg_Right[4][2] = {
+    {26, 25},
+    {25, 24},
+    {32, 31},
+    {31, 30},
 };
 
 //
-static  wchar_t    g_chStar[10] =
-{
-    10, 18, 37, 38, 51, 52, 58, 59, 66, 24
-};
+static wchar_t g_chStar[10] = {10, 18, 37, 38, 51, 52, 58, 59, 66, 24};
 
-int  EquipmentLevelSet = 0;
+int EquipmentLevelSet = 0;
 bool g_bAddDefense = false;
 int g_iLimitAttackTime = 15;
-static  int     g_iOldPositionX = 0;
-static  int     g_iOldPositionY = 0;
-static  float   g_fStopTime = 0.f;
+static int g_iOldPositionX = 0;
+static int g_iOldPositionY = 0;
+static float g_fStopTime = 0.f;
 
 void RegisterBuff(eBuffState buff, OBJECT* o, const int bufftime = 0);
 void UnRegisterBuff(eBuffState buff, OBJECT* o);
@@ -319,7 +305,7 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
     {
         if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone)
         {
-            if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)//레이지파이터이면
+            if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER) // 레이지파이터이면
             {
                 if (c->Weapon[0].Type != -1 && c->Weapon[1].Type != -1)
                     SetAction(&c->Object, PLAYER_RAGE_FENRIR_STAND_TWO_SWORD);
@@ -332,13 +318,13 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
             }
             else
             {
-                if (c->Weapon[0].Type != -1 && c->Weapon[1].Type != -1)	// 양손무기
+                if (c->Weapon[0].Type != -1 && c->Weapon[1].Type != -1) // 양손무기
                     SetAction(&c->Object, PLAYER_FENRIR_STAND_TWO_SWORD);
                 else if (c->Weapon[0].Type != -1 && c->Weapon[1].Type == -1) // 오른손 무기
                     SetAction(&c->Object, PLAYER_FENRIR_STAND_ONE_RIGHT);
                 else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1) // 왼손 무기
                     SetAction(&c->Object, PLAYER_FENRIR_STAND_ONE_LEFT);
-                else	// 맨손
+                else // 맨손
                     SetAction(&c->Object, PLAYER_FENRIR_STAND);
             }
         }
@@ -353,148 +339,158 @@ void SetPlayerStop(CHARACTER* c, bool playSounds)
         {
             SetAction(&c->Object, PLAYER_DARKLORD_STAND);
         }
-        else
-            if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
-            {
-                if (c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1)
-                    SetAction(&c->Object, PLAYER_STOP_RIDE);
-                else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
-                    SetAction(&c->Object, PLAYER_RAGE_UNI_STOP_ONE_RIGHT);
-                else
-                    SetAction(&c->Object, PLAYER_STOP_RIDE_WEAPON);
-            }
+        else if ((c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) && !c->SafeZone)
+        {
+            if (c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1)
+                SetAction(&c->Object, PLAYER_STOP_RIDE);
+            else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+                SetAction(&c->Object, PLAYER_RAGE_UNI_STOP_ONE_RIGHT);
             else
+                SetAction(&c->Object, PLAYER_STOP_RIDE_WEAPON);
+        }
+        else
+        {
+            bool Fly = false;
+
+            if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER ||
+                  c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) &&
+                !c->SafeZone && c->Wing.Type != -1)
+                Fly = true;
+
+            int Index = TERRAIN_INDEX_REPEAT((int)(c->Object.Position[0] / TERRAIN_SCALE),
+                                             (int)(c->Object.Position[1] / TERRAIN_SCALE));
+
+            if (SceneFlag == MAIN_SCENE &&
+                (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
+                 gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
+                (TerrainWall[Index] & TW_SAFEZONE) != TW_SAFEZONE)
+                Fly = true;
+
+            if (c->MonsterIndex == MONSTER_ELF_SOLDIER)
+                Fly = true;
+
+            if (Fly)
             {
-                bool Fly = false;
-
-                if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER || c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) && !c->SafeZone && c->Wing.Type != -1)
-                    Fly = true;
-
-                int Index = TERRAIN_INDEX_REPEAT((int)(c->Object.Position[0] / TERRAIN_SCALE), (int)(c->Object.Position[1] / TERRAIN_SCALE));
-
-                if (SceneFlag == MAIN_SCENE && (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() || gMapManager.WorldActive == WD_67DOPPLEGANGER3) && (TerrainWall[Index] & TW_SAFEZONE) != TW_SAFEZONE)
-                    Fly = true;
-
-                if (c->MonsterIndex == MONSTER_ELF_SOLDIER)
-                    Fly = true;
-
-                if (Fly)
+                if (g_isCharacterBuff((&c->Object), eBuff_CrywolfHeroContracted))
                 {
-                    if (g_isCharacterBuff((&c->Object), eBuff_CrywolfHeroContracted))
+                    if (c->Object.CurrentAction != PLAYER_HEALING_FEMALE1)
                     {
-                        if (c->Object.CurrentAction != PLAYER_HEALING_FEMALE1)
-                        {
-                            SetAction(&c->Object, PLAYER_HEALING_FEMALE1);
-                            SendRequestAction(c->Object, AT_HEALING1);
-                        }
-                    }
-                    else
-                    {
-                        if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
-                        {
-                            SetAction(&c->Object, PLAYER_STOP_FLY_CROSSBOW);
-                        }
-                        else
-                        {
-                            SetAction(&c->Object, PLAYER_STOP_FLY);
-                        }
+                        SetAction(&c->Object, PLAYER_HEALING_FEMALE1);
+                        SendRequestAction(c->Object, AT_HEALING1);
                     }
                 }
                 else
                 {
-                    if (g_isCharacterBuff((&c->Object), eBuff_CrywolfHeroContracted))
+                    if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
                     {
-                        if (c->Object.CurrentAction != PLAYER_HEALING_FEMALE1)
-                        {
-                            SetAction(&c->Object, PLAYER_HEALING_FEMALE1);
-                            SendRequestAction(c->Object, AT_HEALING1);
-                        }
+                        SetAction(&c->Object, PLAYER_STOP_FLY_CROSSBOW);
                     }
                     else
                     {
-                        //  No weapons or. Blur when you are in a safe zone that is not a hunting ground.
-                        if ((c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1) || (c->SafeZone && (gMapManager.InBloodCastle() == false)))
+                        SetAction(&c->Object, PLAYER_STOP_FLY);
+                    }
+                }
+            }
+            else
+            {
+                if (g_isCharacterBuff((&c->Object), eBuff_CrywolfHeroContracted))
+                {
+                    if (c->Object.CurrentAction != PLAYER_HEALING_FEMALE1)
+                    {
+                        SetAction(&c->Object, PLAYER_HEALING_FEMALE1);
+                        SendRequestAction(c->Object, AT_HEALING1);
+                    }
+                }
+                else
+                {
+                    //  No weapons or. Blur when you are in a safe zone that is not a hunting ground.
+                    if ((c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1) ||
+                        (c->SafeZone && (gMapManager.InBloodCastle() == false)))
+                    {
+                        if (gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
+                            SetAction(&c->Object, PLAYER_STOP_FEMALE);
+                        else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER &&
+                                 !gMapManager.InChaosCastle())
+                            SetAction(&c->Object, PLAYER_STOP_SUMMONER);
+                        else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
+                            SetAction(&c->Object, PLAYER_STOP_RAGEFIGHTER);
+                        else
+                            SetAction(&c->Object, PLAYER_STOP_MALE);
+                    }
+                    else
+                    {
+                        //  칼 장착.
+                        if (c->Weapon[0].Type >= MODEL_SWORD && c->Weapon[0].Type < MODEL_MACE + MAX_ITEM_INDEX)
+                        {
+                            if (!ItemAttribute[Data::Items::ToItemType(c->Weapon[0].Type)].TwoHand)
+                            {
+                                SetAction(&c->Object, PLAYER_STOP_SWORD);
+                            }
+                            else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE ||
+                                     c->Weapon[0].Type == MODEL_RUNE_BLADE ||
+                                     c->Weapon[0].Type == MODEL_EXPLOSION_BLADE ||
+                                     c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                            {
+                                SetAction(&c->Object, PLAYER_STOP_TWO_HAND_SWORD_TWO);
+                            }
+                            else
+                            {
+                                SetAction(&c->Object, PLAYER_STOP_TWO_HAND_SWORD);
+                            }
+                        }
+                        //  창 장착.
+                        else if (c->Weapon[0].Type == MODEL__SPEAR || c->Weapon[0].Type == MODEL_DRAGON_LANCE)
+                        {
+                            SetAction(&c->Object, PLAYER_STOP_SPEAR);
+                        }
+                        //  창 장착.
+                        else if (c->Weapon[0].Type >= MODEL_SPEAR && c->Weapon[0].Type < MODEL_SPEAR + MAX_ITEM_INDEX)
+                        {
+                            if (!ItemAttribute[Data::Items::ToItemType(c->Weapon[0].Type)].TwoHand)
+                                SetAction(&c->Object, PLAYER_STOP_SWORD);
+                            else
+                                SetAction(&c->Object, PLAYER_STOP_SCYTHE);
+                        }
+                        // 소환술사 스틱.
+                        else if (GameLogic::Items::IsSummonerStickModel(c->Weapon[0].Type))
+                        {
+                            ::SetAction(&c->Object, PLAYER_STOP_WAND);
+                        }
+                        else if (c->Weapon[0].Type >= MODEL_STAFF && c->Weapon[0].Type < MODEL_STAFF + MAX_ITEM_INDEX)
+                        {
+                            if (!ItemAttribute[Data::Items::ToItemType(c->Weapon[0].Type)].TwoHand)
+                                SetAction(&c->Object, PLAYER_STOP_SWORD);
+                            else
+                                SetAction(&c->Object, PLAYER_STOP_SCYTHE);
+                        }
+                        else if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_BOW)
+                        {
+                            SetAction(&c->Object, PLAYER_STOP_BOW);
+                        }
+                        else if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
+                        {
+                            SetAction(&c->Object, PLAYER_STOP_CROSSBOW);
+                        }
+                        else
                         {
                             if (gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
                                 SetAction(&c->Object, PLAYER_STOP_FEMALE);
-                            else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER && !gMapManager.InChaosCastle())
+                            else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER)
                                 SetAction(&c->Object, PLAYER_STOP_SUMMONER);
                             else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
                                 SetAction(&c->Object, PLAYER_STOP_RAGEFIGHTER);
                             else
                                 SetAction(&c->Object, PLAYER_STOP_MALE);
                         }
-                        else
-                        {
-                            //  칼 장착.
-                            if (c->Weapon[0].Type >= MODEL_SWORD && c->Weapon[0].Type < MODEL_MACE + MAX_ITEM_INDEX)
-                            {
-                                if (!ItemAttribute[Data::Items::ToItemType(c->Weapon[0].Type)].TwoHand)
-                                {
-                                    SetAction(&c->Object, PLAYER_STOP_SWORD);
-                                }
-                                else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE || c->Weapon[0].Type == MODEL_RUNE_BLADE || c->Weapon[0].Type == MODEL_EXPLOSION_BLADE || c->Weapon[0].Type == MODEL_SWORD_DANCER)
-                                {
-                                    SetAction(&c->Object, PLAYER_STOP_TWO_HAND_SWORD_TWO);
-                                }
-                                else
-                                {
-                                    SetAction(&c->Object, PLAYER_STOP_TWO_HAND_SWORD);
-                                }
-                            }
-                            //  창 장착.
-                            else if (c->Weapon[0].Type == MODEL__SPEAR || c->Weapon[0].Type == MODEL_DRAGON_LANCE)
-                            {
-                                SetAction(&c->Object, PLAYER_STOP_SPEAR);
-                            }
-                            //  창 장착.
-                            else if (c->Weapon[0].Type >= MODEL_SPEAR && c->Weapon[0].Type < MODEL_SPEAR + MAX_ITEM_INDEX)
-                            {
-                                if (!ItemAttribute[Data::Items::ToItemType(c->Weapon[0].Type)].TwoHand)
-                                    SetAction(&c->Object, PLAYER_STOP_SWORD);
-                                else
-                                    SetAction(&c->Object, PLAYER_STOP_SCYTHE);
-                            }
-                            // 소환술사 스틱.
-                            else if (GameLogic::Items::IsSummonerStickModel(c->Weapon[0].Type))
-                            {
-                                ::SetAction(&c->Object, PLAYER_STOP_WAND);
-                            }
-                            else if (c->Weapon[0].Type >= MODEL_STAFF && c->Weapon[0].Type < MODEL_STAFF + MAX_ITEM_INDEX)
-                            {
-                                if (!ItemAttribute[Data::Items::ToItemType(c->Weapon[0].Type)].TwoHand)
-                                    SetAction(&c->Object, PLAYER_STOP_SWORD);
-                                else
-                                    SetAction(&c->Object, PLAYER_STOP_SCYTHE);
-                            }
-                            else if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_BOW)
-                            {
-                                SetAction(&c->Object, PLAYER_STOP_BOW);
-                            }
-                            else if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
-                            {
-                                SetAction(&c->Object, PLAYER_STOP_CROSSBOW);
-                            }
-                            else
-                            {
-                                if (gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
-                                    SetAction(&c->Object, PLAYER_STOP_FEMALE);
-                                else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER)
-                                    SetAction(&c->Object, PLAYER_STOP_SUMMONER);
-                                else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER)
-                                    SetAction(&c->Object, PLAYER_STOP_RAGEFIGHTER);
-                                else
-                                    SetAction(&c->Object, PLAYER_STOP_MALE);
-                            }
-                        }
                     }
                 }
             }
+        }
     }
     else
     {
         int Index = TERRAIN_INDEX_REPEAT((c->PositionX), (c->PositionY));
-        if (o->Type == MODEL_BALI && (TerrainWall[Index] & TW_SAFEZONE) == TW_SAFEZONE)//발리
+        if (o->Type == MODEL_BALI && (TerrainWall[Index] & TW_SAFEZONE) == TW_SAFEZONE) // 발리
             SetAction(&c->Object, MONSTER01_APEAR);
         else
             SetAction(&c->Object, MONSTER01_STOP1);
@@ -533,29 +529,30 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
     {
         c->Run = 0;
     }
-    else
-        if (!c->SafeZone && c->Run < 40)
+    else if (!c->SafeZone && c->Run < 40)
+    {
+        if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK ||
+            gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD ||
+            gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER ||
+            ((gMapManager.WorldActive != WD_7ATLANSE && !gMapManager.InHellas() &&
+              gMapManager.WorldActive != WD_67DOPPLEGANGER3) &&
+             c->BodyPart[BODYPART_BOOTS].Type != -1 && c->BodyPart[BODYPART_BOOTS].Level >= 5) ||
+            ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
+              gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
+             c->BodyPart[BODYPART_GLOVES].Type != -1 && c->BodyPart[BODYPART_GLOVES].Level >= 5) ||
+            ((gMapManager.WorldActive != WD_7ATLANSE && !gMapManager.InHellas() &&
+              gMapManager.WorldActive != WD_67DOPPLEGANGER3) &&
+             pItemBoots->Level >= 5) ||
+            ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
+              gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
+             pItemGloves->Level >= 5) ||
+            c->Helper.Type == MODEL_HORN_OF_FENRIR || c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER ||
+            c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)
         {
-            if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK || gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD
-                || gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER
-                || ((gMapManager.WorldActive != WD_7ATLANSE && !gMapManager.InHellas() && gMapManager.WorldActive != WD_67DOPPLEGANGER3) && c->BodyPart[BODYPART_BOOTS].Type != -1 && c->BodyPart[BODYPART_BOOTS].Level >= 5)
-                || ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas()
-                    || gMapManager.WorldActive == WD_67DOPPLEGANGER3
-                    ) && c->BodyPart[BODYPART_GLOVES].Type != -1 && c->BodyPart[BODYPART_GLOVES].Level >= 5)
-                || ((gMapManager.WorldActive != WD_7ATLANSE && !gMapManager.InHellas()
-                    && gMapManager.WorldActive != WD_67DOPPLEGANGER3
-                    ) && pItemBoots->Level >= 5)
-                || ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas()
-                    || gMapManager.WorldActive == WD_67DOPPLEGANGER3
-                    ) && pItemGloves->Level >= 5)
-                || c->Helper.Type == MODEL_HORN_OF_FENRIR
-                || c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER
-                || c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)
-            {
-                // RUN are the number of frames which are required until running gets active
-                c->Run += FPS_ANIMATION_FACTOR;
-            }
+            // RUN are the number of frames which are required until running gets active
+            c->Run += FPS_ANIMATION_FACTOR;
         }
+    }
     OBJECT* o = &c->Object;
     if (c->Object.Type == MODEL_PLAYER)
     {
@@ -649,15 +646,16 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                     SetAction(&c->Object, PLAYER_RUN_RIDE_WEAPON);
             }
         }
-        else if (c->Helper.Type == MODEL_HORN_OF_DINORANT && !c->SafeZone)   //  페가시아를 타고있음.
+        else if (c->Helper.Type == MODEL_HORN_OF_DINORANT && !c->SafeZone) //  페가시아를 타고있음.
         {
-            if (gMapManager.WorldActive == WD_8TARKAN || gMapManager.WorldActive == WD_10HEAVEN || g_Direction.m_CKanturu.IsMayaScene())
+            if (gMapManager.WorldActive == WD_8TARKAN || gMapManager.WorldActive == WD_10HEAVEN ||
+                g_Direction.m_CKanturu.IsMayaScene())
             {
                 // 애니메이션 튀는거때문에 아예 막아버림
-//                if(c->Weapon[0].Type==-1 && c->Weapon[1].Type==-1)
-//				    SetAction(&c->Object,PLAYER_FLY_RIDE);
-//			    else
-//				    SetAction(&c->Object,PLAYER_FLY_RIDE_WEAPON);
+                //                if(c->Weapon[0].Type==-1 && c->Weapon[1].Type==-1)
+                //				    SetAction(&c->Object,PLAYER_FLY_RIDE);
+                //			    else
+                //				    SetAction(&c->Object,PLAYER_FLY_RIDE_WEAPON);
             }
             else
             {
@@ -679,9 +677,11 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
         }
         else
         {
-            int Index = TERRAIN_INDEX_REPEAT((int)(c->Object.Position[0] / TERRAIN_SCALE), (int)(c->Object.Position[1] / TERRAIN_SCALE));
+            int Index = TERRAIN_INDEX_REPEAT((int)(c->Object.Position[0] / TERRAIN_SCALE),
+                                             (int)(c->Object.Position[1] / TERRAIN_SCALE));
 
-            if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER || c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) &&
+            if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER ||
+                  c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) &&
                 !c->SafeZone && c->Wing.Type != -1)
             {
                 if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
@@ -689,7 +689,8 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                 else
                     SetAction(&c->Object, PLAYER_FLY);
             }
-            else if (!c->SafeZone && (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() || gMapManager.WorldActive == WD_67DOPPLEGANGER3))
+            else if (!c->SafeZone && (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
+                                      gMapManager.WorldActive == WD_67DOPPLEGANGER3))
             {
                 if (c->Run >= 40)
                     SetAction(&c->Object, PLAYER_RUN_SWIM);
@@ -698,7 +699,8 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
             }
             else
             {
-                if ((c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1) || (c->SafeZone && (gMapManager.InBloodCastle() == false)))
+                if ((c->Weapon[0].Type == -1 && c->Weapon[1].Type == -1) ||
+                    (c->SafeZone && (gMapManager.InBloodCastle() == false)))
                 {
                     if (c->Run >= 40)
                         SetAction(&c->Object, PLAYER_RUN);
@@ -706,7 +708,8 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                     {
                         if (!gCharacterManager.IsFemale(c->Class))
                             SetAction(&c->Object, PLAYER_WALK_MALE);
-                        else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER && gMapManager.InChaosCastle())
+                        else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_SUMMONER &&
+                                 gMapManager.InChaosCastle())
                             SetAction(&c->Object, PLAYER_WALK_MALE);
                         else
                             SetAction(&c->Object, PLAYER_WALK_FEMALE);
@@ -722,7 +725,10 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                             {
                                 SetAction(&c->Object, PLAYER_WALK_SWORD);
                             }
-                            else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE || c->Weapon[0].Type == MODEL_RUNE_BLADE || c->Weapon[0].Type == MODEL_EXPLOSION_BLADE || c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                            else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE ||
+                                     c->Weapon[0].Type == MODEL_RUNE_BLADE ||
+                                     c->Weapon[0].Type == MODEL_EXPLOSION_BLADE ||
+                                     c->Weapon[0].Type == MODEL_SWORD_DANCER)
                             {
                                 SetAction(&c->Object, PLAYER_WALK_TWO_HAND_SWORD_TWO);
                             }
@@ -781,7 +787,10 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
                             {
                                 SetAction(&c->Object, PLAYER_RUN_SWORD);
                             }
-                            else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE || c->Weapon[0].Type == MODEL_RUNE_BLADE || c->Weapon[0].Type == MODEL_EXPLOSION_BLADE || c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                            else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE ||
+                                     c->Weapon[0].Type == MODEL_RUNE_BLADE ||
+                                     c->Weapon[0].Type == MODEL_EXPLOSION_BLADE ||
+                                     c->Weapon[0].Type == MODEL_SWORD_DANCER)
                             {
                                 SetAction(&c->Object, PLAYER_RUN_TWO_HAND_SWORD_TWO);
                             }
@@ -833,27 +842,31 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
     PlayMonsterSound(c);
     if (o->Type == MODEL_BALROG)
         PlayBuffer(SOUND_BONE2, o);
-    else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && c->Helper.Type == MODEL_DARK_HORSE_ITEM && !c->SafeZone)
+    else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && c->Helper.Type == MODEL_DARK_HORSE_ITEM &&
+             !c->SafeZone)
     {
         PlayBuffer(static_cast<ESound>(SOUND_RUN_DARK_HORSE_1 + Random::Rand() % 3), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
-        && (c->Object.CurrentAction >= PLAYER_FENRIR_RUN && c->Object.CurrentAction <= PLAYER_FENRIR_RUN_ONE_LEFT_ELF))
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
+             (c->Object.CurrentAction >= PLAYER_FENRIR_RUN &&
+              c->Object.CurrentAction <= PLAYER_FENRIR_RUN_ONE_LEFT_ELF))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 3), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
-        && (c->Object.CurrentAction >= PLAYER_FENRIR_WALK && c->Object.CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT))
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
+             (c->Object.CurrentAction >= PLAYER_FENRIR_WALK && c->Object.CurrentAction <= PLAYER_FENRIR_WALK_ONE_LEFT))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 2), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
-        && (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_RUN && c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT))
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
+             (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_RUN &&
+              c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 3), o);
     }
-    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone
-        && (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_WALK && c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_WALK_TWO_SWORD))
+    else if (c->Helper.Type == MODEL_HORN_OF_FENRIR && !c->SafeZone &&
+             (c->Object.CurrentAction >= PLAYER_RAGE_FENRIR_WALK &&
+              c->Object.CurrentAction <= PLAYER_RAGE_FENRIR_WALK_TWO_SWORD))
     {
         PlayBuffer(static_cast<ESound>(SOUND_FENRIR_RUN_1 + Random::Rand() % 2), o);
     }
@@ -863,7 +876,7 @@ void SetPlayerWalk(CHARACTER* c, bool playSounds)
     }
 }
 
-//extern bool EnableEdit;
+// extern bool EnableEdit;
 extern int CurrentSkill;
 int AttackHand = 0;
 
@@ -1145,7 +1158,7 @@ void SetPlayerAttack(CHARACTER* c)
             }
             else if (gCharacterManager.GetEquipedBowType(c) == BOWTYPE_CROSSBOW)
             {
-                SetAction(&c->Object, PLAYER_FENRIR_ATTACK_CROSSBOW);	//석궁공격
+                SetAction(&c->Object, PLAYER_FENRIR_ATTACK_CROSSBOW); // 석궁공격
             }
             else
             {
@@ -1153,7 +1166,8 @@ void SetPlayerAttack(CHARACTER* c)
                     SetAction(&c->Object, PLAYER_FENRIR_ATTACK_TWO_SWORD);
                 else if (c->Weapon[0].Type != -1 && c->Weapon[1].Type == -1)
                     SetAction(&c->Object, PLAYER_FENRIR_ATTACK_ONE_SWORD);
-                else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1 && (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
+                else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1 &&
+                         (gCharacterManager.GetBaseClass(c->Class) == CLASS_RAGEFIGHTER))
                     SetAction(&c->Object, PLAYER_RAGE_FENRIR_ATTACK_RIGHT);
                 else if (c->Weapon[0].Type == -1 && c->Weapon[1].Type != -1)
                     SetAction(&c->Object, PLAYER_FENRIR_ATTACK_ONE_SWORD);
@@ -1228,16 +1242,25 @@ void SetPlayerAttack(CHARACTER* c)
                         {
                             switch (c->SwordCount % 4)
                             {
-                            case 0:SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1); break;
-                            case 1:SetAction(&c->Object, PLAYER_ATTACK_SWORD_LEFT1); break;
-                            case 2:SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1 + 1); break;
-                            case 3:SetAction(&c->Object, PLAYER_ATTACK_SWORD_LEFT1 + 1); break;
+                            case 0:
+                                SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1);
+                                break;
+                            case 1:
+                                SetAction(&c->Object, PLAYER_ATTACK_SWORD_LEFT1);
+                                break;
+                            case 2:
+                                SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1 + 1);
+                                break;
+                            case 3:
+                                SetAction(&c->Object, PLAYER_ATTACK_SWORD_LEFT1 + 1);
+                                break;
                             }
                         }
                         else
                             SetAction(&c->Object, PLAYER_ATTACK_SWORD_RIGHT1 + c->SwordCount % 2);
                     }
-                    else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE || c->Weapon[0].Type == MODEL_RUNE_BLADE || c->Weapon[0].Type == MODEL_EXPLOSION_BLADE || c->Weapon[0].Type == MODEL_SWORD_DANCER)
+                    else if (c->Weapon[0].Type == MODEL_DARK_REIGN_BLADE || c->Weapon[0].Type == MODEL_RUNE_BLADE ||
+                             c->Weapon[0].Type == MODEL_EXPLOSION_BLADE || c->Weapon[0].Type == MODEL_SWORD_DANCER)
                     {
                         SetAction(&c->Object, PLAYER_ATTACK_TWO_HAND_SWORD_TWO);
                     }
@@ -1319,31 +1342,31 @@ void SetPlayerAttack(CHARACTER* c)
             SetAction(&c->Object, GameLogic::Monsters::Attacks::NextGenericAttack(*c));
         }
     }
-    if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE);
-    else
-        if (c->Object.AnimationFrame == 0.f)
-        {
-            PlayMonsterSound(c);
+    if (gMapManager.WorldActive == WD_73NEW_LOGIN_SCENE)
+        ;
+    else if (c->Object.AnimationFrame == 0.f)
+    {
+        PlayMonsterSound(c);
 
-            if (SoundsAsMonster(o))
-            {
-                if (IsSkeleton(o))
-                    PlayBuffer(static_cast<ESound>(SOUND_BRANDISH_SWORD01 + Random::Rand() % 2), o);
-            }
-            else
-            {
-                // What the player holds plays which swing: the sound events
-                // (Q-SE1).
-                Data::Sounds::SoundEventContext context;
-                context.holds = Audio::HeldWeaponOf(*c);
-                if (const std::optional<ESound> sound =
-                        Audio::PickEventSound(Data::Sounds::PlayerAttackSwingEvent, context))
-                {
-                    PlayBuffer(*sound, o);
-                }
-            }
-            PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Attack);
+        if (SoundsAsMonster(o))
+        {
+            if (IsSkeleton(o))
+                PlayBuffer(static_cast<ESound>(SOUND_BRANDISH_SWORD01 + Random::Rand() % 2), o);
         }
+        else
+        {
+            // What the player holds plays which swing: the sound events
+            // (Q-SE1).
+            Data::Sounds::SoundEventContext context;
+            context.holds = Audio::HeldWeaponOf(*c);
+            if (const std::optional<ESound> sound =
+                    Audio::PickEventSound(Data::Sounds::PlayerAttackSwingEvent, context))
+            {
+                PlayBuffer(*sound, o);
+            }
+        }
+        PlayMonsterMoment(c, Data::Monsters::MonsterSoundMoment::Attack);
+    }
     c->SwordCount++;
 }
 
@@ -1391,17 +1414,20 @@ void SetPlayerTeleport(CHARACTER* c)
 
 void SetPlayerShock(CHARACTER* c, int Hit)
 {
-    if (c->Dead > 0) return;
-    if (c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT) return;
-    if (c->Helper.Type == MODEL_DARK_HORSE_ITEM) return;
+    if (c->Dead > 0)
+        return;
+    if (c->Helper.Type == MODEL_HORN_OF_UNIRIA || c->Helper.Type == MODEL_HORN_OF_DINORANT)
+        return;
+    if (c->Helper.Type == MODEL_DARK_HORSE_ITEM)
+        return;
 
     OBJECT* o = &c->Object;
 
-    if (o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE || o->CurrentAction == PLAYER_SKILL_VITALITY) return;
-    if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN
-        || (o->CurrentAction == PLAYER_SKILL_ATT_UP_OURFORCES || o->CurrentAction == PLAYER_SKILL_HP_UP_OURFORCES
-            || o->CurrentAction == PLAYER_SKILL_GIANTSWING
-            || o->CurrentAction == PLAYER_SKILL_DRAGONLORE))
+    if (o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE || o->CurrentAction == PLAYER_SKILL_VITALITY)
+        return;
+    if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN ||
+        (o->CurrentAction == PLAYER_SKILL_ATT_UP_OURFORCES || o->CurrentAction == PLAYER_SKILL_HP_UP_OURFORCES ||
+         o->CurrentAction == PLAYER_SKILL_GIANTSWING || o->CurrentAction == PLAYER_SKILL_DRAGONLORE))
         return;
 
     if (Hit > 0)
@@ -1423,7 +1449,7 @@ void SetPlayerShock(CHARACTER* c, int Hit)
         }
         else
         {
-            if (o->CurrentAction<MONSTER01_ATTACK1 || o->CurrentAction>MONSTER01_ATTACK2)
+            if (o->CurrentAction < MONSTER01_ATTACK1 || o->CurrentAction > MONSTER01_ATTACK2)
             {
                 const int interrupted = o->CurrentAction;
                 SetAction(&c->Object, MONSTER01_SHOCK);
@@ -1433,7 +1459,7 @@ void SetPlayerShock(CHARACTER* c, int Hit)
                     GameLogic::Monsters::Attacks::OnAttackEnded(*c);
                 }
             }
-            //c->Movement = false;
+            // c->Movement = false;
         }
         if (c->Object.AnimationFrame == 0.f)
         {
@@ -1527,7 +1553,8 @@ void SetPlayerDie(CHARACTER* c)
         case MODEL_BLADE_HUNTER:
         case MODEL_TWIN_TAIL:
         {
-            if (gMapManager.WorldActive == WD_39KANTURU_3RD && g_Direction.m_CKanturu.m_iKanturuState == KANTURU_STATE_MAYA_BATTLE)
+            if (gMapManager.WorldActive == WD_39KANTURU_3RD &&
+                g_Direction.m_CKanturu.m_iKanturuState == KANTURU_STATE_MAYA_BATTLE)
             {
                 FallingMonster(c, o);
                 SetAction(&c->Object, MONSTER01_STOP2);
@@ -1539,7 +1566,8 @@ void SetPlayerDie(CHARACTER* c)
         case MODEL_MAYA_HAND_LEFT:
         case MODEL_MAYA_HAND_RIGHT:
         {
-            if (gMapManager.WorldActive == WD_39KANTURU_3RD && g_Direction.m_CKanturu.m_iMayaState >= KANTURU_MAYA_DIRECTION_MAYA3)
+            if (gMapManager.WorldActive == WD_39KANTURU_3RD &&
+                g_Direction.m_CKanturu.m_iMayaState >= KANTURU_MAYA_DIRECTION_MAYA3)
                 SetAction(&c->Object, MONSTER01_STOP2);
             else
                 SetAction(&c->Object, MONSTER01_DIE);
@@ -1585,7 +1613,7 @@ void SetPlayerDie(CHARACTER* c)
                 }
 
                 if (c->Helper.Type == MODEL_HORN_OF_FENRIR)
-                    PlayBuffer(SOUND_FENRIR_DEATH, o);	// 펜릴 죽는
+                    PlayBuffer(SOUND_FENRIR_DEATH, o); // 펜릴 죽는
             }
         }
         c->Object.AnimationFrame = 0.001f;
@@ -1661,10 +1689,13 @@ void AttackEffect(CHARACTER* c)
         return;
     if (g_CursedTemple->AttackEffectMonster(c, o, b) == true)
         return;
-    if (SEASON3B::GMNewTown::AttackEffectMonster(c, o, b) == true) return;
-    if (SEASON3C::GMSwampOfQuiet::AttackEffectMonster(c, o, b) == true) return;
+    if (SEASON3B::GMNewTown::AttackEffectMonster(c, o, b) == true)
+        return;
+    if (SEASON3C::GMSwampOfQuiet::AttackEffectMonster(c, o, b) == true)
+        return;
 
-    if (TheMapProcess().AttackEffectMonster(c, o, b) == true) return;
+    if (TheMapProcess().AttackEffectMonster(c, o, b) == true)
+        return;
 
     switch (c->MonsterIndex)
     {
@@ -1742,12 +1773,12 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(14))
             {
-                vec3_t Angle = { 0.0f, 0.0f, 0.0f };
+                vec3_t Angle = {0.0f, 0.0f, 0.0f};
                 int iCount = 36;
 
                 for (int i = 0; i < iCount; ++i)
                 {
-                    //Angle[2] = ( float)i * 10.0f;
+                    // Angle[2] = ( float)i * 10.0f;
                     Angle[0] = (float)(Random::Rand() % 360);
                     Angle[1] = (float)(Random::Rand() % 360);
                     Angle[2] = (float)(Random::Rand() % 360);
@@ -1817,11 +1848,11 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(2) || c->CheckAttackTime(6))
             {
-                vec3_t Angle = { 0.0f, 0.0f, 0.0f };
+                vec3_t Angle = {0.0f, 0.0f, 0.0f};
                 int iCount = 40;
                 for (i = 0; i < iCount; ++i)
                 {
-                    //Angle[2] = ( float)i * 10.0f;
+                    // Angle[2] = ( float)i * 10.0f;
                     Angle[0] = (float)(Random::Rand() % 360);
                     Angle[1] = (float)(Random::Rand() % 360);
                     Angle[2] = (float)(Random::Rand() % 360);
@@ -1870,7 +1901,7 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(1))
             {
-                //CreateInferno(o->Position);
+                // CreateInferno(o->Position);
                 CreateEffect(MODEL_SKILL_INFERNO, o->Position, o->Angle, o->Light);
                 c->SetLastAttackEffectTime();
             }
@@ -1947,8 +1978,10 @@ void AttackEffect(CHARACTER* c)
         {
             if (c->CheckAttackTime(1))
             {
-                VectorCopy(o->Angle, Angle); Angle[2] += 20.f;
-                VectorCopy(o->Position, p); p[2] += 50.f;
+                VectorCopy(o->Angle, Angle);
+                Angle[2] += 20.f;
+                VectorCopy(o->Position, p);
+                p[2] += 50.f;
                 Luminosity = (15 - c->AttackTime) * 0.1f;
                 Vector(Luminosity * 0.3f, Luminosity * 0.6f, Luminosity * 1.f, Light);
 
@@ -2024,7 +2057,7 @@ void AttackEffect(CHARACTER* c)
             }
         }
         break;
-    case MONSTER_METEORITE_TRAP://함정
+    case MONSTER_METEORITE_TRAP: // 함정
         if ((c->Skill) == AT_SKILL_BOSS && rand_fps_check(1))
         {
             Vector(o->Position[0] + Random::Rand() % 1024 - 512, o->Position[1] + Random::Rand() % 1024 - 512,
@@ -2033,7 +2066,7 @@ void AttackEffect(CHARACTER* c)
             PlayBuffer(SOUND_METEORITE01);
         }
         break;
-    case MONSTER_BAHAMUT://물고기
+    case MONSTER_BAHAMUT: // 물고기
         if (rand_fps_check(1))
         {
             for (int i = 0; i < 4; i++)
@@ -2059,7 +2092,7 @@ void AttackEffect(CHARACTER* c)
         {
             switch (c->MonsterIndex)
             {
-            case MONSTER_CHAOS_CASTLE_2:  //  카오스캐슬 궁수.
+            case MONSTER_CHAOS_CASTLE_2: //  카오스캐슬 궁수.
             case MONSTER_CHAOS_CASTLE_4:
             case MONSTER_CHAOS_CASTLE_6:
             case MONSTER_CHAOS_CASTLE_8:
@@ -2103,7 +2136,7 @@ void AttackEffect(CHARACTER* c)
                 }
                 break;
 
-            case MONSTER_MAGIC_SKELETON_1:   //  마법 해골.
+            case MONSTER_MAGIC_SKELETON_1: //  마법 해골.
             case MONSTER_MAGIC_SKELETON_2:
             case MONSTER_MAGIC_SKELETON_3:
             case MONSTER_MAGIC_SKELETON_4:
@@ -2121,12 +2154,12 @@ void AttackEffect(CHARACTER* c)
                 }
                 break;
 
-            case MONSTER_GIANT_OGRE_1:	//. 자이언트오거1
-            case MONSTER_GIANT_OGRE_2:	//. 자이언트오거2
-            case MONSTER_GIANT_OGRE_3:	//. 자이언트오거3
-            case MONSTER_GIANT_OGRE_4:	//. 자이언트오거4
-            case MONSTER_GIANT_OGRE_5:	//. 자이언트오거5
-            case MONSTER_GIANT_OGRE_6:	//. 자이언트오거6
+            case MONSTER_GIANT_OGRE_1: //. 자이언트오거1
+            case MONSTER_GIANT_OGRE_2: //. 자이언트오거2
+            case MONSTER_GIANT_OGRE_3: //. 자이언트오거3
+            case MONSTER_GIANT_OGRE_4: //. 자이언트오거4
+            case MONSTER_GIANT_OGRE_5: //. 자이언트오거5
+            case MONSTER_GIANT_OGRE_6: //. 자이언트오거6
             case MONSTER_GIANT_OGRE_7:
                 if (c->CheckAttackTime(13))
                 {
@@ -2140,7 +2173,7 @@ void AttackEffect(CHARACTER* c)
                 }
                 break;
 
-            case MONSTER_DARK_PHOENIX://불사조공격
+            case MONSTER_DARK_PHOENIX: // 불사조공격
                 if (c->CheckAttackTime(14))
                 {
                     Vector(0.f, 0.f, 0.f, p);
@@ -2190,8 +2223,9 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 6; i++)
                     {
                         int Hand = 0;
-                        if (i >= 3) Hand = 1;
-                        b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);//에러
+                        if (i >= 3)
+                            Hand = 1;
+                        b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true); // 에러
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 50.f);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 10.f);
@@ -2200,7 +2234,8 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
-                        if (i >= 2) Hand = 1;
+                        if (i >= 2)
+                            Hand = 1;
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_LASER + 1, Position, to->Position, Angle, 0, to, 50.f);
@@ -2227,7 +2262,8 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
-                        if (i >= 2) Hand = 1;
+                        if (i >= 2)
+                            Hand = 1;
                         Vector(0.f, 0.f, 0.f, Angle);
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         CreateJoint(BITMAP_BLUR + 1, Position, to->Position, Angle, 1, to, 50.f);
@@ -2247,7 +2283,8 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
-                        if (i >= 2) Hand = 1;
+                        if (i >= 2)
+                            Hand = 1;
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_LASER + 1, Position, to->Position, Angle, 0, to, 50.f);
@@ -2283,11 +2320,12 @@ void AttackEffect(CHARACTER* c)
                 break;
             }
         }
-        else if ((c->Skill) == AT_SKILL_LIGHTNING || c->Skill == AT_SKILL_LIGHTNING_STR || c->Skill == AT_SKILL_LIGHTNING_STR_MG)
+        else if ((c->Skill) == AT_SKILL_LIGHTNING || c->Skill == AT_SKILL_LIGHTNING_STR ||
+                 c->Skill == AT_SKILL_LIGHTNING_STR_MG)
         {
             switch (c->MonsterIndex)
             {
-            case MONSTER_MAGIC_SKELETON_1:   //  마법 해골.
+            case MONSTER_MAGIC_SKELETON_1: //  마법 해골.
             case MONSTER_MAGIC_SKELETON_2:
             case MONSTER_MAGIC_SKELETON_3:
             case MONSTER_MAGIC_SKELETON_4:
@@ -2315,7 +2353,7 @@ void AttackEffect(CHARACTER* c)
             }
             break;
 
-            case MONSTER_DARK_PHOENIX://불사조공격
+            case MONSTER_DARK_PHOENIX: // 불사조공격
                 if (8 <= c->AttackTime && rand_fps_check(1))
                 {
                     Vector(0.f, 0.f, 0.f, p);
@@ -2327,7 +2365,7 @@ void AttackEffect(CHARACTER* c)
                     }
                 }
                 break;
-            case MONSTER_DEVIL://데빌
+            case MONSTER_DEVIL: // 데빌
                 if (c->CheckAttackTime(1))
                 {
                     PlayBuffer(SOUND_EVIL);
@@ -2339,7 +2377,8 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
-                        if (i >= 2) Hand = 1;
+                        if (i >= 2)
+                            Hand = 1;
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_LASER + 1, Position, to->Position, Angle, 0, to, 50.f);
@@ -2353,7 +2392,8 @@ void AttackEffect(CHARACTER* c)
                     for (int i = 0; i < 4; i++)
                     {
                         int Hand = 0;
-                        if (i >= 2) Hand = 1;
+                        if (i >= 2)
+                            Hand = 1;
                         b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 0, to, 50.f);
@@ -2362,14 +2402,15 @@ void AttackEffect(CHARACTER* c)
                     }
                 }
                 break;
-            case MONSTER_LIZARD_KING://리자드킹
+            case MONSTER_LIZARD_KING: // 리자드킹
                 if (rand_fps_check(1))
                 {
                     for (int i = 0; i < 6; i++)
                     {
                         int Hand = 0;
-                        if (i >= 3) Hand = 1;
-                        b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true);//에러
+                        if (i >= 3)
+                            Hand = 1;
+                        b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], p, Position, true); // 에러
                         Vector(0.f, 0.f, (float)(Random::Rand() % 360), Angle);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 50.f);
                         CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 2, to, 10.f);
@@ -2406,13 +2447,13 @@ void AttackEffect(CHARACTER* c)
                     Vector(8.f, 0.f, 0.f, Light);
                     b->TransformPosition(o->BoneTransform[17], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
-                    //CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
+                    // CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 21, to, 50.f);
                     CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
 
                     b->TransformPosition(o->BoneTransform[41], p, Position, true);
                     Vector(-60.f, 0.f, o->Angle[2], Angle);
-                    //CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
+                    // CreateJoint(BITMAP_JOINT_THUNDER,Position,to->Position,Angle,0,to,50.f);
                     CreateJoint(BITMAP_JOINT_THUNDER, Position, to->Position, Angle, 21, to, 50.f);
                     CreateParticle(BITMAP_ENERGY, Position, o->Angle, Light);
                 }
@@ -2422,7 +2463,8 @@ void AttackEffect(CHARACTER* c)
             default:
                 if (rand_fps_check(1))
                 {
-                    if (b->NumBones < c->Weapon[0].LinkBone) break;
+                    if (b->NumBones < c->Weapon[0].LinkBone)
+                        break;
 
                     if (o->Type == MODEL_PLAYER)
                     {
@@ -2464,17 +2506,16 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
         {
             PlaySpeed /= 2.f;
         }
-        else if ((o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT
-            || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT
-            ) && o->AnimationFrame > 5.5f)
+        else if ((o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT ||
+                  o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT) &&
+                 o->AnimationFrame > 5.5f)
         {
             PlaySpeed /= 10.f;
         }
         else if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD &&
-            (o->CurrentAction == PLAYER_SKILL_FLASH || o->CurrentAction == PLAYER_ATTACK_RIDE_ATTACK_FLASH
-                || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_FLASH
-                ) && (o->AnimationFrame > 1.f && o->AnimationFrame < 3.f)
-            )
+                 (o->CurrentAction == PLAYER_SKILL_FLASH || o->CurrentAction == PLAYER_ATTACK_RIDE_ATTACK_FLASH ||
+                  o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_FLASH) &&
+                 (o->AnimationFrame > 1.f && o->AnimationFrame < 3.f))
         {
             if (g_pPartyManager->IsPartyMemberChar(c) == false)
             {
@@ -2555,7 +2596,8 @@ bool CharacterAnimation(CHARACTER* c, OBJECT* o)
     }
 
     Engine::Characters::UpdatePoseFade(c, o, PlaySpeed);
-    Play = b->PlayAnimation(&o->AnimationFrame, &o->PriorAnimationFrame, &o->PriorAction, PlaySpeed, o->Position, o->Angle);
+    Play = b->PlayAnimation(&o->AnimationFrame, &o->PriorAnimationFrame, &o->PriorAction, PlaySpeed, o->Position,
+                            o->Angle);
     c->Motion.FadeLastAction = o->CurrentAction;
     c->Motion.FadeLastFrame = o->AnimationFrame;
     if (o->CurrentAction == PLAYER_CHANGE_UP)
@@ -2586,27 +2628,27 @@ int GetHandOfWeapon(OBJECT* o)
 
 namespace
 {
-    // The frame at which an attack animation lands its hit; before this the swing
-    // is still winding up.
-    constexpr float ATTACK_IMPACT_FRAME = 5.f;
+// The frame at which an attack animation lands its hit; before this the swing
+// is still winding up.
+constexpr float ATTACK_IMPACT_FRAME = 5.f;
 
-    bool IsMonsterAttackAction(const OBJECT* o)
-    {
-        return o->Type >= MODEL_MONSTER01 && o->Type < MODEL_MONSTER_END
-            && o->CurrentAction >= MONSTER01_ATTACK1 && o->CurrentAction <= MONSTER01_ATTACK2;
-    }
-
-    // True once a player or monster swing has reached its impact frame, i.e. the
-    // moment the hit, damage numbers and sound should fire.
-    bool IsAttackImpactFrame(const OBJECT* o)
-    {
-        if (o->AnimationFrame < ATTACK_IMPACT_FRAME)
-            return false;
-
-        const bool bPlayerAttack = o->Type == MODEL_PLAYER && Engine::Object::IsAttackAction(o->CurrentAction);
-        return bPlayerAttack || IsMonsterAttackAction(o);
-    }
+bool IsMonsterAttackAction(const OBJECT* o)
+{
+    return o->Type >= MODEL_MONSTER01 && o->Type < MODEL_MONSTER_END && o->CurrentAction >= MONSTER01_ATTACK1 &&
+           o->CurrentAction <= MONSTER01_ATTACK2;
 }
+
+// True once a player or monster swing has reached its impact frame, i.e. the
+// moment the hit, damage numbers and sound should fire.
+bool IsAttackImpactFrame(const OBJECT* o)
+{
+    if (o->AnimationFrame < ATTACK_IMPACT_FRAME)
+        return false;
+
+    const bool bPlayerAttack = o->Type == MODEL_PLAYER && Engine::Object::IsAttackAction(o->CurrentAction);
+    return bPlayerAttack || IsMonsterAttackAction(o);
+}
+} // namespace
 
 bool AttackStage(CHARACTER* c, OBJECT* o)
 {
@@ -2653,8 +2695,8 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         }
 
         if (c->AttackTime <= 8 && rand_fps_check(1))
-        {	// 기 모일 곳 위치
-            vec3_t Position2 = { 0.0f, 0.0f, 0.0f };
+        { // 기 모일 곳 위치
+            vec3_t Position2 = {0.0f, 0.0f, 0.0f};
             b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Position2, o->m_vPosSword, true);
 
             float fDistance = 300.0f;
@@ -2663,22 +2705,22 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         }
 
         if (6 <= c->AttackTime && c->AttackTime <= 12)
-        {	// 꼬깔 만들기
+        { // 꼬깔 만들기
             // One spear every reference frame, as at 25 FPS; rand_fps_check(2) halves the spears for cheaper casts.
             if (rand_fps_check(1))
             {
                 vec3_t Position;
 
-                //memcpy( Position, o->Position, sizeof ( vec3_t));
-                vec3_t Position2 = { 0.0f, 0.0f, 0.0f };
+                // memcpy( Position, o->Position, sizeof ( vec3_t));
+                vec3_t Position2 = {0.0f, 0.0f, 0.0f};
 
                 b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Position2, Position, true);
 
                 float fDistance = 100.0f + (float)(c->AttackTime - 8) * 10.0f;
                 Position[0] += fDistance * sinf(o->Angle[2] * Q_PI / 180.0f);
                 Position[1] += -fDistance * cosf(o->Angle[2] * Q_PI / 180.0f);
-                //Position[2] += 110.0f;
-                vec3_t Light = { 1.0f, 1.0f, 1.0f };
+                // Position[2] += 110.0f;
+                vec3_t Light = {1.0f, 1.0f, 1.0f};
                 CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 1, o);
                 CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 1, o);
             }
@@ -2700,7 +2742,7 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         }
     }
     break;
-    case AT_SKILL_IMPALE:	// 창찌르기
+    case AT_SKILL_IMPALE: // 창찌르기
     {
         BMD* b = &Models[o->Type];
 
@@ -2711,28 +2753,28 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             c->SetLastAttackEffectTime();
         }
         else if (c->CheckAttackTime(4))
-        {	// 준비동작
-            vec3_t Light = { 1.0f, 1.0f, .5f };
-            vec3_t Position2 = { 0.0f, 0.0f, 0.0f };
+        { // 준비동작
+            vec3_t Light = {1.0f, 1.0f, .5f};
+            vec3_t Position2 = {0.0f, 0.0f, 0.0f};
             b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Position2, p, true);
             CreateEffect(MODEL__SPEAR, p, o->Angle, Light, c->Weapon[Hand].Type, o);
-            //CreateEffect(BITMAP_MAGIC+1,o->Position,o->Angle,Light,4,o);
+            // CreateEffect(BITMAP_MAGIC+1,o->Position,o->Angle,Light,4,o);
             c->SetLastAttackEffectTime();
         }
         else if (c->CheckAttackTime(8))
-        {	// 꼬깔 만들기
+        { // 꼬깔 만들기
             vec3_t Position;
             memcpy(Position, o->Position, sizeof(vec3_t));
             Position[0] += 50.0f * sinf(o->Angle[2] * Q_PI / 180.0f);
             Position[1] += -50.0f * cosf(o->Angle[2] * Q_PI / 180.0f);
             Position[2] += 110.0f;
-            vec3_t Light = { 1.0f, 1.0f, 1.0f };
+            vec3_t Light = {1.0f, 1.0f, 1.0f};
             CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 0, o);
             CreateEffect(MODEL_SPEAR, Position, o->Angle, Light, 0, o);
             c->SetLastAttackEffectTime();
         }
         if (13 <= c->AttackTime && c->AttackTime <= 14 && rand_fps_check(1))
-        {	// 현란한 창술
+        { // 현란한 창술
             for (int i = 0; i < 3; ++i)
             {
                 vec3_t Position;
@@ -2740,8 +2782,8 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
                 Position[0] += 145.0f * sinf(o->Angle[2] * Q_PI / 180.0f);
                 Position[1] += -145.0f * cosf(o->Angle[2] * Q_PI / 180.0f);
                 Position[2] += 110.0f;
-                //vec3_t Light = { .6f, .6f, .2f};
-                vec3_t Light = { .3f, .3f, .3f };
+                // vec3_t Light = { .6f, .6f, .2f};
+                vec3_t Light = {.3f, .3f, .3f};
                 if (c->CheckAttackTime(11))
                 {
                     /*Light[0] = 1.0f;
@@ -2760,7 +2802,7 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     }
     break;
 
-    case    AT_SKILL_PENETRATION:
+    case AT_SKILL_PENETRATION:
     case AT_SKILL_PENETRATION_STR:
         if (o->Type == MODEL_PLAYER && Engine::Object::IsAttackAction(o->CurrentAction))
         {
@@ -2771,7 +2813,7 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             }
         }
 
-        if (c->CheckAttackTime(3))  //  氣 모으기.
+        if (c->CheckAttackTime(3)) //  氣 모으기.
         {
             CreateEffect(BITMAP_GATHERING, o->Position, o->Angle, o->Light, 0, o);
             PlayBuffer(SOUND_PIERCING, o);
@@ -2802,14 +2844,16 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
 
                 if (iSkill == AT_SKILL_FIRE_SLASH_STR)
                 {
-                    CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 1, o, o->PKKey, FindHotKey(iSkill));
+                    CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 1, o, o->PKKey,
+                                 FindHotKey(iSkill));
                 }
                 else
                 {
-                    CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 0, o, o->PKKey, FindHotKey(iSkill));
+                    CreateEffect(BITMAP_SWORD_FORCE, o->Position, o->Angle, o->Light, 0, o, o->PKKey,
+                                 FindHotKey(iSkill));
                 }
 
-                float AttackSpeed1 = CharacterAttribute->AttackSpeed * 0.004f;//
+                float AttackSpeed1 = CharacterAttribute->AttackSpeed * 0.004f; //
                 Models[MODEL_PLAYER].Actions[PLAYER_ATTACK_SKILL_WHEEL].PlaySpeed = 0.54f + AttackSpeed1;
                 c->AttackTime = 15;
             }
@@ -2857,7 +2901,7 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             c->AttackTime = 15;
         }
         break;
-    case    AT_SKILL_IMPROVE_AG:
+    case AT_SKILL_IMPROVE_AG:
         if (IsAttackImpactFrame(o))
         {
             c->AttackTime = 15;
@@ -2866,9 +2910,9 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     case AT_SKILL_FORCE:
     case AT_SKILL_FORCE_WAVE:
     case AT_SKILL_FORCE_WAVE_STR:
-        if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER && (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE
-            || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE
-            ))
+        if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER &&
+            (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE ||
+             o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
         {
             c->AttackTime = 15;
         }
@@ -2876,15 +2920,17 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
     case AT_SKILL_FIREBURST:
     case AT_SKILL_FIREBURST_STR:
     case AT_SKILL_FIREBURST_MASTERY:
-        if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER && (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE
-            || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
+        if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER &&
+            (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE ||
+             o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
         {
             c->AttackTime = 15;
         }
         break;
-    case    AT_SKILL_THUNDER_STRIKE:
-        if (o->AnimationFrame >= 5.5f && o->Type == MODEL_PLAYER && (o->CurrentAction == PLAYER_SKILL_FLASH || o->CurrentAction == PLAYER_ATTACK_RIDE_ATTACK_FLASH
-            || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_FLASH))
+    case AT_SKILL_THUNDER_STRIKE:
+        if (o->AnimationFrame >= 5.5f && o->Type == MODEL_PLAYER &&
+            (o->CurrentAction == PLAYER_SKILL_FLASH || o->CurrentAction == PLAYER_ATTACK_RIDE_ATTACK_FLASH ||
+             o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_FLASH))
         {
             c->AttackTime = 15;
         }
@@ -2893,46 +2939,48 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             c->AttackTime = 10;
         }
         break;
-    case    AT_SKILL_EARTHSHAKE:
-    case    AT_SKILL_EARTHSHAKE_STR:
-    case    AT_SKILL_EARTHSHAKE_MASTERY:
+    case AT_SKILL_EARTHSHAKE:
+    case AT_SKILL_EARTHSHAKE_STR:
+    case AT_SKILL_EARTHSHAKE_MASTERY:
         if (o->AnimationFrame >= 5.f && o->Type == MODEL_PLAYER && o->CurrentAction == PLAYER_ATTACK_DARKHORSE)
         {
             c->AttackTime = 15;
         }
         break;
-    case    AT_SKILL_PARTY_TELEPORT:
-        if ((int)c->AttackTime > 5 && o->Type == MODEL_PLAYER && (o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT
-            || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT))
+    case AT_SKILL_PARTY_TELEPORT:
+        if ((int)c->AttackTime > 5 && o->Type == MODEL_PLAYER &&
+            (o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT ||
+             o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT))
         {
             c->AttackTime = 15;
         }
         break;
-    case    AT_SKILL_RIDER:
-        if (o->AnimationFrame >= 5.f && o->Type == MODEL_PLAYER && (o->CurrentAction == PLAYER_SKILL_RIDER || o->CurrentAction == PLAYER_SKILL_RIDER_FLY))
+    case AT_SKILL_RIDER:
+        if (o->AnimationFrame >= 5.f && o->Type == MODEL_PLAYER &&
+            (o->CurrentAction == PLAYER_SKILL_RIDER || o->CurrentAction == PLAYER_SKILL_RIDER_FLY))
         {
             c->AttackTime = 15;
         }
         break;
 
-    case    AT_SKILL_STUN:
-    case    AT_SKILL_MANA:
+    case AT_SKILL_STUN:
+    case AT_SKILL_MANA:
         break;
-    case    AT_SKILL_INVISIBLE:
+    case AT_SKILL_INVISIBLE:
         c->AttackTime = 15;
         break;
-    case    AT_SKILL_REMOVAL_STUN:
-    case    AT_SKILL_REMOVAL_INVISIBLE:
+    case AT_SKILL_REMOVAL_STUN:
+    case AT_SKILL_REMOVAL_INVISIBLE:
         c->AttackTime = 15;
         break;
-    case    AT_SKILL_REMOVAL_BUFF:
+    case AT_SKILL_REMOVAL_BUFF:
         if (o->AnimationFrame >= 3.5f)
         {
             c->AttackTime = 15;
         }
         break;
 
-    case    AT_SKILL_RUSH:
+    case AT_SKILL_RUSH:
     case AT_SKILL_OCCUPY:
         if (o->AnimationFrame > 5.f)
         {
@@ -2941,7 +2989,7 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         if (rand_fps_check(1))
         {
             vec3_t Position;
-            vec3_t	Angle;
+            vec3_t Angle;
 
             VectorCopy(o->Position, Position);
             Position[0] += Random::Rand() % 30 - 15.f;
@@ -2958,7 +3006,7 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
             }
         }
         break;
-    case    AT_SKILL_SPIRAL_SLASH:
+    case AT_SKILL_SPIRAL_SLASH:
         if (o->AnimationFrame > 5.f && rand_fps_check(1))
         {
             CreateJoint(BITMAP_FLARE, o->Position, o->Position, o->Angle, 23, NULL, 40.f, 0);
@@ -2979,16 +3027,15 @@ bool AttackStage(CHARACTER* c, OBJECT* o)
         break;
 
     case AT_SKILL_SPACE_SPLIT:
-        if (o->AnimationFrame >= 3.f
-            && o->Type == MODEL_PLAYER
-            && (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE)
-            )
+        if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER &&
+            (o->CurrentAction == PLAYER_ATTACK_STRIKE || o->CurrentAction == PLAYER_ATTACK_RIDE_STRIKE ||
+             o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_STRIKE))
         {
             c->AttackTime = 15;
         }
         break;
 
-    case    AT_SKILL_DEATH_CANNON:
+    case AT_SKILL_DEATH_CANNON:
         if (o->AnimationFrame >= 3.f && o->Type == MODEL_PLAYER && o->CurrentAction == PLAYER_ATTACK_DEATH_CANNON)
         {
             c->AttackTime = 15;
@@ -3118,7 +3165,7 @@ void DeleteCloth(CHARACTER* c, OBJECT* o, PART_t* p2)
 void FallingCharacter(CHARACTER* c, OBJECT* o)
 {
     float Matrix[3][4];
-    vec3_t  Position, p;
+    vec3_t Position, p;
 
     Vector(0.f, 0.f, 0.f, Position);
     Vector(0.f, o->Direction[1], 0.f, p);
@@ -3135,7 +3182,7 @@ void FallingCharacter(CHARACTER* c, OBJECT* o)
     o->Position[2] = o->m_vDeadPosition[2] + o->Gravity;
 }
 
-void  PushingCharacter(CHARACTER* c, OBJECT* o)
+void PushingCharacter(CHARACTER* c, OBJECT* o)
 {
     if (c->StormTime > 0)
     {
@@ -3169,8 +3216,10 @@ void  PushingCharacter(CHARACTER* c, OBJECT* o)
         }
         else
         {
-            o->Position[0] += (((float)c->TargetX + 0.5f) * TERRAIN_SCALE - o->Position[0]) * Speed * FPS_ANIMATION_FACTOR;
-            o->Position[1] += (((float)c->TargetY + 0.5f) * TERRAIN_SCALE - o->Position[1]) * Speed * FPS_ANIMATION_FACTOR;
+            o->Position[0] +=
+                (((float)c->TargetX + 0.5f) * TERRAIN_SCALE - o->Position[0]) * Speed * FPS_ANIMATION_FACTOR;
+            o->Position[1] +=
+                (((float)c->TargetY + 0.5f) * TERRAIN_SCALE - o->Position[1]) * Speed * FPS_ANIMATION_FACTOR;
             if (o->Type != MODEL_BALL)
             {
                 o->Position[2] = RequestTerrainHeight(o->Position[0], o->Position[1]);
@@ -3224,7 +3273,8 @@ void DeadCharacterBuff(OBJECT* o)
 
 void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 {
-    if (c->Dead <= 0) return;
+    if (c->Dead <= 0)
+        return;
 
     DeadCharacterBuff(o);
 
@@ -3234,8 +3284,10 @@ void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
     }
     else if (o->Type == MODEL_ILLUSION_OF_KUNDUN)
     {
-        if (o->LifeTime >= 100) c->Rot += 0.01f * FPS_ANIMATION_FACTOR;
-        else c->Rot += 0.02f * FPS_ANIMATION_FACTOR;
+        if (o->LifeTime >= 100)
+            c->Rot += 0.01f * FPS_ANIMATION_FACTOR;
+        else
+            c->Rot += 0.02f * FPS_ANIMATION_FACTOR;
     }
     else
         c->Rot += 0.02f * FPS_ANIMATION_FACTOR;
@@ -3318,7 +3370,8 @@ void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
             break;
         }
     }
-    if (SceneFlag == MAIN_SCENE && (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.WorldActive == WD_67DOPPLEGANGER3) && rand_fps_check(1))
+    if (SceneFlag == MAIN_SCENE &&
+        (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.WorldActive == WD_67DOPPLEGANGER3) && rand_fps_check(1))
     {
         for (int i = 0; i < 4; i++)
         {
@@ -3333,7 +3386,8 @@ void DeadCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 
 void CalcStopTime(void)
 {
-    if (gMapManager.InChaosCastle() == false) return;
+    if (gMapManager.InChaosCastle() == false)
+        return;
 
     if ((Hero->PositionX) != g_iOldPositionX || (Hero->PositionY) != g_iOldPositionY)
     {
@@ -3359,7 +3413,8 @@ void CalcStopTime(void)
 
 void HeroAttributeCalc(CHARACTER* c)
 {
-    if (c != Hero) return;
+    if (c != Hero)
+        return;
 
     if (CharacterAttribute->AbilityTime[0] > 0)
     {
@@ -3473,17 +3528,16 @@ void PlayerStopAnimationSetting(CHARACTER* c, OBJECT* o)
         (o->CurrentAction >= PLAYER_PROVOCATION && o->CurrentAction <= PLAYER_CHEERS) ||
         (o->CurrentAction >= PLAYER_IDLE1_DARKHORSE && o->CurrentAction <= PLAYER_IDLE2_DARKHORSE) ||
         ((o->CurrentAction >= PLAYER_SKILL_THRUST && o->CurrentAction <= PLAYER_RAGE_FENRIR_ATTACK_RIGHT) &&
-            !(o->CurrentAction >= PLAYER_RAGE_FENRIR_RUN && o->CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT) &&
-            !(o->CurrentAction >= PLAYER_RAGE_UNI_RUN && o->CurrentAction <= PLAYER_RAGE_UNI_STOP_ONE_RIGHT)) ||
+         !(o->CurrentAction >= PLAYER_RAGE_FENRIR_RUN && o->CurrentAction <= PLAYER_RAGE_FENRIR_RUN_ONE_LEFT) &&
+         !(o->CurrentAction >= PLAYER_RAGE_UNI_RUN && o->CurrentAction <= PLAYER_RAGE_UNI_STOP_ONE_RIGHT)) ||
         o->CurrentAction == PLAYER_STOP_RAGEFIGHTER ||
-        (o->CurrentAction >= PLAYER_ATTACK_FIST && o->CurrentAction <= PLAYER_SHOCK
-            && o->CurrentAction != PLAYER_WALK_TWO_HAND_SWORD_TWO && o->CurrentAction != PLAYER_RUN_TWO_HAND_SWORD_TWO
-            && o->CurrentAction != PLAYER_FLY_RIDE && o->CurrentAction != PLAYER_FLY_RIDE_WEAPON
-            && o->CurrentAction != PLAYER_SKILL_HELL_BEGIN
-            && o->CurrentAction != PLAYER_DARKLORD_WALK && o->CurrentAction != PLAYER_RUN_RIDE_HORSE
-            && (o->CurrentAction < PLAYER_FENRIR_RUN || o->CurrentAction > PLAYER_FENRIR_RUN_ONE_LEFT_ELF)
-            && o->CurrentAction != PLAYER_RECOVER_SKILL
-            ))
+        (o->CurrentAction >= PLAYER_ATTACK_FIST && o->CurrentAction <= PLAYER_SHOCK &&
+         o->CurrentAction != PLAYER_WALK_TWO_HAND_SWORD_TWO && o->CurrentAction != PLAYER_RUN_TWO_HAND_SWORD_TWO &&
+         o->CurrentAction != PLAYER_FLY_RIDE && o->CurrentAction != PLAYER_FLY_RIDE_WEAPON &&
+         o->CurrentAction != PLAYER_SKILL_HELL_BEGIN && o->CurrentAction != PLAYER_DARKLORD_WALK &&
+         o->CurrentAction != PLAYER_RUN_RIDE_HORSE &&
+         (o->CurrentAction < PLAYER_FENRIR_RUN || o->CurrentAction > PLAYER_FENRIR_RUN_ONE_LEFT_ELF) &&
+         o->CurrentAction != PLAYER_RECOVER_SKILL))
 
         SetPlayerStop(c);
 
@@ -3499,198 +3553,198 @@ void EtcStopAnimationSetting(CHARACTER* c, OBJECT* o)
     {
         o->CurrentAction = 1;
     }
-    else
-        if (battleCastle::StopBattleCastleMonster(c, o) == true)
+    else if (battleCastle::StopBattleCastleMonster(c, o) == true)
+    {
+        CharacterAnimation(c, o);
+        return;
+    }
+    else if (gMapManager.WorldActive == WD_1DUNGEON && o->Type == 40)
+    {
+        SetAction(&c->Object, 0);
+    }
+    else if (o->Type >= MODEL_MONSTER01 && o->Type < MODEL_MONSTER_END)
+    {
+        if (o->CurrentAction == MONSTER01_DIE)
         {
-            CharacterAnimation(c, o);
+            if (!c->Blood)
+            {
+                c->Blood = true;
+                CreateBlood(o);
+            }
             return;
         }
-        else
-            if (gMapManager.WorldActive == WD_1DUNGEON && o->Type == 40)
-            {
-                SetAction(&c->Object, 0);
-            }
-            else if (o->Type >= MODEL_MONSTER01 && o->Type < MODEL_MONSTER_END)
-            {
-                if (o->CurrentAction == MONSTER01_DIE)
-                {
-                    if (!c->Blood)
-                    {
-                        c->Blood = true;
-                        CreateBlood(o);
-                    }
-                    return;
-                }
-                if (GameLogic::Monsters::Attacks::IsAttackAnimation(o->CurrentAction))
-                {
-                    GameLogic::Monsters::Attacks::OnAttackEnded(*c);
-                }
-                if (o->CurrentAction == MONSTER01_STOP2 || o->CurrentAction == MONSTER01_SHOCK ||
-                    o->CurrentAction == MONSTER01_ATTACK1 || o->CurrentAction == MONSTER01_ATTACK2 ||
-                    o->CurrentAction == MONSTER01_ATTACK3 || o->CurrentAction == MONSTER01_ATTACK4 ||
-                    o->CurrentAction == MONSTER01_ATTACK5)
-                {
-                    SetAction(o, MONSTER01_STOP1);
-                }
+        if (GameLogic::Monsters::Attacks::IsAttackAnimation(o->CurrentAction))
+        {
+            GameLogic::Monsters::Attacks::OnAttackEnded(*c);
+        }
+        if (o->CurrentAction == MONSTER01_STOP2 || o->CurrentAction == MONSTER01_SHOCK ||
+            o->CurrentAction == MONSTER01_ATTACK1 || o->CurrentAction == MONSTER01_ATTACK2 ||
+            o->CurrentAction == MONSTER01_ATTACK3 || o->CurrentAction == MONSTER01_ATTACK4 ||
+            o->CurrentAction == MONSTER01_ATTACK5)
+        {
+            SetAction(o, MONSTER01_STOP1);
+        }
 
-                if (o->CurrentAction == MONSTER01_APEAR && (o->Type == MODEL_MAYA_HAND_LEFT || o->Type == MODEL_MAYA_HAND_RIGHT || o->Type == MODEL_SELUPAN))
-                {
-                    if (o->Type == MODEL_SELUPAN)
-                    {
-                        o->CurrentAction = MONSTER01_STOP1;
-                    }
-                    SetAction(o, MONSTER01_STOP1);
-                }
+        if (o->CurrentAction == MONSTER01_APEAR &&
+            (o->Type == MODEL_MAYA_HAND_LEFT || o->Type == MODEL_MAYA_HAND_RIGHT || o->Type == MODEL_SELUPAN))
+        {
+            if (o->Type == MODEL_SELUPAN)
+            {
+                o->CurrentAction = MONSTER01_STOP1;
+            }
+            SetAction(o, MONSTER01_STOP1);
+        }
+    }
+    else
+    {
+        switch (o->Type)
+        {
+        case MODEL_WEDDING_NPC:
+            if ((Random::Rand() % 16 < 4) && o->SubType == 0)
+            {
+                SetAction(o, 1);
+                o->SubType = 1;
             }
             else
             {
-                switch (o->Type)
-                {
-                case MODEL_WEDDING_NPC:
-                    if ((Random::Rand() % 16 < 4) && o->SubType == 0)
-                    {
-                        SetAction(o, 1);
-                        o->SubType = 1;
-                    }
-                    else
-                    {
-                        SetAction(o, 0);
-                        o->SubType = 0;
-                    }
-                    break;
-                case MODEL_SMITH:
-                case MODEL_SCIENTIST:
-                    if (Random::Rand() % 16 < 12)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, Random::Rand() % 2 + 1);
-                    break;
-                case MODEL_FACE:
-                case MODEL_FACE + 1:
-                case MODEL_FACE + 2:
-                case MODEL_FACE + 3:
-                case MODEL_FACE + 4:
-                case MODEL_FACE + 5:
-                case MODEL_FACE + 6:
-                    break;
-                case MODEL_ELBELAND_SILVIA:
-                case MODEL_ELBELAND_RHEA:
-                    if (Random::Rand() % 5 < 4 || o->CurrentAction == 1)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, 1);
-                    break;
-                case MODEL_NPC_DEVIN:
-                    if (Random::Rand() % 5 < 4)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, 1);
-                    break;
-
-                case MODEL_SEED_MASTER:
-                    if (Random::Rand() % 3 < 2 || o->CurrentAction != 0)
-                        SetAction(o, 0);
-                    else
-                    {
-                        SetAction(o, Random::Rand() % 3 + 1);
-                    }
-                    break;
-                case MODEL_SEED_INVESTIGATOR:
-                    if (Random::Rand() % 3 < 2 || o->CurrentAction == 1)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, 1);
-                    break;
-                case MODEL_LITTLESANTA:
-                case MODEL_LITTLESANTA + 1:
-                case MODEL_LITTLESANTA + 2:
-                case MODEL_LITTLESANTA + 3:
-                    if (Random::Rand() % 5 < 2)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, Random::Rand() % 3 + 2);
-                    break;
-
-                case MODEL_LITTLESANTA + 4:
-                case MODEL_LITTLESANTA + 5:
-                case MODEL_LITTLESANTA + 6:
-                case MODEL_LITTLESANTA + 7:
-                    if (Random::Rand() % 5 < 2)
-                        SetAction(o, 1);
-                    else
-                        SetAction(o, Random::Rand() % 3 + 2);
-                    break;
-                case MODEL_XMAS2008_SANTA_NPC:
-                    if (Random::Rand() % 3 < 2 || (o->CurrentAction == 1 || o->CurrentAction == 2))
-                    {
-                        SetAction(o, 0);
-                    }
-                    else
-                    {
-                        SetAction(o, Random::Rand() % 2 + 1);
-                    }
-                    break;
-                case MODEL_XMAS2008_SNOWMAN_NPC:
-                    SetAction(o, 0);
-                    break;
-                case MODEL_GAMBLE_NPC_MOSS:
-                    if (Random::Rand() % 5 < 4 || o->CurrentAction == 1)
-                    {
-                        SetAction(o, 0);
-                    }
-                    else
-                    {
-                        SetAction(o, 1);
-                    }
-                    break;
-                case MODAL_GENS_NPC_DUPRIAN:
-                case MODAL_GENS_NPC_BARNERT:
-                    if (Random::Rand() % 5 < 4)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, Random::Rand() % 2 + 1);
-                    break;
-                case MODEL_UNITEDMARKETPLACE_RAUL:
-                case MODEL_UNITEDMARKETPLACE_JULIA:
-                    if (Random::Rand() % 5 < 4)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, Random::Rand() % 2 + 1);
-                    break;
-                case MODEL_UNITEDMARKETPLACE_CHRISTIN:
-                case MODEL_KARUTAN_NPC_REINA:
-                    if (Random::Rand() % 5 < 3)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, Random::Rand() % 2 + 1);
-                    break;
-                case MODEL_KARUTAN_NPC_VOLVO:
-                    if (Random::Rand() % 5 < 4)
-                        SetAction(o, 0);
-                    else
-                        SetAction(o, 1);
-                    break;
-                case MODEL_LUCKYITEM_NPC:
-                    if (Random::Rand() % 5 < 4 || o->CurrentAction == 1)
-                    {
-                        SetAction(o, 0);
-                    }
-                    else
-                    {
-                        SetAction(o, 1);
-                    }
-                    break;
-                default:
-                    SetAction(o, Random::Rand() % 2);
-                    break;
-                }
+                SetAction(o, 0);
+                o->SubType = 0;
             }
+            break;
+        case MODEL_SMITH:
+        case MODEL_SCIENTIST:
+            if (Random::Rand() % 16 < 12)
+                SetAction(o, 0);
+            else
+                SetAction(o, Random::Rand() % 2 + 1);
+            break;
+        case MODEL_FACE:
+        case MODEL_FACE + 1:
+        case MODEL_FACE + 2:
+        case MODEL_FACE + 3:
+        case MODEL_FACE + 4:
+        case MODEL_FACE + 5:
+        case MODEL_FACE + 6:
+            break;
+        case MODEL_ELBELAND_SILVIA:
+        case MODEL_ELBELAND_RHEA:
+            if (Random::Rand() % 5 < 4 || o->CurrentAction == 1)
+                SetAction(o, 0);
+            else
+                SetAction(o, 1);
+            break;
+        case MODEL_NPC_DEVIN:
+            if (Random::Rand() % 5 < 4)
+                SetAction(o, 0);
+            else
+                SetAction(o, 1);
+            break;
+
+        case MODEL_SEED_MASTER:
+            if (Random::Rand() % 3 < 2 || o->CurrentAction != 0)
+                SetAction(o, 0);
+            else
+            {
+                SetAction(o, Random::Rand() % 3 + 1);
+            }
+            break;
+        case MODEL_SEED_INVESTIGATOR:
+            if (Random::Rand() % 3 < 2 || o->CurrentAction == 1)
+                SetAction(o, 0);
+            else
+                SetAction(o, 1);
+            break;
+        case MODEL_LITTLESANTA:
+        case MODEL_LITTLESANTA + 1:
+        case MODEL_LITTLESANTA + 2:
+        case MODEL_LITTLESANTA + 3:
+            if (Random::Rand() % 5 < 2)
+                SetAction(o, 0);
+            else
+                SetAction(o, Random::Rand() % 3 + 2);
+            break;
+
+        case MODEL_LITTLESANTA + 4:
+        case MODEL_LITTLESANTA + 5:
+        case MODEL_LITTLESANTA + 6:
+        case MODEL_LITTLESANTA + 7:
+            if (Random::Rand() % 5 < 2)
+                SetAction(o, 1);
+            else
+                SetAction(o, Random::Rand() % 3 + 2);
+            break;
+        case MODEL_XMAS2008_SANTA_NPC:
+            if (Random::Rand() % 3 < 2 || (o->CurrentAction == 1 || o->CurrentAction == 2))
+            {
+                SetAction(o, 0);
+            }
+            else
+            {
+                SetAction(o, Random::Rand() % 2 + 1);
+            }
+            break;
+        case MODEL_XMAS2008_SNOWMAN_NPC:
+            SetAction(o, 0);
+            break;
+        case MODEL_GAMBLE_NPC_MOSS:
+            if (Random::Rand() % 5 < 4 || o->CurrentAction == 1)
+            {
+                SetAction(o, 0);
+            }
+            else
+            {
+                SetAction(o, 1);
+            }
+            break;
+        case MODAL_GENS_NPC_DUPRIAN:
+        case MODAL_GENS_NPC_BARNERT:
+            if (Random::Rand() % 5 < 4)
+                SetAction(o, 0);
+            else
+                SetAction(o, Random::Rand() % 2 + 1);
+            break;
+        case MODEL_UNITEDMARKETPLACE_RAUL:
+        case MODEL_UNITEDMARKETPLACE_JULIA:
+            if (Random::Rand() % 5 < 4)
+                SetAction(o, 0);
+            else
+                SetAction(o, Random::Rand() % 2 + 1);
+            break;
+        case MODEL_UNITEDMARKETPLACE_CHRISTIN:
+        case MODEL_KARUTAN_NPC_REINA:
+            if (Random::Rand() % 5 < 3)
+                SetAction(o, 0);
+            else
+                SetAction(o, Random::Rand() % 2 + 1);
+            break;
+        case MODEL_KARUTAN_NPC_VOLVO:
+            if (Random::Rand() % 5 < 4)
+                SetAction(o, 0);
+            else
+                SetAction(o, 1);
+            break;
+        case MODEL_LUCKYITEM_NPC:
+            if (Random::Rand() % 5 < 4 || o->CurrentAction == 1)
+            {
+                SetAction(o, 0);
+            }
+            else
+            {
+                SetAction(o, 1);
+            }
+            break;
+        default:
+            SetAction(o, Random::Rand() % 2);
+            break;
+        }
+    }
 }
 
 void AnimationCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 {
     bool bEventNpc = false;
-    if (o->Kind == KIND_NPC && (gMapManager.WorldActive == WD_0LORENCIA || gMapManager.WorldActive == WD_2DEVIAS) && o->Type == MODEL_PLAYER && (o->SubType >= MODEL_SKELETON1 && o->SubType <= MODEL_SKELETON3))
+    if (o->Kind == KIND_NPC && (gMapManager.WorldActive == WD_0LORENCIA || gMapManager.WorldActive == WD_2DEVIAS) &&
+        o->Type == MODEL_PLAYER && (o->SubType >= MODEL_SKELETON1 && o->SubType <= MODEL_SKELETON3))
     {
         if (gMapManager.WorldActive == WD_0LORENCIA)
         {
@@ -3762,9 +3816,7 @@ void AnimationCharacter(CHARACTER* c, OBJECT* o, BMD* b)
 
 void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
 {
-    if (o->AnimationFrame >= 3.f
-        || (o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO)
-        )
+    if (o->AnimationFrame >= 3.f || (o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO))
     {
         int Hand = 0;
         int Hand2 = 0;
@@ -3787,7 +3839,8 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 BlurType = 1;
                 BlurMapping = 2;
             }
-            else if (o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD1 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD2 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD3 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD4)
+            else if (o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD1 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD2 ||
+                     o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD3 || o->CurrentAction == PLAYER_ATTACK_SKILL_SWORD4)
             {
                 // SWORD1 is Falling Slash: it was missing here, so a sword-wielder's Falling Slash
                 // got no trail while Lunge/Uppercut/Cyclone (SWORD2/3/4) and Slash (SWORD5, below) did.
@@ -3802,15 +3855,16 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 BlurType = 1;
                 BlurMapping = 2;
             }
-            else if (o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB
-                || o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_UNI
-                || o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_DINO
-                || o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_FENRIR)
+            else if (o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB ||
+                     o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_UNI ||
+                     o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_DINO ||
+                     o->CurrentAction == PLAYER_SKILL_LIGHTNING_ORB_FENRIR)
             {
                 BlurType = 1;
                 BlurMapping = 1;
             }
-            else if (o->CurrentAction == PLAYER_SKILL_BLOW_OF_DESTRUCTION && o->AnimationFrame >= 2.f && o->AnimationFrame <= 8.f)
+            else if (o->CurrentAction == PLAYER_SKILL_BLOW_OF_DESTRUCTION && o->AnimationFrame >= 2.f &&
+                     o->AnimationFrame <= 8.f)
             {
                 BlurType = 1;
                 BlurMapping = 2;
@@ -3825,17 +3879,17 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
             }
             else if (Type >= MODEL_SWORD && Type < MODEL_SWORD + MAX_ITEM_INDEX)
             {
-                if ((o->CurrentAction >= PLAYER_ATTACK_SWORD_RIGHT1 && o->CurrentAction <= PLAYER_ATTACK_TWO_HAND_SWORD3)
-                    || o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO
-                    )
+                if ((o->CurrentAction >= PLAYER_ATTACK_SWORD_RIGHT1 &&
+                     o->CurrentAction <= PLAYER_ATTACK_TWO_HAND_SWORD3) ||
+                    o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO)
                 {
                     BlurType = 1;
                     if (Type == MODEL_DARK_BREAKER)
                     {
                         BlurMapping = 6;
                     }
-                    else if (o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD3
-                        || o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO)
+                    else if (o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD3 ||
+                             o->CurrentAction == PLAYER_ATTACK_TWO_HAND_SWORD_TWO)
                     {
                         if (Type == MODEL_SWORD_DANCER)
                             BlurMapping = 2;
@@ -3869,7 +3923,8 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
         }
         else
         {
-            if (c->MonsterIndex == MONSTER_MEGA_CRUST || c->MonsterIndex == MONSTER_ALPHA_CRUST || c->MonsterIndex == MONSTER_OMEGA_WING)
+            if (c->MonsterIndex == MONSTER_MEGA_CRUST || c->MonsterIndex == MONSTER_ALPHA_CRUST ||
+                c->MonsterIndex == MONSTER_OMEGA_WING)
             {
                 if (o->CurrentAction >= MONSTER01_ATTACK1 && o->CurrentAction <= MONSTER01_ATTACK2)
                 {
@@ -3922,14 +3977,20 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
         }
         if (BlurType > 0)
         {
-            vec3_t  Light;
-            vec3_t  Pos1, Pos2;
-            vec3_t  p, p2;
+            vec3_t Light;
+            vec3_t Pos1, Pos2;
+            vec3_t p, p2;
             switch (BlurType)
             {
-            case 1:Vector(0.f, -20.f, 0.f, Pos1); break;
-            case 2:Vector(0.f, -80.f, 0.f, Pos1); break;
-            case 3:Vector(0.f, -100.f, 0.f, Pos1); break;
+            case 1:
+                Vector(0.f, -20.f, 0.f, Pos1);
+                break;
+            case 2:
+                Vector(0.f, -80.f, 0.f, Pos1);
+                break;
+            case 3:
+                Vector(0.f, -100.f, 0.f, Pos1);
+                break;
             }
             Vector(0.f, -120.f, 0.f, Pos2);
 
@@ -3976,9 +4037,9 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 Vector(1.f, 1.f, 1.f, Light);
             }
 
-            if ((o->Type != MODEL_PLAYER || Type == MODEL_KATACHE || Type == MODEL_GLADIUS || Type == MODEL_SWORD_OF_SALAMANDER || Type == MODEL_LEGENDARY_SWORD || Type == MODEL_SERPENT_SPEAR)
-                && o->Type != MODEL_AEGIS && o->Type != MODEL_DEATH_CENTURION && o->Type != MODEL_SHRIKER
-                )
+            if ((o->Type != MODEL_PLAYER || Type == MODEL_KATACHE || Type == MODEL_GLADIUS ||
+                 Type == MODEL_SWORD_OF_SALAMANDER || Type == MODEL_LEGENDARY_SWORD || Type == MODEL_SERPENT_SPEAR) &&
+                o->Type != MODEL_AEGIS && o->Type != MODEL_DEATH_CENTURION && o->Type != MODEL_SHRIKER)
             {
                 b->TransformPosition(o->BoneTransform[c->Weapon[Hand].LinkBone], Pos1, p, true);
                 b->TransformPosition(o->BoneTransform[c->Weapon[Hand2].LinkBone], Pos2, p2, true);
@@ -4001,7 +4062,8 @@ void CreateWeaponBlur(CHARACTER* c, OBJECT* o, BMD* b)
                 const float animationSpeed = playSpeed / inter;
                 for (int i = 0; i < (int)(inter); ++i)
                 {
-                    b->Animation(BoneTransform, animationFrame, priorAnimationFrame, o->PriorAction, o->Angle, o->HeadAngle);
+                    b->Animation(BoneTransform, animationFrame, priorAnimationFrame, o->PriorAction, o->Angle,
+                                 o->HeadAngle);
 
                     b->TransformPosition(BoneTransform[c->Weapon[Hand].LinkBone], Pos1, p, false);
                     b->TransformPosition(BoneTransform[c->Weapon[Hand2].LinkBone], Pos2, p2, false);
@@ -4143,10 +4205,9 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         o->m_byHurtByDeathstab -= FPS_ANIMATION_FACTOR;
     }
 
-    if ((o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT
-        || o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT)
-        && o->AnimationFrame > 5.5f
-        && rand_fps_check(1))
+    if ((o->CurrentAction == PLAYER_ATTACK_TELEPORT || o->CurrentAction == PLAYER_ATTACK_RIDE_TELEPORT ||
+         o->CurrentAction == PLAYER_FENRIR_ATTACK_DARKLORD_TELEPORT) &&
+        o->AnimationFrame > 5.5f && rand_fps_check(1))
     {
         Vector(0.f, 0.f, 0.f, p);
         Vector(0.3f, 0.5f, 1.f, Light);
@@ -4178,7 +4239,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         case AT_SKILL_SUMMON + 6:
 #ifdef ADD_ELF_SUMMON
         case AT_SKILL_SUMMON + 7:
-#endif// ADD_ELF_SUMMON
+#endif // ADD_ELF_SUMMON
             CreateEffect(BITMAP_MAGIC + 1, o->Position, o->Angle, o->Light, 3, o);
             break;
         case AT_SKILL_RAGEFUL_BLOW:
@@ -4187,7 +4248,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         {
             o->Weapon = Data::Items::ToItemType(c->Weapon[0].Type);
             o->WeaponLevel = (BYTE)c->Weapon[0].Level;
-            CreateEffect(MODEL_SKILL_FURY_STRIKE, o->Position, o->Angle, o->Light, 0, o, o->PKKey, FindHotKey((c->Skill)));
+            CreateEffect(MODEL_SKILL_FURY_STRIKE, o->Position, o->Angle, o->Light, 0, o, o->PKKey,
+                         FindHotKey((c->Skill)));
             PlayBuffer(SOUND_FURY_STRIKE1);
             break;
         }
@@ -4216,7 +4278,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         case AT_SKILL_SWELL_LIFE_STR:
         case AT_SKILL_SWELL_LIFE_PROFICIENCY:
         {
-            vec3_t Angle = { 0.0f, 0.0f, 0.0f };
+            vec3_t Angle = {0.0f, 0.0f, 0.0f};
             int iCount = 36;
             for (int i = 0; i < iCount; ++i)
             {
@@ -4234,8 +4296,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 }
             }
         }
-        PlayBuffer(SOUND_SWELLLIFE);
-        break;
+            PlayBuffer(SOUND_SWELLLIFE);
+            break;
         case AT_SKILL_STUN:
             //            CreateEffect ( MODEL_STUN_STONE, o->Position, o->Angle, o->Light, 1 );
             CreateJoint(BITMAP_FLASH, o->Position, o->Position, o->Angle, 7, NULL);
@@ -4263,7 +4325,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
         case AT_SKILL_MANA:
         {
-            vec3_t Angle = { 0.0f, 0.0f, 0.0f };
+            vec3_t Angle = {0.0f, 0.0f, 0.0f};
             int iCount = 36;
 
             for (int i = 0; i < iCount; ++i)
@@ -4279,8 +4341,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                     CreateEffect(BITMAP_MAGIC + 1, o->Position, Angle, Light, 10, o);
             }
         }
-        PlayBuffer(SOUND_BMS_MANA);
-        break;
+            PlayBuffer(SOUND_BMS_MANA);
+            break;
 
         case AT_SKILL_INVISIBLE:
         {
@@ -4326,7 +4388,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
             std::list<eBuffState> bufflist;
 
-            //debuff
+            // debuff
             bufflist.push_back(eDeBuff_Poison);
             bufflist.push_back(eDeBuff_Freeze);
             bufflist.push_back(eDeBuff_Harden);
@@ -4335,11 +4397,15 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             bufflist.push_back(eDeBuff_Sleep);
             bufflist.push_back(eDeBuff_BlowOfDestruction);
 
-            //buff
-            bufflist.push_back(eBuff_Life); bufflist.push_back(eBuff_Attack);
-            bufflist.push_back(eBuff_Defense); bufflist.push_back(eBuff_AddAG);
-            bufflist.push_back(eBuff_Cloaking); bufflist.push_back(eBuff_AddSkill);
-            bufflist.push_back(eBuff_WizDefense); bufflist.push_back(eBuff_AddCriticalDamage);
+            // buff
+            bufflist.push_back(eBuff_Life);
+            bufflist.push_back(eBuff_Attack);
+            bufflist.push_back(eBuff_Defense);
+            bufflist.push_back(eBuff_AddAG);
+            bufflist.push_back(eBuff_Cloaking);
+            bufflist.push_back(eBuff_AddSkill);
+            bufflist.push_back(eBuff_WizDefense);
+            bufflist.push_back(eBuff_AddCriticalDamage);
             bufflist.push_back(eBuff_CrywolfAltarOccufied);
 
             g_CharacterUnRegisterBuffList(o, bufflist);
@@ -4363,12 +4429,12 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             CreateJoint(MODEL_SPEARSKILL, Position, Position, Angle, 7, o, 170.0f);
         }
 
-        PlayBuffer(SOUND_BMS_MAGIC_REMOVAL);
-        break;
+            PlayBuffer(SOUND_BMS_MAGIC_REMOVAL);
+            break;
         case AT_SKILL_IMPROVE_AG:
         {
-            vec3_t Angle = { -45.f, 0.f, 45.f };
-            vec3_t Light = { 1.f, 1.f, 1.f };
+            vec3_t Angle = {-45.f, 0.f, 45.f};
+            vec3_t Light = {1.f, 1.f, 1.f};
             vec3_t Position;
 
             Position[0] = o->Position[0] + sinf(45 * 0.1f) * 80.f;
@@ -4386,8 +4452,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             Angle[2] = 450.f;
             CreateJoint(BITMAP_JOINT_HEALING, Position, Position, Angle, 10, o, 15.f);
         }
-        PlayBuffer(SOUND_SWELLLIFE);
-        break;
+            PlayBuffer(SOUND_SWELLLIFE);
+            break;
         case AT_SKILL_ADD_CRITICAL:
         case AT_SKILL_ADD_CRITICAL_STR1:
         case AT_SKILL_ADD_CRITICAL_STR2:
@@ -4399,7 +4465,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 b->TransformPosition(o->BoneTransform[c->Weapon[0].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 0);
             }
-            if (c->Weapon[1].Type != MODEL_BOLT && (c->Weapon[1].Type < MODEL_SHIELD || c->Weapon[1].Type >= MODEL_SHIELD + MAX_ITEM_INDEX))
+            if (c->Weapon[1].Type != MODEL_BOLT &&
+                (c->Weapon[1].Type < MODEL_SHIELD || c->Weapon[1].Type >= MODEL_SHIELD + MAX_ITEM_INDEX))
             {
                 b->TransformPosition(o->BoneTransform[c->Weapon[1].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 1);
@@ -4531,7 +4598,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
             VectorCopy(pObj->Position, ap);
             CreateEffect(MODEL_DARK_SCREAM, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
-            CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
+            CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey,
+                         SkillIndex);
 
             Vector(80.f, 0.f, 0.f, P);
 
@@ -4541,7 +4609,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             VectorRotate(P, pObj->Matrix, dp);
             VectorAdd(dp, pObj->Position, pObj->Position);
             CreateEffect(MODEL_DARK_SCREAM, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
-            CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
+            CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey,
+                         SkillIndex);
 
             VectorCopy(ap, pObj->Position);
             VectorCopy(pObj->Position, ap);
@@ -4552,7 +4621,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             VectorRotate(P, pObj->Matrix, dp);
             VectorAdd(dp, pObj->Position, pObj->Position);
             CreateEffect(MODEL_DARK_SCREAM, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
-            CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey, SkillIndex);
+            CreateEffect(MODEL_DARK_SCREAM_FIRE, pObj->Position, pObj->Angle, pObj->Light, 0, pObj, pObj->PKKey,
+                         SkillIndex);
             VectorCopy(ap, pObj->Position);
             pObj->Angle[2] = BkO;
 
@@ -4619,7 +4689,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 Vector(0.f, 0.f, i * 90.f, Angle);
 
                 int SkillIndex = FindHotKey((c->Skill));
-                CreateJoint(BITMAP_JOINT_SPIRIT, Position, o->Position, Angle, 0, o, 80.f, o->PKKey, SkillIndex, o->m_bySkillSerialNum);
+                CreateJoint(BITMAP_JOINT_SPIRIT, Position, o->Position, Angle, 0, o, 80.f, o->PKKey, SkillIndex,
+                            o->m_bySkillSerialNum);
                 CreateJoint(BITMAP_JOINT_SPIRIT, Position, o->Position, Angle, 0, o, 20.f);
             }
             if (c == Hero)
@@ -4639,7 +4710,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             {
                 p_temp_c = &CharactersClient[i];
 
-                if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_MONSTER && p_temp_c->Object.CurrentAction != MONSTER01_DIE)
+                if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_MONSTER &&
+                    p_temp_c->Object.CurrentAction != MONSTER01_DIE)
                 {
                     float dx = c->Object.Position[0] - p_temp_c->Object.Position[0];
                     float dy = c->Object.Position[1] - p_temp_c->Object.Position[1];
@@ -4650,7 +4722,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                         iMonsterNum++;
                     }
                 }
-                else if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_PLAYER && p_temp_c->Object.CurrentAction != PLAYER_DIE1)
+                else if (p_temp_c->Object.Live == TRUE && p_temp_c->Object.Kind == KIND_PLAYER &&
+                         p_temp_c->Object.CurrentAction != PLAYER_DIE1)
                 {
                     if (CheckAttack_Fenrir(p_temp_c) == true && CInput::Instance().IsKeyDown(VK_LCONTROL))
                     {
@@ -4683,8 +4756,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                     CalcAddPosition(o, 0.f, -140.f, 130.f, Position);
                     Vector((float)(Random::Rand() % 360), 0.0f, (float)(Random::Rand() % 360), vAngle);
 
-                    CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_to->Position, vAngle, 0 + fenrirType, p_to, 100.f);
-                    CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_to->Position, vAngle, 3 + fenrirType, p_to, 80.f);
+                    CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_to->Position, vAngle, 0 + fenrirType, p_to,
+                                100.f);
+                    CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_to->Position, vAngle, 3 + fenrirType, p_to,
+                                80.f);
                 }
 
                 for (int i = 0; i < iMonsterNum; i++)
@@ -4694,8 +4769,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                         CalcAddPosition(o, 0.f, -140.f, 130.f, Position);
                         Vector((float)(Random::Rand() % 360), 0.0f, (float)(Random::Rand() % 360), vAngle);
 
-                        CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_o[i]->Position, vAngle, 0 + fenrirType, p_o[i], 100.f);
-                        CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_o[i]->Position, vAngle, 4 + fenrirType, p_o[i], 80.f);
+                        CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_o[i]->Position, vAngle, 0 + fenrirType,
+                                    p_o[i], 100.f);
+                        CreateJoint(MODEL_FENRIR_SKILL_THUNDER, Position, p_o[i]->Position, vAngle, 4 + fenrirType,
+                                    p_o[i], 80.f);
                     }
                 }
 
@@ -4729,7 +4806,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 b->TransformPosition(o->BoneTransform[c->Weapon[0].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 0);
             }
-            if (c->Weapon[1].Type != MODEL_BOLT && (c->Weapon[1].Type < MODEL_SHIELD || c->Weapon[1].Type >= MODEL_SHIELD + MAX_ITEM_INDEX))
+            if (c->Weapon[1].Type != MODEL_BOLT &&
+                (c->Weapon[1].Type < MODEL_SHIELD || c->Weapon[1].Type >= MODEL_SHIELD + MAX_ITEM_INDEX))
             {
                 b->TransformPosition(o->BoneTransform[c->Weapon[1].LinkBone], p, Position, true);
                 CreateEffect(MODEL_DARKLORD_SKILL, Position, o->Angle, Light, 1);
@@ -4779,7 +4857,7 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             break;
         case AT_SKILL_FLAME_STRIKE:
         {
-            //DeleteEffect(MODEL_EFFECT_FLAME_STRIKE, o, 0);
+            // DeleteEffect(MODEL_EFFECT_FLAME_STRIKE, o, 0);
             CreateEffect(MODEL_EFFECT_FLAME_STRIKE, o->Position, o->Angle, o->Light, 0, o);
             PlayBuffer(SOUND_SKILL_FLAME_STRIKE);
         }
@@ -4837,9 +4915,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
         if (c->TargetCharacter == -1)
         {
             BYTE Skill = 0;
-            if (c->Skill == AT_SKILL_TRIPLE_SHOT
-                || c->Skill == AT_SKILL_TRIPLE_SHOT_STR
-                || c->Skill == AT_SKILL_TRIPLE_SHOT_MASTERY)
+            if (c->Skill == AT_SKILL_TRIPLE_SHOT || c->Skill == AT_SKILL_TRIPLE_SHOT_STR ||
+                c->Skill == AT_SKILL_TRIPLE_SHOT_MASTERY)
                 Skill = 1;
             if ((o->Type == MODEL_PLAYER && Engine::Object::IsBowAttackAction(o->CurrentAction)) ||
                 (o->Type != MODEL_PLAYER && o->Kind == KIND_PLAYER))
@@ -4848,8 +4925,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                     CreateArrows(c, o, NULL, FindHotKey((c->Skill)), Skill, (c->Skill));
             }
 
-            if (o->Type == MODEL_HUNTER || o->Type == MODEL_VALKYRIE || o->Type == MODEL_SOLDIER
-                || o->Type == MODEL_ORC_ARCHER)
+            if (o->Type == MODEL_HUNTER || o->Type == MODEL_VALKYRIE || o->Type == MODEL_SOLDIER ||
+                o->Type == MODEL_ORC_ARCHER)
             {
                 CreateArrows(c, o, NULL, 0, 0);
             }
@@ -4952,7 +5029,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             case AT_SKILL_ATTACK:
             case AT_SKILL_ATTACK_STR:
             case AT_SKILL_ATTACK_MASTERY:
-                if (g_isCharacterBuff(o, eBuff_Cloaking)) break;
+                if (g_isCharacterBuff(o, eBuff_Cloaking))
+                    break;
                 CreateEffect(BITMAP_MAGIC + 1, to->Position, to->Angle, to->Light, 3, to);
                 if (c->SkillSuccess)
                 {
@@ -4985,7 +5063,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 }
                 else
                 {
-                    if (g_isCharacterBuff(to, eBuff_Cloaking)) break;
+                    if (g_isCharacterBuff(to, eBuff_Cloaking))
+                        break;
                     g_CharacterRegisterBuff(to, eBuff_WizDefense);
 
                     PlayBuffer(SOUND_SOULBARRIER);
@@ -5072,8 +5151,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
             case AT_SKILL_FIREBURST_STR:
             case AT_SKILL_FIREBURST_MASTERY:
             {
-                vec3_t Angle = { 0.f, 0.f, o->Angle[2] };
-                vec3_t Pos = { 0.f, 0.f, (to->BoundingBoxMax[2] / 1.f) };
+                vec3_t Angle = {0.f, 0.f, o->Angle[2]};
+                vec3_t Pos = {0.f, 0.f, (to->BoundingBoxMax[2] / 1.f)};
 
                 Vector(40.f, 0.f, 10.f, p);
                 b->TransformPosition(o->BoneTransform[0], p, Position, true);
@@ -5182,7 +5261,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 {
                     Vector(0.8f, 0.5f, 0.2f, vLight);
                 }
-                if (iSkillIndex == AT_SKILL_ALICE_SLEEP || iSkillIndex == AT_SKILL_ALICE_THORNS || iSkillIndex == AT_SKILL_ALICE_SLEEP_STR)
+                if (iSkillIndex == AT_SKILL_ALICE_SLEEP || iSkillIndex == AT_SKILL_ALICE_THORNS ||
+                    iSkillIndex == AT_SKILL_ALICE_SLEEP_STR)
                 {
                     CreateEffect(BITMAP_MAGIC + 1, o->Position, o->Angle, vLight, 11, o);
                 }
@@ -5224,7 +5304,8 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
                 OBJECT* pSourceObj = o;
                 pSourceObj->Owner = &(pTargetChar->Object);
 
-                CreateEffect(MODEL_ALICE_DRAIN_LIFE, pSourceObj->Position, pSourceObj->Angle, pSourceObj->Light, 0, pSourceObj);
+                CreateEffect(MODEL_ALICE_DRAIN_LIFE, pSourceObj->Position, pSourceObj->Angle, pSourceObj->Light, 0,
+                             pSourceObj);
                 PlayBuffer(SOUND_SKILL_DRAIN_LIFE);
             }
             break;
@@ -5331,8 +5412,10 @@ void MoveCharacter(CHARACTER* c, OBJECT* o)
 
     if (c->Dead > 0)
     {
-        if (g_isCharacterBuff(o, eBuff_BlessPotion)) g_CharacterUnRegisterBuff(o, eBuff_BlessPotion);
-        if (g_isCharacterBuff(o, eBuff_SoulPotion)) g_CharacterUnRegisterBuff(o, eBuff_SoulPotion);
+        if (g_isCharacterBuff(o, eBuff_BlessPotion))
+            g_CharacterUnRegisterBuff(o, eBuff_BlessPotion);
+        if (g_isCharacterBuff(o, eBuff_SoulPotion))
+            g_CharacterUnRegisterBuff(o, eBuff_SoulPotion);
     }
 }
 
@@ -5361,7 +5444,7 @@ static bool FullSetOf(const CHARACTER* c, int& levelSet, bool& addDefense)
 {
     int tmpLevel = 10;
     bool Success = true;
-    int  start = 5, end = 1;
+    int start = 5, end = 1;
 
     levelSet = 0;
 
@@ -5480,14 +5563,13 @@ static bool FullSetOf(const CHARACTER* c, int& levelSet, bool& addDefense)
 
         if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK && Success)
         {
-            if (c->BodyPart[BODYPART_ARMOR].Type != ITEM_STORM_CROW_ARMOR
-                && c->BodyPart[BODYPART_ARMOR].Type != ITEM_THUNDER_HAWK_ARMOR
-                && c->BodyPart[BODYPART_ARMOR].Type != ITEM_HURRICANE_ARMOR
-                && c->BodyPart[BODYPART_ARMOR].Type != ITEM_VOLCANO_ARMOR
-                && c->BodyPart[BODYPART_ARMOR].Type != ITEM_VALIANT_ARMOR
-                && c->BodyPart[BODYPART_ARMOR].Type != ITEM_DESTORY_ARMOR
-                && c->BodyPart[BODYPART_ARMOR].Type != ITEM_PHANTOM_ARMOR
-                )
+            if (c->BodyPart[BODYPART_ARMOR].Type != ITEM_STORM_CROW_ARMOR &&
+                c->BodyPart[BODYPART_ARMOR].Type != ITEM_THUNDER_HAWK_ARMOR &&
+                c->BodyPart[BODYPART_ARMOR].Type != ITEM_HURRICANE_ARMOR &&
+                c->BodyPart[BODYPART_ARMOR].Type != ITEM_VOLCANO_ARMOR &&
+                c->BodyPart[BODYPART_ARMOR].Type != ITEM_VALIANT_ARMOR &&
+                c->BodyPart[BODYPART_ARMOR].Type != ITEM_DESTORY_ARMOR &&
+                c->BodyPart[BODYPART_ARMOR].Type != ITEM_PHANTOM_ARMOR)
             {
                 addDefense = false;
             }
@@ -5672,7 +5754,10 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                     Vector(Luminosity, Luminosity * 0.8f, Luminosity * 0.5f, Light);
                     AddTerrainLight(o->Position[0], o->Position[1], Light, 3, PrimaryTerrainLight);
                 }
-                else if (c->Weapon[j].Type == MODEL_DIVINE_SWORD_OF_ARCHANGEL || c->Weapon[j].Type == MODEL_DIVINE_CB_OF_ARCHANGEL || c->Weapon[j].Type == MODEL_DIVINE_STAFF_OF_ARCHANGEL || c->Weapon[j].Type == MODEL_DIVINE_SCEPTER_OF_ARCHANGEL)
+                else if (c->Weapon[j].Type == MODEL_DIVINE_SWORD_OF_ARCHANGEL ||
+                         c->Weapon[j].Type == MODEL_DIVINE_CB_OF_ARCHANGEL ||
+                         c->Weapon[j].Type == MODEL_DIVINE_STAFF_OF_ARCHANGEL ||
+                         c->Weapon[j].Type == MODEL_DIVINE_SCEPTER_OF_ARCHANGEL)
                 {
                     Vector(Luminosity * 0.8f, Luminosity * 0.5f, Luminosity * 0.3f, Light);
                     AddTerrainLight(o->Position[0], o->Position[1], Light, 2, PrimaryTerrainLight);
@@ -5686,8 +5771,8 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                 Vector(o->Position[0] + (float)(Random::Rand() % 100 - 50),
                        o->Position[1] + (float)(Random::Rand() % 100 - 50),
                        o->Position[2] + (float)(Random::Rand() % 180), Position);
-                //CreateParticle(BITMAP_SHINY,Position,o->Angle,o->Light);
-                //CreateParticle(BITMAP_SHINY,Position,o->Angle,o->Light,1);
+                // CreateParticle(BITMAP_SHINY,Position,o->Angle,o->Light);
+                // CreateParticle(BITMAP_SHINY,Position,o->Angle,o->Light,1);
             }
             if (c->FreezeType == BITMAP_BURN)
             {
@@ -5700,7 +5785,8 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                         // CreateParticle(BITMAP_FIRE+1,p,o->Angle,o->Light,Random::Rand()%4);
                     }
                     int d = (int)(4.f / c->Freeze);
-                    if (d < 1) d = 1;
+                    if (d < 1)
+                        d = 1;
                     i += d;
                 }
             }
@@ -5716,10 +5802,9 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
         switch (o->Type)
         {
         case MODEL_PLAYER:
-            if (SceneFlag == MAIN_SCENE
-                && (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.WorldActive == WD_67DOPPLEGANGER3)
-                && (int)WorldTime % 10000 < 1000
-                && rand_fps_check(1))
+            if (SceneFlag == MAIN_SCENE &&
+                (gMapManager.WorldActive == WD_7ATLANSE || gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
+                (int)WorldTime % 10000 < 1000 && rand_fps_check(1))
             {
                 Vector(0.f, 20.f, -10.f, p);
                 b->TransformPosition(o->BoneTransform[b->BoneHead], p, Position, true);
@@ -5740,7 +5825,8 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
                     CreateParticle(BITMAP_RAIN_CIRCLE + 1, Position, o->Angle, Light);
                 }
             }
-            if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN || o->CurrentAction == PLAYER_SKILL_HELL_START && rand_fps_check(1))
+            if (o->CurrentAction == PLAYER_SKILL_HELL_BEGIN ||
+                o->CurrentAction == PLAYER_SKILL_HELL_START && rand_fps_check(1))
             {
                 if (o->BoneTransform != NULL)
                 {
@@ -5754,7 +5840,8 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
 
                             for (int j = 0; j < o->m_bySkillCount + 1; ++j)
                             {
-                                CreateParticle(BITMAP_LIGHT, Position, o->Angle, Light, 6, 1.3f + (o->m_bySkillCount * 0.08f));
+                                CreateParticle(BITMAP_LIGHT, Position, o->Angle, Light, 6,
+                                               1.3f + (o->m_bySkillCount * 0.08f));
                             }
                         }
                     }
@@ -5851,18 +5938,18 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
         case MODEL_MUTANT:
             MoveEye(o, b, 8, 9);
             MonsterMoveSandSmoke(o);
-            //MonsterDieSandSmoke(o);
+            // MonsterDieSandSmoke(o);
             break;
-        case MODEL_BEAM_KNIGHT://
+        case MODEL_BEAM_KNIGHT: //
             MoveEye(o, b, 8, 9);
             if (c->MonsterIndex == MONSTER_DEATH_BEAM_KNIGHT)
             {
-                wchar_t    body[2] = { 30,0 };
-                char    head = 1;
-                vec3_t  vec[35];
-                vec3_t  angle;
-                vec3_t  dist;
-                vec3_t  p;
+                wchar_t body[2] = {30, 0};
+                char head = 1;
+                vec3_t vec[35];
+                vec3_t angle;
+                vec3_t dist;
+                vec3_t p;
 
                 Vector(0.f, 0.f, 0.f, angle);
                 Vector(0.f, 0.f, 0.f, p);
@@ -5940,7 +6027,7 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             }
             else
             {
-                vec3_t  pos, angle;
+                vec3_t pos, angle;
                 Vector(0.f, 0.f, 0.f, angle);
 
                 Luminosity = (float)sinf(WorldTime * 0.002f) * 0.3f + 0.7f;
@@ -5970,9 +6057,9 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
         case MODEL_BLOODY_WOLF:
             MoveEye(o, b, 11, 12);
             MonsterMoveSandSmoke(o);
-            //MonsterDieSandSmoke(o);
+            // MonsterDieSandSmoke(o);
             break;
-        case MODEL_TANTALLOS://
+        case MODEL_TANTALLOS: //
             MoveEye(o, b, 24, 25);
             if (o->SubType == 1)
             {
@@ -6204,13 +6291,13 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             }
             break;
         case MODEL_BULL_FIGHTER:
-            if (o->CurrentAction == MONSTER01_STOP1 &&
-                (o->AnimationFrame >= 15.f && o->AnimationFrame <= 20.f)) Smoke = true;
-            if (o->CurrentAction == MONSTER01_STOP2 &&
-                (o->AnimationFrame >= 20.f && o->AnimationFrame <= 25.f)) Smoke = true;
-            if (o->CurrentAction == MONSTER01_WALK &&
-                ((o->AnimationFrame >= 2.f && o->AnimationFrame <= 3.f) ||
-                    (o->AnimationFrame >= 5.f && o->AnimationFrame <= 6.f))) Smoke = true;
+            if (o->CurrentAction == MONSTER01_STOP1 && (o->AnimationFrame >= 15.f && o->AnimationFrame <= 20.f))
+                Smoke = true;
+            if (o->CurrentAction == MONSTER01_STOP2 && (o->AnimationFrame >= 20.f && o->AnimationFrame <= 25.f))
+                Smoke = true;
+            if (o->CurrentAction == MONSTER01_WALK && ((o->AnimationFrame >= 2.f && o->AnimationFrame <= 3.f) ||
+                                                       (o->AnimationFrame >= 5.f && o->AnimationFrame <= 6.f)))
+                Smoke = true;
             if (Smoke)
             {
                 if (rand_fps_check(2))
@@ -6223,36 +6310,57 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             break;
         default:
         {
-            if (MoveHellasMonsterVisual(o, b)) break;
-            if (battleCastle::MoveBattleCastleMonsterVisual(o, b)) break;
-            if (M31HuntingGround::MoveHuntingGroundMonsterVisual(o, b)) break;
-            if (M34CryingWolf2nd::MoveCryingWolf2ndMonsterVisual(o, b)) break;
-            if (M34CryWolf1st::MoveCryWolf1stMonsterVisual(c, o, b)) break;
-            if (M33Aida::MoveAidaMonsterVisual(o, b)) break;
-            if (M37Kanturu1st::MoveKanturu1stMonsterVisual(c, o, b)) break;
-            if (M38Kanturu2nd::Move_Kanturu2nd_MonsterVisual(c, o, b)) break;
-            if (M39Kanturu3rd::MoveKanturu3rdMonsterVisual(o, b)) break;
-            if (SEASON3A::CGM3rdChangeUp::Instance().MoveBalgasBarrackMonsterVisual(c, o, b))	break;
-            if (g_NewYearsDayEvent->MoveMonsterVisual(c, o, b) == true) break;
-            if (g_CursedTemple->MoveMonsterVisual(o, b) == true) break;
-            if (SEASON3B::GMNewTown::MoveMonsterVisual(o, b) == true) break;
-            if (SEASON3C::GMSwampOfQuiet::MoveMonsterVisual(o, b) == true) break;
-            if (g_09SummerEvent->MoveMonsterVisual(c, o, b)) break;
-            if (g_EmpireGuardian1.MoveMonsterVisual(c, o, b) == true) break;
-            if (g_EmpireGuardian2.MoveMonsterVisual(c, o, b) == true) break;
-            if (g_EmpireGuardian3.MoveMonsterVisual(c, o, b) == true) break;
-            if (g_EmpireGuardian4.MoveMonsterVisual(c, o, b) == true) break;
-            if (TheMapProcess().MoveMonsterVisual(o, b) == true) break;
+            if (MoveHellasMonsterVisual(o, b))
+                break;
+            if (battleCastle::MoveBattleCastleMonsterVisual(o, b))
+                break;
+            if (M31HuntingGround::MoveHuntingGroundMonsterVisual(o, b))
+                break;
+            if (M34CryingWolf2nd::MoveCryingWolf2ndMonsterVisual(o, b))
+                break;
+            if (M34CryWolf1st::MoveCryWolf1stMonsterVisual(c, o, b))
+                break;
+            if (M33Aida::MoveAidaMonsterVisual(o, b))
+                break;
+            if (M37Kanturu1st::MoveKanturu1stMonsterVisual(c, o, b))
+                break;
+            if (M38Kanturu2nd::Move_Kanturu2nd_MonsterVisual(c, o, b))
+                break;
+            if (M39Kanturu3rd::MoveKanturu3rdMonsterVisual(o, b))
+                break;
+            if (SEASON3A::CGM3rdChangeUp::Instance().MoveBalgasBarrackMonsterVisual(c, o, b))
+                break;
+            if (g_NewYearsDayEvent->MoveMonsterVisual(c, o, b) == true)
+                break;
+            if (g_CursedTemple->MoveMonsterVisual(o, b) == true)
+                break;
+            if (SEASON3B::GMNewTown::MoveMonsterVisual(o, b) == true)
+                break;
+            if (SEASON3C::GMSwampOfQuiet::MoveMonsterVisual(o, b) == true)
+                break;
+            if (g_09SummerEvent->MoveMonsterVisual(c, o, b))
+                break;
+            if (g_EmpireGuardian1.MoveMonsterVisual(c, o, b) == true)
+                break;
+            if (g_EmpireGuardian2.MoveMonsterVisual(c, o, b) == true)
+                break;
+            if (g_EmpireGuardian3.MoveMonsterVisual(c, o, b) == true)
+                break;
+            if (g_EmpireGuardian4.MoveMonsterVisual(c, o, b) == true)
+                break;
+            if (TheMapProcess().MoveMonsterVisual(o, b) == true)
+                break;
         }
         break;
         }
 
         if (o->Type == MODEL_PLAYER && c == Hero)
         {
-            if ((o->CurrentAction >= PLAYER_WALK_MALE && o->CurrentAction <= PLAYER_RUN_RIDE_WEAPON)
-                || (o->CurrentAction == PLAYER_WALK_TWO_HAND_SWORD_TWO || o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO)
-                || (o->CurrentAction == PLAYER_RUN_RIDE_HORSE)
-                || (o->CurrentAction == PLAYER_RAGE_UNI_RUN || o->CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT))
+            if ((o->CurrentAction >= PLAYER_WALK_MALE && o->CurrentAction <= PLAYER_RUN_RIDE_WEAPON) ||
+                (o->CurrentAction == PLAYER_WALK_TWO_HAND_SWORD_TWO ||
+                 o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO) ||
+                (o->CurrentAction == PLAYER_RUN_RIDE_HORSE) ||
+                (o->CurrentAction == PLAYER_RAGE_UNI_RUN || o->CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT))
             {
                 Vector(0.f, 0.f, 0.f, p);
                 if (o->AnimationFrame >= 1.5f && !c->Foot[0])
@@ -6268,18 +6376,17 @@ void MoveCharacterVisual(CHARACTER* c, OBJECT* o)
             }
         }
 
-        if ((o->CurrentAction == PLAYER_RUN_RIDE
-            || o->CurrentAction == PLAYER_RAGE_UNI_RUN
-            || o->CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT
-            || o->CurrentAction == PLAYER_RUN_RIDE_WEAPON || o->CurrentAction == PLAYER_RUN_SWIM || o->CurrentAction == PLAYER_WALK_SWIM || o->CurrentAction == PLAYER_FLY || o->CurrentAction == PLAYER_FLY_CROSSBOW || o->CurrentAction == PLAYER_RUN_RIDE_HORSE)
-            && o->Type == MODEL_PLAYER
-            && gMapManager.InHellas()
-            && rand_fps_check(1))
+        if ((o->CurrentAction == PLAYER_RUN_RIDE || o->CurrentAction == PLAYER_RAGE_UNI_RUN ||
+             o->CurrentAction == PLAYER_RAGE_UNI_RUN_ONE_RIGHT || o->CurrentAction == PLAYER_RUN_RIDE_WEAPON ||
+             o->CurrentAction == PLAYER_RUN_SWIM || o->CurrentAction == PLAYER_WALK_SWIM ||
+             o->CurrentAction == PLAYER_FLY || o->CurrentAction == PLAYER_FLY_CROSSBOW ||
+             o->CurrentAction == PLAYER_RUN_RIDE_HORSE) &&
+            o->Type == MODEL_PLAYER && gMapManager.InHellas() && rand_fps_check(1))
         {
-            vec3_t Light = { 0.3f, 0.3f, 0.3f };
+            vec3_t Light = {0.3f, 0.3f, 0.3f};
             VectorCopy(o->Position, Position);
 
-            float  Matrix[3][4];
+            float Matrix[3][4];
 
             Vector(0.f, -40.f, 0.f, p);
 
@@ -6333,13 +6440,13 @@ float CharacterMoveSpeed(CHARACTER* c)
             c->Run = 40;
             Speed = 17;
         }
-        else if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER || c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)
-            && (c->Wing.Type != -1 || (c->Helper.Type >= MODEL_HORN_OF_UNIRIA && c->Helper.Type <= MODEL_HORN_OF_DINORANT)) && !c->SafeZone
-            && !isholyitem)
+        else if (!(c->Object.SubType == MODEL_CURSEDTEMPLE_ALLIED_PLAYER ||
+                   c->Object.SubType == MODEL_CURSEDTEMPLE_ILLUSION_PLAYER) &&
+                 (c->Wing.Type != -1 ||
+                  (c->Helper.Type >= MODEL_HORN_OF_UNIRIA && c->Helper.Type <= MODEL_HORN_OF_DINORANT)) &&
+                 !c->SafeZone && !isholyitem)
         {
-            if (c->Wing.Type == MODEL_WINGS_OF_DRAGON
-                || c->Wing.Type == MODEL_WING_OF_STORM
-                )
+            if (c->Wing.Type == MODEL_WINGS_OF_DRAGON || c->Wing.Type == MODEL_WING_OF_STORM)
             {
                 c->Run = 40;
                 Speed = 16;
@@ -6364,7 +6471,7 @@ float CharacterMoveSpeed(CHARACTER* c)
         c->Run = 40;
         Speed = 15;
     }
-#endif// GUILD_WAR_EVENT
+#endif // GUILD_WAR_EVENT
 
     if (g_isCharacterBuff((&c->Object), eDeBuff_Freeze))
     {
@@ -6452,7 +6559,8 @@ bool StartObservedWalk(CHARACTER* c)
 
 void MoveMonsterClient(CHARACTER* c, OBJECT* o)
 {
-    if (c == Hero) return;
+    if (c == Hero)
+        return;
 
     if (c->Dead == 0)
     {
@@ -6463,18 +6571,18 @@ void MoveMonsterClient(CHARACTER* c, OBJECT* o)
 
         if (!c->Movement)
         {
-            if (c->Appear == 0 && o->Type != MODEL_GHOST && ((c->PositionX) != c->TargetX || (c->PositionY) != c->TargetY))
+            if (c->Appear == 0 && o->Type != MODEL_GHOST &&
+                ((c->PositionX) != c->TargetX || (c->PositionY) != c->TargetY))
             {
                 StartObservedWalk(c);
             }
         }
         else
         {
-            if (o->Type == MODEL_DARK_SKULL_SOLDIER_5 && (o->CurrentAction == MONSTER01_ATTACK1
-                || o->CurrentAction == MONSTER01_ATTACK2
-                || o->CurrentAction == MONSTER01_ATTACK3
-                || o->CurrentAction == MONSTER01_ATTACK4
-                || o->CurrentAction == MONSTER01_ATTACK5))
+            if (o->Type == MODEL_DARK_SKULL_SOLDIER_5 &&
+                (o->CurrentAction == MONSTER01_ATTACK1 || o->CurrentAction == MONSTER01_ATTACK2 ||
+                 o->CurrentAction == MONSTER01_ATTACK3 || o->CurrentAction == MONSTER01_ATTACK4 ||
+                 o->CurrentAction == MONSTER01_ATTACK5))
             {
                 c->Movement = true;
                 SetAction(o, o->CurrentAction);
@@ -6529,7 +6637,8 @@ void MoveCharactersClient()
 {
     for (int i = 0; i < TERRAIN_SIZE * TERRAIN_SIZE; i++)
     {
-        if ((TerrainWall[i] & TW_CHARACTER) == TW_CHARACTER) TerrainWall[i] -= TW_CHARACTER;
+        if ((TerrainWall[i] & TW_CHARACTER) == TW_CHARACTER)
+            TerrainWall[i] -= TW_CHARACTER;
     }
 
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -6580,7 +6689,8 @@ void UpdateCharactersAnimationParallel(std::span<CHARACTER> characters)
     g_LastActiveCharacterCount = activeChars.size();
     g_LastAnimationWasParallel = false;
 
-    if (activeChars.empty()) return;
+    if (activeChars.empty())
+        return;
 
     extern bool g_bDisableAnimationTaskPool;
     constexpr size_t PARALLEL_ANIMATION_THRESHOLD = 20;
@@ -6601,7 +6711,8 @@ void UpdateCharactersAnimationParallel(std::span<CHARACTER> characters)
 void AnimateCharacterBones(OBJECT* o)
 {
     BMD* model = &Models[o->Type];
-    if (model->NumBones <= 0) return;
+    if (model->NumBones <= 0)
+        return;
 
     // Model space: the model's BodyOrigin and BodyScale belong to whichever object set them last.
     if (!Engine::Object::Pose::IsCurrent(o, model, false))
@@ -6615,7 +6726,8 @@ bool IsClientCharacterObject(const OBJECT* o)
 {
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
     {
-        if (&CharactersClient[i].Object == o) return true;
+        if (&CharactersClient[i].Object == o)
+            return true;
     }
     return false;
 }
@@ -6651,8 +6763,10 @@ void RecordPrepassBones(const float (*prepass)[3][4], const float (*rendered)[3]
             for (int c = 0; c < 4; ++c)
                 delta = std::max(delta, std::abs(prepass[bone][r][c] - rendered[bone][r][c]));
     ++g_PrepassBoneCheck.checked;
-    if (player) ++g_PrepassBoneCheck.players;
-    if (delta > 0.01f) ++g_PrepassBoneCheck.mismatched;
+    if (player)
+        ++g_PrepassBoneCheck.players;
+    if (delta > 0.01f)
+        ++g_PrepassBoneCheck.mismatched;
     g_PrepassBoneCheck.maxDelta = std::max(g_PrepassBoneCheck.maxDelta, delta);
 }
 #endif
@@ -6663,7 +6777,7 @@ void WaitCharactersAnimation()
     AnimationTaskPool::Instance().Wait();
 }
 
-extern thread_local float  ParentMatrix[3][4];
+extern thread_local float ParentMatrix[3][4];
 
 void RenderGuild(const OBJECT* o, int Type, vec3_t vPos)
 {
@@ -6682,11 +6796,11 @@ void RenderGuild(const OBJECT* o, int Type, vec3_t vPos)
     Matrix[1][3] = -5.f;
     if (Type == MODEL_THUNDER_HAWK_ARMOR && Type != -1)
     {
-        Matrix[2][3] = -18.f;//-5
+        Matrix[2][3] = -18.f; //-5
     }
     else
     {
-        Matrix[2][3] = -10.f;//-5
+        Matrix[2][3] = -10.f; //-5
     }
 
     if (vPos != NULL)
@@ -6786,8 +6900,9 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
             Matrix[2][3] = 0.f;
         }
 
-        else if ((Type >= MODEL_CROSSBOW && Type < MODEL_ARROWS) || (Type >= MODEL_SAINT_CROSSBOW && Type < MODEL_CELESTIAL_BOW) ||
-            (Type >= MODEL_DIVINE_CB_OF_ARCHANGEL && Type < MODEL_ARROW_VIPER_BOW))
+        else if ((Type >= MODEL_CROSSBOW && Type < MODEL_ARROWS) ||
+                 (Type >= MODEL_SAINT_CROSSBOW && Type < MODEL_CELESTIAL_BOW) ||
+                 (Type >= MODEL_DIVINE_CB_OF_ARCHANGEL && Type < MODEL_ARROW_VIPER_BOW))
         {
             Vector(0.f, 20.f, 180.f, Angle);
             AngleMatrix(Angle, Matrix);
@@ -6796,10 +6911,10 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
             Matrix[2][3] = 40.f;
         }
         else if (Type == MODEL_15GRADE_ARMOR_OBJ_ARMLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_ARMRIGHT ||
-            Type == MODEL_15GRADE_ARMOR_OBJ_BODYLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_BODYRIGHT ||
-            Type == MODEL_15GRADE_ARMOR_OBJ_BOOTLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_BOOTRIGHT ||
-            Type == MODEL_15GRADE_ARMOR_OBJ_HEAD || Type == MODEL_15GRADE_ARMOR_OBJ_PANTLEFT ||
-            Type == MODEL_15GRADE_ARMOR_OBJ_PANTRIGHT)
+                 Type == MODEL_15GRADE_ARMOR_OBJ_BODYLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_BODYRIGHT ||
+                 Type == MODEL_15GRADE_ARMOR_OBJ_BOOTLEFT || Type == MODEL_15GRADE_ARMOR_OBJ_BOOTRIGHT ||
+                 Type == MODEL_15GRADE_ARMOR_OBJ_HEAD || Type == MODEL_15GRADE_ARMOR_OBJ_PANTLEFT ||
+                 Type == MODEL_15GRADE_ARMOR_OBJ_PANTRIGHT)
         {
             switch (Type)
             {
@@ -6810,7 +6925,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 30.f;
                 Matrix[1][3] = 0.f;
                 Matrix[2][3] = 20.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_ARMRIGHT:
             {
                 Vector(0.f, -90.f, 0.f, Angle);
@@ -6818,7 +6934,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 30.f;
                 Matrix[1][3] = 0.f;
                 Matrix[2][3] = -20.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_BODYLEFT:
             {
                 Vector(0.f, -90.f, 0.f, Angle);
@@ -6826,7 +6943,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 5.f;
                 Matrix[1][3] = -20.f;
                 Matrix[2][3] = 0.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_BODYRIGHT:
             {
                 Vector(0.f, -90.f, 0.f, Angle);
@@ -6834,7 +6952,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 5.f;
                 Matrix[1][3] = -20.f;
                 Matrix[2][3] = 0.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_BOOTLEFT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6842,7 +6961,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 20.f;
                 Matrix[1][3] = 15.f;
                 Matrix[2][3] = -10.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_BOOTRIGHT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6850,15 +6970,17 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 20.f;
                 Matrix[1][3] = 15.f;
                 Matrix[2][3] = 10.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_HEAD:
             {
-                Vector(180.f, -90.f, 0.f, Angle); //y,x,z
+                Vector(180.f, -90.f, 0.f, Angle); // y,x,z
                 AngleMatrix(Angle, Matrix);
-                Matrix[0][3] = 28.f; //y
-                Matrix[1][3] = 20.f; //x
+                Matrix[0][3] = 28.f; // y
+                Matrix[1][3] = 20.f; // x
                 Matrix[2][3] = 0.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_PANTLEFT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6866,7 +6988,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 25.f;
                 Matrix[1][3] = 5.f;
                 Matrix[2][3] = -5.f;
-            }break;
+            }
+            break;
             case MODEL_15GRADE_ARMOR_OBJ_PANTRIGHT:
             {
                 Vector(0.f, 90.f, 180.f, Angle);
@@ -6874,7 +6997,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[0][3] = 25.f;
                 Matrix[1][3] = 5.f;
                 Matrix[2][3] = 5.f;
-            }break;
+            }
+            break;
             }
         }
         else
@@ -6898,80 +7022,79 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
                 Matrix[1][3] = 20.f;
                 Matrix[2][3] = 0.f;
             }
-            else
-                if (Type == MODEL_STINGER_BOW)
+            else if (Type == MODEL_STINGER_BOW)
+            {
+                Vector(-60.f, 0.f, -80.f, Angle);
+                AngleMatrix(Angle, Matrix);
+                Matrix[0][3] = -5.f;
+                Matrix[1][3] = 20.f;
+                Matrix[2][3] = -5.f;
+            }
+            else if (Type == MODEL_AIR_LYN_BOW)
+            {
+                Vector(90.f, 0.f, -80.f, Angle);
+                AngleMatrix(Angle, Matrix);
+                Matrix[0][3] = 10.f;
+                Matrix[1][3] = 20.f;
+                Matrix[2][3] = -5.f;
+            }
+            else if (Type >= MODEL_BOW && Type < MODEL_BOW + MAX_ITEM_INDEX)
+            {
+                Matrix[0][3] = -10.f;
+                Matrix[1][3] = 5.f;
+                Matrix[2][3] = 10.f;
+            }
+            else if (Type == MODEL_DRAGON_SOUL_STAFF)
+            {
+                Matrix[0][3] = -10.f;
+                Matrix[1][3] = 5.f;
+                Matrix[2][3] = -10.f;
+            }
+            else if (Type == MODEL_STAFF_OF_DESTRUCTION)
+            {
+                Matrix[0][3] = -10.f;
+                Matrix[1][3] = 5.f;
+                Matrix[2][3] = 10.f;
+            }
+            else if (Type >= MODEL_SHIELD && Type < MODEL_SHIELD + MAX_ITEM_INDEX)
+            {
+                if (Type == MODEL_ELEMENTAL_SHIELD)
                 {
-                    Vector(-60.f, 0.f, -80.f, Angle);
+                    Vector(30.f, 0.f, 90.f, Angle);
                     AngleMatrix(Angle, Matrix);
-                    Matrix[0][3] = -5.f;
-                    Matrix[1][3] = 20.f;
-                    Matrix[2][3] = -5.f;
+                    Matrix[0][3] = -20.f;
+                    Matrix[1][3] = 0.f;
+                    Matrix[2][3] = -20.f;
                 }
-                else if (Type == MODEL_AIR_LYN_BOW)
+                else if (Type == MODEL_LEGENDARY_SHIELD || Type == MODEL_GRAND_SOUL_SHIELD)
                 {
-                    Vector(90.f, 0.f, -80.f, Angle);
+                    Vector(50.f, 0.f, 90.f, Angle);
                     AngleMatrix(Angle, Matrix);
-                    Matrix[0][3] = 10.f;
-                    Matrix[1][3] = 20.f;
-                    Matrix[2][3] = -5.f;
+                    Matrix[0][3] = -28.f;
+                    Matrix[1][3] = 0.f;
+                    Matrix[2][3] = -25.f;
                 }
-                else if (Type >= MODEL_BOW && Type < MODEL_BOW + MAX_ITEM_INDEX)
+                else if (Type == MODEL_SKULL_SHIELD)
                 {
-                    Matrix[0][3] = -10.f;
-                    Matrix[1][3] = 5.f;
-                    Matrix[2][3] = 10.f;
-                }
-                else if (Type == MODEL_DRAGON_SOUL_STAFF)
-                {
-                    Matrix[0][3] = -10.f;
-                    Matrix[1][3] = 5.f;
-                    Matrix[2][3] = -10.f;
-                }
-                else if (Type == MODEL_STAFF_OF_DESTRUCTION)
-                {
-                    Matrix[0][3] = -10.f;
-                    Matrix[1][3] = 5.f;
-                    Matrix[2][3] = 10.f;
-                }
-                else if (Type >= MODEL_SHIELD && Type < MODEL_SHIELD + MAX_ITEM_INDEX)
-                {
-                    if (Type == MODEL_ELEMENTAL_SHIELD)
-                    {
-                        Vector(30.f, 0.f, 90.f, Angle);
-                        AngleMatrix(Angle, Matrix);
-                        Matrix[0][3] = -20.f;
-                        Matrix[1][3] = 0.f;
-                        Matrix[2][3] = -20.f;
-                    }
-                    else if (Type == MODEL_LEGENDARY_SHIELD || Type == MODEL_GRAND_SOUL_SHIELD)
-                    {
-                        Vector(50.f, 0.f, 90.f, Angle);
-                        AngleMatrix(Angle, Matrix);
-                        Matrix[0][3] = -28.f;
-                        Matrix[1][3] = 0.f;
-                        Matrix[2][3] = -25.f;
-                    }
-                    else if (Type == MODEL_SKULL_SHIELD)
-                    {
-                        Vector(30.f, 0.f, 90.f, Angle);
-                        AngleMatrix(Angle, Matrix);
-                        Matrix[0][3] = -15.f;
-                        Matrix[1][3] = 0.f;
-                        Matrix[2][3] = -25.f;
-                    }
-                    else
-                    {
-                        Matrix[0][3] = -10.f;
-                        Matrix[1][3] = 0.f;
-                        Matrix[2][3] = 0.f;
-                    }
+                    Vector(30.f, 0.f, 90.f, Angle);
+                    AngleMatrix(Angle, Matrix);
+                    Matrix[0][3] = -15.f;
+                    Matrix[1][3] = 0.f;
+                    Matrix[2][3] = -25.f;
                 }
                 else
                 {
-                    Matrix[0][3] = -20.f;
-                    Matrix[1][3] = 5.f;
-                    Matrix[2][3] = 40.f;
+                    Matrix[0][3] = -10.f;
+                    Matrix[1][3] = 0.f;
+                    Matrix[2][3] = 0.f;
                 }
+            }
+            else
+            {
+                Matrix[0][3] = -20.f;
+                Matrix[1][3] = 5.f;
+                Matrix[2][3] = 40.f;
+            }
         }
 
         if (g_CMonkSystem.IsRagefighterCommonWeapon(c->Class, Type))
@@ -6981,7 +7104,8 @@ LinkPlacement PlaceLinkedPart(float x, float y, float z, const CHARACTER* c, BYT
             placement.scale = 0.9f;
         }
 
-        if (bRightHandItem == false && !(Type >= MODEL_SHIELD && Type < MODEL_SHIELD + MAX_ITEM_INDEX) && Type != MODEL_ARROW_VIPER_BOW)
+        if (bRightHandItem == false && !(Type >= MODEL_SHIELD && Type < MODEL_SHIELD + MAX_ITEM_INDEX) &&
+            Type != MODEL_ARROW_VIPER_BOW)
         {
             vec3_t vNewAngle;
             float mNewRot[3][4];
@@ -7067,7 +7191,7 @@ bool HidesLinkedPart(const CHARACTER* c, int Type)
             return true;                                                         // 1st and 2nd Wings
         else if (Type >= MODEL_WING_OF_STORM && Type <= MODEL_WING_OF_DIMENSION) // 3rd Wings
             return true;
-        else if (MODEL_SMALL_CAPE_OF_LORD >= Type && Type <= MODEL_LITTLE_WARRIORS_CLOAK)
+        else if (Type >= MODEL_SMALL_CAPE_OF_LORD && Type <= MODEL_LITTLE_WARRIORS_CLOAK)
             return true; // Small Wings and Capes
         else if (Type >= MODEL_CAPE_OF_FIGHTER && Type <= MODEL_CAPE_OF_OVERRULE)
             return true; // Capes
@@ -7298,11 +7422,11 @@ vec34_t* RenderLinkObject(float x, float y, float z, const CHARACTER* c, const P
     else
         b->Transform(bones, Temp, Temp, &OBB, Translate);
 
-    if (Type != MODEL_CAPE_OF_LORD // Cape of Lord
+    if (Type != MODEL_CAPE_OF_LORD       // Cape of Lord
         && Type != MODEL_CAPE_OF_FIGHTER // Cape of Fighter
-        && Type != MODEL_WING + 130 // Small Cape of Lord
-        && Type != MODEL_WING + 135 // Small Cape of Fighter
-        )
+        && Type != MODEL_WING + 130      // Small Cape of Lord
+        && Type != MODEL_WING + 135      // Small Cape of Fighter
+    )
     {
         std::optional<Render::Drawing::ScopedNoSunCasters> noSunShadow;
         if (IsWingShadowDisabledDebug() && LinkedPartShadowOf(Type, *o) != LinkedPartShadow::None)
@@ -7636,20 +7760,20 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(1.0f, 0.1f, 0.0f, Light);
         Vector(0.f, 0.f, 0.f, p);
         b->TransformPosition(bones[1], p, Position, true);
-        CreateSprite(BITMAP_LIGHT, Position, 1.0f, Light, o);	// flare01.jpg
+        CreateSprite(BITMAP_LIGHT, Position, 1.0f, Light, o); // flare01.jpg
 
         fScale = (float)(Random::Rand() % 30) / 60.0f + 0.2f;
         fLight = (float)sinf((WorldTime) * 0.7f) * 0.2f + 0.3f;
         fRotation = (WorldTime * 0.0006f) * 360.0f;
         Vector(0.1f + fLight, 0.2f, 0.0f, Light);
-        CreateSprite(BITMAP_LIGHT + 3, Position, fScale, Light, o, fRotation);	// impact01.jpg
+        CreateSprite(BITMAP_LIGHT + 3, Position, fScale, Light, o, fRotation); // impact01.jpg
 
         Vector(1.0f - fLight, 0.0f, 0.0f, Light);
         if (fPosition >= 20.0f)
         {
             iRandom = Random::Rand() % 5 + 2; // 2 ~ 6
             fPosition = 0.0f;
-            //Vector(1.0f, 0.0f, 0.0f, Light);
+            // Vector(1.0f, 0.0f, 0.0f, Light);
         }
         else
             fPosition += 1.5f;
@@ -7669,7 +7793,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_LIGHT, Position, 1.1f, Light, o);
         }
 
-        if (o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO && gMapManager.WorldActive != WD_10HEAVEN && rand_fps_check(2))
+        if (o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO && gMapManager.WorldActive != WD_10HEAVEN &&
+            rand_fps_check(2))
         {
             if (!g_Direction.m_CKanturu.IsMayaScene())
             {
@@ -7680,7 +7805,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 Position[1] += Random::Rand() % 30 - 15.f;
                 Position[2] += 20.f;
 
-                vec3_t	Angle;
+                vec3_t Angle;
                 for (int i = 0; i < 4; i++)
                 {
                     Vector((float)(Random::Rand() % 60 + 60 + 90), 0.f, o->Angle[2],
@@ -7880,9 +8005,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_LIGHT, Position, 2.f, Light, o);
         }
 
-        if (((o->CurrentAction<PLAYER_WALK_MALE || o->CurrentAction>PLAYER_RUN_RIDE_WEAPON) &&
-            (o->CurrentAction<PLAYER_ATTACK_SKILL_SWORD1 || o->CurrentAction>PLAYER_ATTACK_SKILL_SWORD5)
-            ))
+        if (((o->CurrentAction < PLAYER_WALK_MALE || o->CurrentAction > PLAYER_RUN_RIDE_WEAPON) &&
+             (o->CurrentAction < PLAYER_ATTACK_SKILL_SWORD1 || o->CurrentAction > PLAYER_ATTACK_SKILL_SWORD5)))
         {
             vec3_t pos, delta, angle;
 
@@ -7975,7 +8099,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             Vector(Luminosity * 0.6f, Luminosity * 0.8f, Luminosity * 1.f, Light);
             Vector(-10.f, 0.f, 0.f, p);
             b->TransformPosition(bones[i + 1], p, Position, true);
-            CreateSprite(BITMAP_LIGHT, Position, /*Luminosity**/1.f, Light, o);
+            CreateSprite(BITMAP_LIGHT, Position, /*Luminosity**/ 1.f, Light, o);
 
             if (i == 3)
             {
@@ -8036,7 +8160,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     break;
     case MODEL_KNIGHT_BLADE:
     {
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < 2; i++)
+        {
             Vector(0.f, 0.f, 0.f, p);
             b->TransformPosition(bones[i + 1], p, Position, true);
             Luminosity = (float)sinf((WorldTime) * 0.002f) * 0.35f + 0.65f;
@@ -8073,7 +8198,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     break;
     case MODEL_DARK_REIGN_BLADE:
     case MODEL_RUNE_BLADE:
-        if (o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO && gMapManager.WorldActive != WD_10HEAVEN && rand_fps_check(2))
+        if (o->CurrentAction == PLAYER_RUN_TWO_HAND_SWORD_TWO && gMapManager.WorldActive != WD_10HEAVEN &&
+            rand_fps_check(2))
         {
             if (!g_Direction.m_CKanturu.IsMayaScene())
             {
@@ -8084,7 +8210,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 Position[1] += Random::Rand() % 30 - 15.f;
                 Position[2] += 20.f;
 
-                vec3_t	Angle;
+                vec3_t Angle;
                 for (int i = 0; i < 4; i++)
                 {
                     Vector((float)(Random::Rand() % 60 + 60 + 90), 0.f, o->Angle[2],
@@ -8108,54 +8234,55 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     case MODEL_FLAMBERGE:
     {
         Vector(0.8f, 0.6f, 0.2f, Light);
-        b->TransformByObjectBone(Position, Object, 11);		// Gold01
+        b->TransformByObjectBone(Position, Object, 11); // Gold01
         CreateSprite(BITMAP_LIGHT, Position, 0.6f, Light, o);
         CreateSprite(BITMAP_LIGHT, Position, 0.6f, Light, o);
 
         Vector(0.3f, 0.8f, 0.7f, Light);
-        b->TransformByObjectBone(Position, Object, 12);		// b01
+        b->TransformByObjectBone(Position, Object, 12); // b01
         CreateSprite(BITMAP_LIGHT, Position, 0.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 13);		// n02
+        b->TransformByObjectBone(Position, Object, 13); // n02
         CreateSprite(BITMAP_LIGHT, Position, 0.5f, Light, o);
 
-        b->TransformByObjectBone(Position, Object, 12);		// n04
+        b->TransformByObjectBone(Position, Object, 12); // n04
         CreateSprite(BITMAP_LIGHT, Position, 0.3f, Light, o);
-        b->TransformByObjectBone(Position, Object, 13);		// b03
+        b->TransformByObjectBone(Position, Object, 13); // b03
         CreateSprite(BITMAP_LIGHT, Position, 0.3f, Light, o);
 
         Vector(0.9f, 0.1f, 0.1f, Light);
-        b->TransformByObjectBone(Position, Object, 1);		// Zx01
+        b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.8f, Light, o);
-        b->TransformByObjectBone(Position, Object, 2);		// Zx02
+        b->TransformByObjectBone(Position, Object, 2); // Zx02
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.7f, Light, o);
-        b->TransformByObjectBone(Position, Object, 3);		// Zx03
+        b->TransformByObjectBone(Position, Object, 3); // Zx03
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.7f, Light, o);
-        b->TransformByObjectBone(Position, Object, 4);		// Zx04
+        b->TransformByObjectBone(Position, Object, 4); // Zx04
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.7f, Light, o);
-        b->TransformByObjectBone(Position, Object, 5);		// Zx05
+        b->TransformByObjectBone(Position, Object, 5); // Zx05
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.6f, Light, o);
-        b->TransformByObjectBone(Position, Object, 6);		// Zx06
+        b->TransformByObjectBone(Position, Object, 6); // Zx06
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 7);		// Zx07
+        b->TransformByObjectBone(Position, Object, 7); // Zx07
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.5f, Light, o);
-    }break;
+    }
+    break;
     case MODEL_SWORD_BREAKER:
     {
         Vector(0.1f, 0.9f, 0.1f, Light);
 
-        b->TransformByObjectBone(Position, Object, 1);		// Zx01
+        b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.6f, Light, o);
-        b->TransformByObjectBone(Position, Object, 2);		// Zx02
+        b->TransformByObjectBone(Position, Object, 2); // Zx02
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 3);		// Zx03
+        b->TransformByObjectBone(Position, Object, 3); // Zx03
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 4);		// Zx04
+        b->TransformByObjectBone(Position, Object, 4); // Zx04
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 5);		// Zx05
+        b->TransformByObjectBone(Position, Object, 5); // Zx05
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.4f, Light, o);
-        b->TransformByObjectBone(Position, Object, 6);		// Zx06
+        b->TransformByObjectBone(Position, Object, 6); // Zx06
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.3f, Light, o);
-        b->TransformByObjectBone(Position, Object, 7);		// Zx07
+        b->TransformByObjectBone(Position, Object, 7); // Zx07
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.3f, Light, o);
 
         for (int i = 1; i <= 7; i++)
@@ -8169,7 +8296,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             b->TransformByObjectBone(Position, Object, i);
             CreateParticle(BITMAP_WATERFALL_4, Position, Object->Angle, Light, 12, 0.5f, Object);
         }
-    }break;
+    }
+    break;
     case MODEL_IMPERIAL_SWORD:
     {
         float fRendomScale = (float)((Random::Rand() % 15) / 30.0f) + 0.5f;
@@ -8186,7 +8314,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         if (rand_fps_check(1))
         {
             CreateJoint(BITMAP_JOINT_ENERGY, p, p, o->Angle, 17, o, 25.f);
-            //CreateEffect(MODEL_EFFECT_TRACE, p, o->Angle, vColor, 0, NULL, -1, 0, 0, 0, 25.f);
+            // CreateEffect(MODEL_EFFECT_TRACE, p, o->Angle, vColor, 0, NULL, -1, 0, 0, 0, 25.f);
         }
 
         b->TransformPosition(bones[9], Position, p, true); // Zx02
@@ -8213,7 +8341,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_LIGHTMARKS, p, 0.2f, Light, o);
         b->TransformPosition(bones[7], Position, p, true); // Zx06
         CreateSprite(BITMAP_LIGHTMARKS, p, 0.1f, Light, o);
-    }break;
+    }
+    break;
     case MODEL_FROST_MACE:
     {
         vec3_t vDPos;
@@ -8301,7 +8430,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         // Zx17
         b->TransformByObjectBone(Position, Object, 23);
         CreateSprite(BITMAP_LIGHT, Position, 0.4f, Light, o);
-    }break;
+    }
+    break;
     case MODEL_ABSOLUTE_SCEPTER:
     {
         float fRandomScale;
@@ -8312,8 +8442,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
 
         Vector(0.6f, 0.5f, 0.8f, vLight1);
         Vector(0.8f, 0.8f, 0.8f, vLight2);
-        b->TransformByObjectBone(vPosZx01, Object, 3);		// Zx01
-        b->TransformByObjectBone(vPosZx02, Object, 4);		// Zx02
+        b->TransformByObjectBone(vPosZx01, Object, 3); // Zx01
+        b->TransformByObjectBone(vPosZx02, Object, 4); // Zx02
 
         if (((int)WorldTime / 100) % 10 == 0)
         {
@@ -8327,8 +8457,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         }
         // Object->m_iAnimation Random Texture
         int iRandomTexure1, iRandomTexure2;
-        iRandomTexure1 = (Object->m_iAnimation / 10) % 3;	// 3개
-        iRandomTexure2 = (Object->m_iAnimation) % 3;		// 3개
+        iRandomTexure1 = (Object->m_iAnimation / 10) % 3; // 3개
+        iRandomTexure2 = (Object->m_iAnimation) % 3;      // 3개
 
         // Zx01
         fRandomScale = (float)(Random::Rand() % 10) / 10.0f + 1.0f; //(1.0~2.0)
@@ -8345,7 +8475,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         VectorAdd(vPosZx02, Object->EyeRight2, vPosZx02);
         CreateSprite(BITMAP_LIGHTNING_MEGA1 + iRandomTexure1, vPosZx02, (((Random::Rand() % 11) - 20) / 50.f) + 0.8f,
                      vLight2, o, Random::Rand() % 380);
-    }break;
+    }
+    break;
     case MODEL_STINGER_BOW:
     {
         vec3_t vZX03, vZx04;
@@ -8359,7 +8490,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             {
                 continue;
             }
-            b->TransformByObjectBone(Position, Object, i);	//
+            b->TransformByObjectBone(Position, Object, i); //
             CreateSprite(BITMAP_LIGHT, Position, 0.8f, Light, Object);
         }
 
@@ -8373,7 +8504,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 CreateEffect(MODEL_FEATHER, vZx04, o->Angle, Light, 1, NULL, -1, 0, 0, 0, 0.6f);
             }
         }
-    }break;
+    }
+    break;
     case MODEL_DEADLY_STAFF:
     {
         Vector(0.f, 0.f, 0.f, Position);
@@ -8410,7 +8542,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         {
             CreateJoint(BITMAP_JOINT_ENERGY, p, p, o->Angle, 47, o, 25.f);
         }
-    }break;
+    }
+    break;
     case MODEL_IMPERIAL_STAFF:
     {
         Vector(0.f, 0.f, 0.f, Position);
@@ -8436,18 +8569,19 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         {
             CreateParticle(BITMAP_SPARK + 1, p, o->Angle, Light, 11, 2.0f);
             CreateJoint(BITMAP_JOINT_ENERGY, p, p, o->Angle, 17, o, 30.f);
-            //vec3_t vColor;
-            //Vector(0.f, 0.f, 0.9f, vColor);
-            //CreateEffect(MODEL_EFFECT_TRACE, p, o->Angle, vColor, 0, NULL, -1, 0, 0, 0, 30.f);
+            // vec3_t vColor;
+            // Vector(0.f, 0.f, 0.9f, vColor);
+            // CreateEffect(MODEL_EFFECT_TRACE, p, o->Angle, vColor, 0, NULL, -1, 0, 0, 0, 30.f);
         }
 
         // 잔상
-        
+
         VectorCopy(p, o->EyeLeft);
 
         Vector(0.7f, 0.7f, 0.7f, Light);
         CreateSprite(BITMAP_SHINY + 2, p, 2.f, Light, o);
-    }break;
+    }
+    break;
     case MODEL_STAFF + 32:
     {
         float fRandomScale;
@@ -8455,7 +8589,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(0.9f, 0.7f, 0.4f, vLight1);
         Vector(0.9f, 0.1f, 0.3f, vLight2);
 
-        b->TransformByObjectBone(Position, Object, 1);		// Zx01
+        b->TransformByObjectBone(Position, Object, 1); // Zx01
         Vector(1.0f, 0.1f, 0.2f, Light);
         CreateSprite(BITMAP_SHINY + 6, Position, 0.7f, Light, o);
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.6f, Light, o);
@@ -8484,46 +8618,48 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         fRandomScale = (float)(Random::Rand() % 5) / 25.0f + 0.3f; // (0.3~0.4)
         CreateSprite(BITMAP_LIGHTMARKS, Position, fRandomScale, Light, o);
 
-        b->TransformByObjectBone(Position, Object, 2);		// Zx02
+        b->TransformByObjectBone(Position, Object, 2); // Zx02
         CreateSprite(BITMAP_SHINY + 6, Position, 0.3f, vLight1, o);
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.4f, vLight2, o);
 
-        b->TransformByObjectBone(Position, Object, 3);		// Zx03
+        b->TransformByObjectBone(Position, Object, 3); // Zx03
         CreateSprite(BITMAP_SHINY + 6, Position, 0.2f, vLight1, o);
         CreateSprite(BITMAP_LIGHTMARKS, Position, 0.3f, vLight2, o);
-    }break;
+    }
+    break;
     case MODEL_CRIMSONGLORY:
     {
         vec3_t vDLight;
         Vector(0.8f, 0.6f, 0.2f, Light);
-        b->TransformByObjectBone(Position, Object, 4);		// Zx03
+        b->TransformByObjectBone(Position, Object, 4); // Zx03
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 5);		// Zx04
+        b->TransformByObjectBone(Position, Object, 5); // Zx04
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 6);		// Zx05
+        b->TransformByObjectBone(Position, Object, 6); // Zx05
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 7);		// Zx06
+        b->TransformByObjectBone(Position, Object, 7); // Zx06
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 8);		// Zx07
+        b->TransformByObjectBone(Position, Object, 8); // Zx07
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 9);		// Zx08
+        b->TransformByObjectBone(Position, Object, 9); // Zx08
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
-        b->TransformByObjectBone(Position, Object, 10);		// Zx09
+        b->TransformByObjectBone(Position, Object, 10); // Zx09
         CreateSprite(BITMAP_LIGHT, Position, 1.5f, Light, o);
 
         float fLumi = absf((sinf(WorldTime * 0.0005f)));
         Vector(fLumi * 1.f, fLumi * 1.f, fLumi * 1.f, vDLight);
-        b->TransformByObjectBone(Position, Object, 1);		// Zx01
+        b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_FLARE_RED, Position, 0.5f, vDLight, o);
-        b->TransformByObjectBone(Position, Object, 2);		// Zx02
+        b->TransformByObjectBone(Position, Object, 2); // Zx02
         CreateSprite(BITMAP_FLARE_RED, Position, 0.3f, vDLight, o);
-        b->TransformByObjectBone(Position, Object, 3);		// Zx002
+        b->TransformByObjectBone(Position, Object, 3); // Zx002
         CreateSprite(BITMAP_FLARE_RED, Position, 0.3f, vDLight, o);
-    }break;
+    }
+    break;
     case MODEL_SALAMANDER_SHIELD:
     {
         Vector(0.9f, 0.f, 0.2f, Light);
-        b->TransformByObjectBone(Position, Object, 1);		// Zx01
+        b->TransformByObjectBone(Position, Object, 1); // Zx01
         CreateSprite(BITMAP_LIGHT, Position, 2.0f, Light, o);
 
         if (rand_fps_check(1))
@@ -8542,7 +8678,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
                 break;
             }
         }
-    }break;
+    }
+    break;
     case MODEL_GUARDIAN_SHILED:
     {
         Vector(0.f, 0.f, 0.f, Position);
@@ -8566,7 +8703,8 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_LIGHT, p, 1.5f, Light, o);
         b->TransformPosition(bones[9], Position, p, true); // Object03
         CreateSprite(BITMAP_LIGHT, p, 1.5f, Light, o);
-    }break;
+    }
+    break;
     case MODEL_CROSS_SHIELD:
     {
         vec3_t vPos, vLight;
@@ -8616,7 +8754,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(0.8f, 0.8f, 0.2f, vLight);
         CreateSprite(BITMAP_SHINY + 1, vPos, 1.0f, vLight, Object);
 
-        //작은 구슬
+        // 작은 구슬
         for (int i = 1; i < 8; i++)
         {
             b->TransformByObjectBone(vPos, Object, i);
@@ -8632,7 +8770,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     {
         vec3_t vPos, vLight;
 
-        //zx01
+        // zx01
         b->TransformByObjectBone(vPos, Object, 1);
         Vector(0.4f, 0.2f, 1.0f, vLight);
         CreateSprite(BITMAP_SHINY + 6, vPos, 1.4f, vLight, Object);
@@ -8656,12 +8794,12 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         Vector(0.1f + 0.7f * theta, 0.1f * theta, 0.1f + 0.3f * theta, vLight);
         CreateSprite(BITMAP_MAGIC, vPos, fSize, vLight, Object);
 
-        //zx02
+        // zx02
         Vector(0.9f, 0.0f, 0.1f, vLight);
         b->TransformByObjectBone(vPos, Object, 2);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.8f, vLight, Object);
 
-        //zx03
+        // zx03
         Vector(0.9f, 0.4f, 0.7f, vLight);
         b->TransformByObjectBone(vPos, Object, 3);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.6f, vLight, Object);
@@ -8671,7 +8809,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
     {
         vec3_t vPos, vLight;
 
-        //zx01, zx02
+        // zx01, zx02
         Vector(0.9f, 0.2f, 0.7f, vLight);
         b->TransformByObjectBone(vPos, Object, 3);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.8f, vLight, Object);
@@ -8680,7 +8818,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.8f, vLight, Object);
         CreateSprite(BITMAP_SHINY + 6, vPos, 0.3f, vLight, Object);
 
-        //bone02
+        // bone02
         Vector(0.2f, 0.9f, 0.1f, vLight);
         b->TransformByObjectBone(vPos, Object, 5);
         CreateSprite(BITMAP_LIGHT, vPos, 1.5f, vLight, Object);
@@ -8691,7 +8829,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         vec3_t vPos, vLight;
         float fSize = 0.0f;
 
-        //rx01
+        // rx01
         b->TransformByObjectBone(vPos, Object, 5);
         Vector(0.5f, 0.8f, 0.9f, vLight);
         CreateSprite(BITMAP_SHINY + 1, vPos, 0.5f, vLight, Object);
@@ -8702,19 +8840,19 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         if (int(WorldTime) % 14 == 0)
             CreateParticle(BITMAP_SHINY + 6, vPos, o->Angle, vLight, 1);
 
-        //rx02
+        // rx02
         Vector(0.5f, 0.6f, 0.9f, vLight);
         b->TransformByObjectBone(vPos, Object, 6);
         CreateSprite(BITMAP_SHINY + 1, vPos, 1.1f, vLight, Object);
 
-        //zx 01, 02
+        // zx 01, 02
         Vector(0.8f, 0.5f, 0.2f, vLight);
         b->TransformByObjectBone(vPos, Object, 2);
         CreateSprite(BITMAP_SHINY + 1, vPos, 0.5f, vLight, Object);
         b->TransformByObjectBone(vPos, Object, 3);
         CreateSprite(BITMAP_SHINY + 1, vPos, 0.5f, vLight, Object);
 
-        //zx03
+        // zx03
         Vector(1.0f, 1.0f, 1.0f, vLight);
         b->TransformByObjectBone(vPos, Object, 4);
         fSize = 0.5f * absf((sinf(WorldTime * 0.0015f)));
@@ -8726,9 +8864,9 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
         vec3_t vPos, vLight;
         float quarterAngle, theta, fSize;
 
-        //zx02, 03
+        // zx02, 03
         Vector(0.2f, 0.8f, 0.5f, vLight);
-        int iBoneNum[2] = { 7,11 };
+        int iBoneNum[2] = {7, 11};
 
         for (int i = 0; i < 2; i++)
         {
@@ -8750,7 +8888,7 @@ void SpawnLinkedPartEffects(CHARACTER* c, int Type, OBJECT* Object, vec34_t* bon
             CreateSprite(BITMAP_SHOCK_WAVE, vPos, fSize, vLight, Object);
         }
 
-        //model_bow action, frame
+        // model_bow action, frame
         if (Engine::Object::IsAttackAction(o->CurrentAction))
         {
             Vector(0.2f, 0.8f, 0.5f, vLight);
@@ -8803,11 +8941,11 @@ void SpawnEyeLights(OBJECT* o, int Left, int Right, float fSize = 1.0f)
     Vector(Luminosity, Luminosity, Luminosity, Light);
     Vector(5.f, 0.f, 0.f, p);
     b->TransformPosition(o->BoneTransform[Left], p, Position, true);
-    //CreateParticle(BITMAP_SHINY+3,Position,o->Angle,Light);
+    // CreateParticle(BITMAP_SHINY+3,Position,o->Angle,Light);
     CreateSprite(BITMAP_SHINY + 3, Position, fSize, Light, NULL);
     Vector(-5.f, 0.f, 0.f, p);
     b->TransformPosition(o->BoneTransform[Right], p, Position, true);
-    //CreateParticle(BITMAP_SHINY+3,Position,o->Angle,Light);
+    // CreateParticle(BITMAP_SHINY+3,Position,o->Angle,Light);
     CreateSprite(BITMAP_SHINY + 3, Position, fSize, Light, NULL);
     VectorCopy(Position, o->EyeLeft);
 }
@@ -10309,7 +10447,6 @@ void RenderCharacter(const CHARACTER* c, const OBJECT* o, int Select)
             pCloth[i].Render(&cloak.light);
         }
     }
-
 
     if (DrawsNextGradeObjects(c))
         NextGradeObjectRender(c);
@@ -12651,7 +12788,8 @@ void CreateCharacterPointer(CHARACTER* c, int Type, unsigned char PositionX, uns
     c->Level = 0;
     c->Item = -1;
 
-    for (int i = 0; i < 32; ++i) c->OwnerID[i] = 0;
+    for (int i = 0; i < 32; ++i)
+        c->OwnerID[i] = 0;
 
     o->BlendMesh = -1;
     o->BlendMeshLight = 1.f;
@@ -12742,12 +12880,9 @@ void SetCharacterScale(CHARACTER* c)
     if (c->Change)
         return;
 
-    if (c->BodyPart[BODYPART_HELM].Type == MODEL_HELM ||
-        c->BodyPart[BODYPART_HELM].Type == MODEL_PAD_HELM ||
-        c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 63 ||
-        c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 68 ||
-        c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 65 ||
-        c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 70 ||
+    if (c->BodyPart[BODYPART_HELM].Type == MODEL_HELM || c->BodyPart[BODYPART_HELM].Type == MODEL_PAD_HELM ||
+        c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 63 || c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 68 ||
+        c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 65 || c->BodyPart[BODYPART_HELM].Type == MODEL_HELM + 70 ||
         (c->BodyPart[BODYPART_HELM].Type >= MODEL_VINE_HELM && c->BodyPart[BODYPART_HELM].Type <= MODEL_SPIRIT_HELM))
     {
         c->BodyPart[BODYPART_HEAD].Type = static_cast<int>(MODEL_BODY_HELM) + c->SkinIndex;
@@ -12761,8 +12896,12 @@ void SetCharacterScale(CHARACTER* c)
     {
         switch (gCharacterManager.GetBaseClass(c->Class))
         {
-        case CLASS_RAGEFIGHTER:	c->Object.Scale = 1.35f; break;
-        default: c->Object.Scale = 1.2f; break;
+        case CLASS_RAGEFIGHTER:
+            c->Object.Scale = 1.35f;
+            break;
+        default:
+            c->Object.Scale = 1.2f;
+            break;
         }
     }
     else
@@ -12771,13 +12910,27 @@ void SetCharacterScale(CHARACTER* c)
         {
             switch (gCharacterManager.GetBaseClass(c->Class))
             {
-            case CLASS_WIZARD:    c->Object.Scale = 0.9f; break;
-            case CLASS_KNIGHT:    c->Object.Scale = 0.9f; break;
-            case CLASS_ELF:    c->Object.Scale = 0.88f; break;
-            case CLASS_DARK:    c->Object.Scale = 0.95f; break;
-            case CLASS_DARK_LORD: c->Object.Scale = 0.92f; break;
-            case CLASS_SUMMONER:	c->Object.Scale = 0.90f; break;
-            case CLASS_RAGEFIGHTER:	c->Object.Scale = 1.03f; break;
+            case CLASS_WIZARD:
+                c->Object.Scale = 0.9f;
+                break;
+            case CLASS_KNIGHT:
+                c->Object.Scale = 0.9f;
+                break;
+            case CLASS_ELF:
+                c->Object.Scale = 0.88f;
+                break;
+            case CLASS_DARK:
+                c->Object.Scale = 0.95f;
+                break;
+            case CLASS_DARK_LORD:
+                c->Object.Scale = 0.92f;
+                break;
+            case CLASS_SUMMONER:
+                c->Object.Scale = 0.90f;
+                break;
+            case CLASS_RAGEFIGHTER:
+                c->Object.Scale = 1.03f;
+                break;
             // The other values, listed without a default: a value added later fails the build here.
             case CLASS_SOULMASTER:
             case CLASS_BLADEKNIGHT:
@@ -12798,13 +12951,27 @@ void SetCharacterScale(CHARACTER* c)
         {
             switch (gCharacterManager.GetBaseClass(c->Class))
             {
-            case CLASS_WIZARD:    c->Object.Scale = 0.93f; break;
-            case CLASS_KNIGHT:    c->Object.Scale = 0.93f; break;
-            case CLASS_ELF:    c->Object.Scale = 0.86f; break;
-            case CLASS_DARK:    c->Object.Scale = 0.95f; break;
-            case CLASS_DARK_LORD: c->Object.Scale = 0.92f; break;
-            case CLASS_SUMMONER:	c->Object.Scale = 0.90f; break;
-            case CLASS_RAGEFIGHTER:	c->Object.Scale = 1.03f; break;
+            case CLASS_WIZARD:
+                c->Object.Scale = 0.93f;
+                break;
+            case CLASS_KNIGHT:
+                c->Object.Scale = 0.93f;
+                break;
+            case CLASS_ELF:
+                c->Object.Scale = 0.86f;
+                break;
+            case CLASS_DARK:
+                c->Object.Scale = 0.95f;
+                break;
+            case CLASS_DARK_LORD:
+                c->Object.Scale = 0.92f;
+                break;
+            case CLASS_SUMMONER:
+                c->Object.Scale = 0.90f;
+                break;
+            case CLASS_RAGEFIGHTER:
+                c->Object.Scale = 1.03f;
+                break;
             // The other values, listed without a default: a value added later fails the build here.
             case CLASS_SOULMASTER:
             case CLASS_BLADEKNIGHT:
@@ -13088,8 +13255,6 @@ CHARACTER* FindCharacterByID(wchar_t* szName)
     return NULL;
 }
 
-
-
 CHARACTER* FindCharacterByKey(int Key)
 {
     for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
@@ -13107,14 +13272,30 @@ int LevelConvert(BYTE Level)
 {
     switch (Level)
     {
-    case 0:return 0; break;
-    case 1:return 3; break;
-    case 2:return 5; break;
-    case 3:return 7; break;
-    case 4:return 9; break;
-    case 5:return 11; break;
-    case 6:return 13; break;
-    case 7:return 15; break;
+    case 0:
+        return 0;
+        break;
+    case 1:
+        return 3;
+        break;
+    case 2:
+        return 5;
+        break;
+    case 3:
+        return 7;
+        break;
+    case 4:
+        return 9;
+        break;
+    case 5:
+        return 11;
+        break;
+    case 6:
+        return 13;
+        break;
+    case 7:
+        return 15;
+        break;
     }
     return 0;
 }
@@ -13289,12 +13470,24 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
             short _type = 0;
             switch (_temp)
             {
-            case MONSTER_STONE_GOLEM: _type = 64; break;
-            case MONSTER_ORC_ARCHER: _type = 65; break;
-            case MONSTER_GIANT_OGRE_6: _type = 67; break;
-            case MONSTER_GUARDSMAN: _type = 80; break;
-            case MONSTER_SCHRIKER_1: _type = 106; break;
-            case MONSTER_CHIEF_SKELETON_WARRIOR_3: _type = 123; break;
+            case MONSTER_STONE_GOLEM:
+                _type = 64;
+                break;
+            case MONSTER_ORC_ARCHER:
+                _type = 65;
+                break;
+            case MONSTER_GIANT_OGRE_6:
+                _type = 67;
+                break;
+            case MONSTER_GUARDSMAN:
+                _type = 80;
+                break;
+            case MONSTER_SCHRIKER_1:
+                _type = 106;
+                break;
+            case MONSTER_CHIEF_SKELETON_WARRIOR_3:
+                _type = 123;
+                break;
             }
 
             c->Helper.Type = Data::Items::ToModelSlot(ITEM_HELPER + _type);
@@ -13308,10 +13501,18 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
             BOOL bCreateHelper = TRUE;
             switch (Type)
             {
-            case 0:HelperType = MODEL_HELPER; break;
-            case 2:HelperType = MODEL_UNICON; break;
-            case 3:HelperType = MODEL_PEGASUS; break;
-            default:bCreateHelper = FALSE; break;
+            case 0:
+                HelperType = MODEL_HELPER;
+                break;
+            case 2:
+                HelperType = MODEL_UNICON;
+                break;
+            case 3:
+                HelperType = MODEL_PEGASUS;
+                break;
+            default:
+                bCreateHelper = FALSE;
+                break;
             }
             if (bCreateHelper == TRUE)
             {
@@ -13411,7 +13612,6 @@ void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT*
         c->BodyPart[BODYPART_HELM].Level = LevelConvert((ItemLevels >> 6) & 7);
         c->BodyPart[BODYPART_HELM].ExcellentFlags = (Equipment[9] & 128) / 128;
         c->BodyPart[BODYPART_HELM].AncientDiscriminator = (Equipment[10] & 128) / 128;
-        
     }
 
     ExtType = (Equipment[2] & 15) + ((Equipment[8] >> 6) & 1) * 16 + ((Equipment[13] >> 4) & 15) * 32;
@@ -13588,7 +13788,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
     {
         c->Wing.Type = -1;
         c->Wing.Level = 0;
-        
+
         if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
         {
             short number = Equipment[offset + 1] + ((Equipment[offset] & 0xF) << 8);
@@ -13624,7 +13824,7 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
         {
             short number = Equipment[offset + 1] + ((Equipment[offset] & 0xF) << 8);
-            short itemNumber = number & (MAX_ITEM_INDEX-1);
+            short itemNumber = number & (MAX_ITEM_INDEX - 1);
             HelperVariant = (Equipment[offset] & 0xE) >> 1;
             BYTE group = (Equipment[offset] & 0xF0) >> 4;
             c->Helper.Type = Data::Items::ToModelSlot(Data::Items::MakeItemType(group, itemNumber));
@@ -13643,11 +13843,14 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         switch (c->Helper.Type)
         {
         case MODEL_GUARDIAN_ANGEL:
-            modelType = MODEL_HELPER; break;
+            modelType = MODEL_HELPER;
+            break;
         case MODEL_HORN_OF_UNIRIA:
-            modelType = MODEL_UNICON; break;
+            modelType = MODEL_UNICON;
+            break;
         case MODEL_HORN_OF_DINORANT:
-            modelType = MODEL_PEGASUS; break;
+            modelType = MODEL_PEGASUS;
+            break;
         }
 
         if (pHelper == NULL)
@@ -13672,11 +13875,17 @@ void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCha
         break;
     case MODEL_HORN_OF_FENRIR:
         int type = MODEL_FENRIR_RED;
-        switch(HelperVariant)
+        switch (HelperVariant)
         {
-        case 1: type = MODEL_FENRIR_BLACK; break;
-        case 2: type = MODEL_FENRIR_BLUE; break;
-        case 3: type = MODEL_FENRIR_GOLD; break;
+        case 1:
+            type = MODEL_FENRIR_BLACK;
+            break;
+        case 2:
+            type = MODEL_FENRIR_BLUE;
+            break;
+        case 3:
+            type = MODEL_FENRIR_GOLD;
+            break;
         }
         if (pHelper == NULL)
             CreateMount(type, o->Position, o);
@@ -13800,7 +14009,7 @@ CHARACTER* CreateHero(int Index, CLASS_TYPE Class, int Skin, float x, float y, f
         c->Weapon[0].Level = 13;
         c->Wing.Type = MODEL_CAPE_OF_LORD;
         c->Helper.Type = MODEL_DARK_HORSE_ITEM;
-        //c->Helper.Level = 13;
+        // c->Helper.Level = 13;
     }
     else
     {
@@ -13871,7 +14080,9 @@ bool AreWeaponsOnBack(const CHARACTER* c, const OBJECT* o)
     {
         bBindBack = true;
     }
-    if ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() || gMapManager.WorldActive == WD_67DOPPLEGANGER3) && (o->CurrentAction == PLAYER_WALK_SWIM || o->CurrentAction == PLAYER_RUN_SWIM))
+    if ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
+         gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
+        (o->CurrentAction == PLAYER_WALK_SWIM || o->CurrentAction == PLAYER_RUN_SWIM))
     {
         bBindBack = true;
     }

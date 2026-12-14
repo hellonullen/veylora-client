@@ -92,7 +92,6 @@
 #include "MUHelper/MuHelper.h"
 #include "Camera/CameraManager.h"
 
-
 #include "GameLogic/Events/CSChaosCastle.h"
 #ifdef _WIN32
 #include <io.h>
@@ -750,7 +749,6 @@ void DestroyWindow()
     DeleteAllFrustrum();
 #endif // DYNAMIC_FRUSTRUM
 
-
     SAFE_DELETE(g_pUIMapName); // rozy
     SAFE_DELETE(g_pTimer);
     SAFE_DELETE(g_pUIManager);
@@ -1083,7 +1081,6 @@ void RecordCpuUsage()
         std::this_thread::sleep_for(std::chrono::milliseconds(16));
     }
 }
-
 
 #ifdef _WIN32
 // Transitional bridge (issue #442): SDL owns message dispatch and default
@@ -1936,9 +1933,9 @@ void ReinitializeTextRenderer(FontSizes sizes)
 {
     g_pRenderText->Release();
     const std::string selectedFamily = WideToUtf8(GameConfig::GetInstance().GetFontSelection());
-    const bool fontsReloaded = mu::GetRenderer().ReloadTtfFonts(selectedFamily, static_cast<float>(sizes.normal),
-                                                                static_cast<float>(sizes.big),
-                                                                static_cast<float>(sizes.fixed));
+    const bool fontsReloaded =
+        mu::GetRenderer().ReloadTtfFonts(selectedFamily, static_cast<float>(sizes.normal),
+                                         static_cast<float>(sizes.big), static_cast<float>(sizes.fixed));
     if (!fontsReloaded)
         mu::log::Get("render")->error("SDL_ttf -- keeping the previous font set after reload failure");
     const bool textCreated = g_pRenderText->Create(g_hDC);
@@ -2314,8 +2311,8 @@ bool StartClient(char* szCmdLine)
     const SDL_WindowFlags windowFlags =
         Core::Platform::BuildSDLWindowFlags(windowMode != WindowMode::Windowed, false) | SDL_WINDOW_HIDDEN;
 
-    g_sdlWindow =
-        SDL_CreateWindow("MU Online", static_cast<int>(WindowWidth), static_cast<int>(WindowHeight), windowFlags);
+    g_sdlWindow = SDL_CreateWindow("Veylora MU - Season 6 Episode 3 | veyloramu.com", static_cast<int>(WindowWidth),
+                                   static_cast<int>(WindowHeight), windowFlags);
     if (!g_sdlWindow)
     {
         g_ErrorReport.Write(L"> SDL_CreateWindow failed.\r\n");
@@ -2355,8 +2352,7 @@ bool StartClient(char* szCmdLine)
     // Before Init, so the pipelines are built once, with the sample count of the configured look.
     MuSetAntialiasingActive(Render::Look::PresetFeatures(GameConfig::GetInstance().GetLook()).antialiasing);
     if (!mu::InitSDLGpuRenderer(g_sdlWindow, selectedFontFamily, renderBackend,
-                                static_cast<float>(initialFontSizes.normal),
-                                static_cast<float>(initialFontSizes.big),
+                                static_cast<float>(initialFontSizes.normal), static_cast<float>(initialFontSizes.big),
                                 static_cast<float>(initialFontSizes.fixed)))
     {
         g_ErrorReport.Write(L"SDL_gpu renderer init failed.\r\n");
@@ -2430,15 +2426,16 @@ bool StartClient(char* szCmdLine)
     // outside LOG_IN_SCENE/CHARACTER_SCENE regardless.
     // Native drawing a document shows as an image: recorded last in the frame and rendered into its
     // own textures before the main pass, so RmlUi samples this frame's drawing.
-    mu::GetRenderer().SetOffscreenRenderCallback([]
-    {
-        FRAME_PROFILE(UI);
-        // A draw pass like the scene's: what the previews draw was updated by their owners.
-        const Diagnostics::DrawSpawnCheck::DrawScope drawing;
-        Diagnostics::DrawPurityCheck::BeforeDraw();
-        UI::RmlBridge::RenderTarget::RenderAll();
-        Diagnostics::DrawPurityCheck::AfterDraw();
-    });
+    mu::GetRenderer().SetOffscreenRenderCallback(
+        []
+        {
+            FRAME_PROFILE(UI);
+            // A draw pass like the scene's: what the previews draw was updated by their owners.
+            const Diagnostics::DrawSpawnCheck::DrawScope drawing;
+            Diagnostics::DrawPurityCheck::BeforeDraw();
+            UI::RmlBridge::RenderTarget::RenderAll();
+            Diagnostics::DrawPurityCheck::AfterDraw();
+        });
 
     mu::GetRenderer().SetPostRmlUiCallback(
         []()

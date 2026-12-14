@@ -173,8 +173,8 @@ TEST_CASE("Helper saved keywords respect the fixed packet field [data][helper][p
         CHECK(reloaded.aExtraItems.contains(keyword));
     }
     CHECK(reloaded.aExtraItems.contains(atLimit));
-    CHECK_FALSE(reloaded.aExtraItems.contains(overLimit));
-    CHECK_FALSE(reloaded.aExtraItems.contains(L"+7+Skill+Option+Luck"));
+    CHECK(reloaded.aExtraItems.contains(overLimit.substr(0, maximumKeywordBytes)));
+    CHECK(reloaded.aExtraItems.contains(L"+7+Skill+Optio"));
 }
 
 TEST_CASE("Helper retained filters are inactive without a pickup mode [data][helper][pickup]")

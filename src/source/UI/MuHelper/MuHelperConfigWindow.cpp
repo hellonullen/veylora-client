@@ -33,49 +33,52 @@ using namespace MUHelper;
 
 namespace
 {
-    constexpr int MaxHuntingRange = 6;
-    constexpr int MaxObtainingRange = 8;
+constexpr int MaxHuntingRange = 6;
+constexpr int MaxObtainingRange = 8;
 
-    constexpr const char* NumberFieldIds[] = { "distance_time", "skill2_delay", "skill3_delay" };
+constexpr const char* NumberFieldIds[] = {"distance_time", "skill2_delay", "skill3_delay"};
 
-    // The fields only accept digits as they are typed, but a paste bypasses that filter.
-    int ParseNumberField(const Rml::String& text)
-    {
-        const std::wstring digits = StringUtils::NarrowToWide(UI::RmlBridge::KeepDigitsOnly(text));
-        return UI::MuHelper::ParseIntInput(digits.c_str());
-    }
-
-    // The minimum socket count the field next to "Socket items" asks for: 1-5, or 0 when it is empty or 0.
-    int SocketMinimumOfField(const Rml::String& text)
-    {
-        const int value = ParseNumberField(text);
-        return value <= 0 ? 0 : std::min(value, MaxPickSocketMinimum);
-    }
-
-    // What the field shows for a config: its minimum, or the default while the option is off.
-    Rml::String SocketMinimumText(int pickSocketMinimum, int defaultMinimum)
-    {
-        return std::to_string(pickSocketMinimum > 0 ? pickSocketMinimum : defaultMinimum);
-    }
-
-    // The extra-item list's own reference rect (mu_helper_config.rcss). The wheel is only claimed
-    // over it, as native's list did -- elsewhere over the panel it still reaches the camera.
-
-    Rml::String Narrow(const wchar_t* text) { return StringUtils::WideToNarrow(text); }
-
-    int BaseClass()
-    {
-        return Hero ? gCharacterManager.GetBaseClass(Hero->Class) : -1;
-    }
-
-    void SetConditionMode(uint32_t& bits, bool timer, bool enable)
-    {
-        // Timer and condition exclude each other; either click clears the other first, as native.
-        bits &= timer ? ~static_cast<uint32_t>(ON_CONDITION) : ~static_cast<uint32_t>(ON_TIMER);
-        const uint32_t flag = timer ? static_cast<uint32_t>(ON_TIMER) : static_cast<uint32_t>(ON_CONDITION);
-        bits = enable ? (bits | flag) : (bits & ~flag);
-    }
+// The fields only accept digits as they are typed, but a paste bypasses that filter.
+int ParseNumberField(const Rml::String& text)
+{
+    const std::wstring digits = StringUtils::NarrowToWide(UI::RmlBridge::KeepDigitsOnly(text));
+    return UI::MuHelper::ParseIntInput(digits.c_str());
 }
+
+// The minimum socket count the field next to "Socket items" asks for: 1-5, or 0 when it is empty or 0.
+int SocketMinimumOfField(const Rml::String& text)
+{
+    const int value = ParseNumberField(text);
+    return value <= 0 ? 0 : std::min(value, MaxPickSocketMinimum);
+}
+
+// What the field shows for a config: its minimum, or the default while the option is off.
+Rml::String SocketMinimumText(int pickSocketMinimum, int defaultMinimum)
+{
+    return std::to_string(pickSocketMinimum > 0 ? pickSocketMinimum : defaultMinimum);
+}
+
+// The extra-item list's own reference rect (mu_helper_config.rcss). The wheel is only claimed
+// over it, as native's list did -- elsewhere over the panel it still reaches the camera.
+
+Rml::String Narrow(const wchar_t* text)
+{
+    return StringUtils::WideToNarrow(text);
+}
+
+int BaseClass()
+{
+    return Hero ? gCharacterManager.GetBaseClass(Hero->Class) : -1;
+}
+
+void SetConditionMode(uint32_t& bits, bool timer, bool enable)
+{
+    // Timer and condition exclude each other; either click clears the other first, as native.
+    bits &= timer ? ~static_cast<uint32_t>(ON_CONDITION) : ~static_cast<uint32_t>(ON_TIMER);
+    const uint32_t flag = timer ? static_cast<uint32_t>(ON_TIMER) : static_cast<uint32_t>(ON_CONDITION);
+    bits = enable ? (bits | flag) : (bits & ~flag);
+}
+} // namespace
 
 CMuHelperConfigWindow::CMuHelperConfigWindow()
 {
@@ -122,7 +125,12 @@ void CMuHelperConfigWindow::Release()
 
 void CMuHelperConfigWindow::Show(bool bShow)
 {
-    if (!bShow)
+    if (bShow && !IsVisible())
+    {
+        UI::MuHelper::StagedConfig() = g_MuHelper.GetConfig();
+        ApplyConfig();
+    }
+    else if (!bShow)
     {
         // A focused field in a hidden document would keep every window's key handling suspended
         // (RmlUiRuntime::IsTextInputActive()), so release it on every way out.
@@ -208,11 +216,13 @@ void CMuHelperConfigWindow::OnToggle(const Rml::String& key)
     ConfigData& c = UI::MuHelper::StagedConfig();
     auto flip = [](bool& value) { value = !value; };
 
-    if (key == "potion") flip(c.bUseHealPotion);
-    else if (key == "long_distance") flip(c.bLongRangeCounterAttack);
-    else if (key == "orig_position") flip(c.bReturnToOriginalPosition);
-    else if (key == "skill2_delay" || key == "skill3_delay"
-             || key == "skill2_condition" || key == "skill3_condition")
+    if (key == "potion")
+        flip(c.bUseHealPotion);
+    else if (key == "long_distance")
+        flip(c.bLongRangeCounterAttack);
+    else if (key == "orig_position")
+        flip(c.bReturnToOriginalPosition);
+    else if (key == "skill2_delay" || key == "skill3_delay" || key == "skill2_condition" || key == "skill3_condition")
     {
         const int index = (key == "skill2_delay" || key == "skill2_condition") ? 1 : 2;
         const bool timer = (key == "skill2_delay" || key == "skill3_delay");
@@ -237,13 +247,20 @@ void CMuHelperConfigWindow::OnToggle(const Rml::String& key)
         }
         flip(c.bUseCombo);
     }
-    else if (key == "fallback") flip(c.bFallbackBasicAttack);
-    else if (key == "buff_duration") flip(c.bBuffDuration);
-    else if (key == "use_pet") flip(c.bUseDarkRaven);
-    else if (key == "party") flip(c.bSupportParty);
-    else if (key == "auto_heal") flip(c.bAutoHeal);
-    else if (key == "drain_life") flip(c.bUseDrainLife);
-    else if (key == "repair") flip(c.bRepairItem);
+    else if (key == "fallback")
+        flip(c.bFallbackBasicAttack);
+    else if (key == "buff_duration")
+        flip(c.bBuffDuration);
+    else if (key == "use_pet")
+        flip(c.bUseDarkRaven);
+    else if (key == "party")
+        flip(c.bSupportParty);
+    else if (key == "auto_heal")
+        flip(c.bAutoHeal);
+    else if (key == "drain_life")
+        flip(c.bUseDrainLife);
+    else if (key == "repair")
+        flip(c.bRepairItem);
     // All-items and selected-items exclude each other. Native only unticked the other box on screen
     // and left its setting on, so both could be saved as set; both are cleared here.
     else if (key == "pick_all")
@@ -258,11 +275,16 @@ void CMuHelperConfigWindow::OnToggle(const Rml::String& key)
         if (c.bPickSelectItems)
             c.bPickAllItems = false;
     }
-    else if (key == "pick_jewel") flip(c.bPickJewel);
-    else if (key == "pick_ancient") flip(c.bPickAncient);
-    else if (key == "pick_zen") flip(c.bPickZen);
-    else if (key == "pick_excellent") flip(c.bPickExcellent);
-    else if (key == "pick_extra") flip(c.bPickExtraItems);
+    else if (key == "pick_jewel")
+        flip(c.bPickJewel);
+    else if (key == "pick_ancient")
+        flip(c.bPickAncient);
+    else if (key == "pick_zen")
+        flip(c.bPickZen);
+    else if (key == "pick_excellent")
+        flip(c.bPickExcellent);
+    else if (key == "pick_extra")
+        flip(c.bPickExtraItems);
     else if (key == "pick_socket")
     {
         // Ticking it takes the number of the field (1-5); an empty field or 0 starts at the default.
@@ -279,9 +301,12 @@ void CMuHelperConfigWindow::OnToggle(const Rml::String& key)
             m_RmlView.MarkDirty("pick_socket_minimum");
         }
     }
-    else if (key == "auto_friend") flip(c.bAutoAcceptFriend);
-    else if (key == "auto_guild") flip(c.bAutoAcceptGuild);
-    else if (key == "auto_defend") flip(c.bUseSelfDefense);
+    else if (key == "auto_friend")
+        flip(c.bAutoAcceptFriend);
+    else if (key == "auto_guild")
+        flip(c.bAutoAcceptGuild);
+    else if (key == "auto_defend")
+        flip(c.bUseSelfDefense);
 }
 
 void CMuHelperConfigWindow::OnButton(const Rml::String& key)
@@ -289,12 +314,18 @@ void CMuHelperConfigWindow::OnButton(const Rml::String& key)
     ConfigData& c = UI::MuHelper::StagedConfig();
     const UI::MuHelper::ClassFeatures features = UI::MuHelper::ResolveClassFeatures(BaseClass());
 
-    if (key == "hunt_add") c.iHuntingRange = std::min(c.iHuntingRange + 1, MaxHuntingRange);
-    else if (key == "hunt_minus") c.iHuntingRange = std::max(c.iHuntingRange - 1, 0);
-    else if (key == "pick_add") c.iObtainingRange = std::min(c.iObtainingRange + 1, MaxObtainingRange);
-    else if (key == "pick_minus") c.iObtainingRange = std::max(c.iObtainingRange - 1, 1);
-    else if (key == "add_item") AddExtraItem();
-    else if (key == "delete_item") RemoveExtraItem();
+    if (key == "hunt_add")
+        c.iHuntingRange = std::min(c.iHuntingRange + 1, MaxHuntingRange);
+    else if (key == "hunt_minus")
+        c.iHuntingRange = std::max(c.iHuntingRange - 1, 0);
+    else if (key == "pick_add")
+        c.iObtainingRange = std::min(c.iObtainingRange + 1, MaxObtainingRange);
+    else if (key == "pick_minus")
+        c.iObtainingRange = std::max(c.iObtainingRange - 1, 1);
+    else if (key == "add_item")
+        AddExtraItem();
+    else if (key == "delete_item")
+        RemoveExtraItem();
     else if (key == "skill2_setting" || key == "skill3_setting")
     {
         // Opening a skill's condition page also switches that skill to "on condition".
@@ -318,8 +349,10 @@ void CMuHelperConfigWindow::OnButton(const Rml::String& key)
         SaveConfig();
         g_pNewUISystem->Hide(INTERFACE_MUHELPER);
     }
-    else if (key == "init") InitConfig();
-    else if (key == "close") g_pNewUISystem->Hide(INTERFACE_MUHELPER);
+    else if (key == "init")
+        InitConfig();
+    else if (key == "close")
+        g_pNewUISystem->Hide(INTERFACE_MUHELPER);
 }
 
 void CMuHelperConfigWindow::OnSlotClick(int slot)
@@ -661,56 +694,56 @@ void CMuHelperConfigWindow::BindRmlModel(Rml::DataModelConstructor& c, MuHelperC
     c.Bind("labels", &model.labels);
 
     c.BindEventCallback("muhelper_tab",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
-        {
-            if (args.size() == 1)
-                SelectTab(args[0].Get<int>(-1));
-        });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                                SelectTab(args[0].Get<int>(-1));
+                        });
     c.BindEventCallback("muhelper_toggle",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
-        {
-            if (args.size() == 1)
-                OnToggle(args[0].Get<Rml::String>());
-        });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                                OnToggle(args[0].Get<Rml::String>());
+                        });
     c.BindEventCallback("muhelper_raven_mode",
-        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
-        {
-            if (args.size() == 1)
-                UI::MuHelper::StagedConfig().iDarkRavenMode = args[0].Get<int>(PET_ATTACK_CEASE);
-        });
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                                UI::MuHelper::StagedConfig().iDarkRavenMode = args[0].Get<int>(PET_ATTACK_CEASE);
+                        });
     c.BindEventCallback("muhelper_button",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
-        {
-            if (args.size() == 1)
-                OnButton(args[0].Get<Rml::String>());
-        });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                                OnButton(args[0].Get<Rml::String>());
+                        });
     c.BindEventCallback("muhelper_slot",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
-        {
-            if (args.size() == 1)
-                OnSlotClick(args[0].Get<int>(-1));
-        });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() == 1)
+                                OnSlotClick(args[0].Get<int>(-1));
+                        });
     // Mouseup fires for every button; "button" == 1 is the right one, which clears a slot.
     c.BindEventCallback("muhelper_slot_clear",
-        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
-        {
-            if (event.GetParameter<int>("button", -1) != 1 || args.size() != 1)
-                return;
-            OnSlotClear(args[0].Get<int>(-1));
-        });
+                        [this](Rml::DataModelHandle, Rml::Event& event, const Rml::VariantList& args)
+                        {
+                            if (event.GetParameter<int>("button", -1) != 1 || args.size() != 1)
+                                return;
+                            OnSlotClear(args[0].Get<int>(-1));
+                        });
     c.BindEventCallback("muhelper_extra_select",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
-        {
-            if (args.size() != 1)
-                return;
-            const int index = args[0].Get<int>(-1);
-            const auto& items = m_RmlView.GetModel().extraItems;
-            if (index >= 0 && index < static_cast<int>(items.size()))
-            {
-                m_selectedExtraItem = items[index].name;
-                m_bExtraItemsDirty = true;
-            }
-        });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        {
+                            if (args.size() != 1)
+                                return;
+                            const int index = args[0].Get<int>(-1);
+                            const auto& items = m_RmlView.GetModel().extraItems;
+                            if (index >= 0 && index < static_cast<int>(items.size()))
+                            {
+                                m_selectedExtraItem = items[index].name;
+                                m_bExtraItemsDirty = true;
+                            }
+                        });
 
     MuHelperConfigLabels& l = model.labels;
     l.title = Narrow(I18N::Game::OfficialMUHelper);
