@@ -10,9 +10,9 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
-#include <cctype>
 #include <cstdint>
 #include <cstring>
+#include <cwctype>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -201,7 +201,10 @@ std::wstring ToLowerCopy(const wchar_t* text)
     std::wstring s(text);
     for (wchar_t& ch : s)
     {
-        ch = static_cast<wchar_t>(std::towlower(ch));
+        if (ch >= L'A' && ch <= L'Z')
+        {
+            ch = static_cast<wchar_t>(ch + (L'a' - L'A'));
+        }
     }
     return s;
 }
