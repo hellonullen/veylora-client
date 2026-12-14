@@ -79,45 +79,49 @@ uint32_t ComputeTokenForMeta(const BYTE hwid12[12], uint8_t meta)
 uint64_t NowMonotonicMs()
 {
     return static_cast<uint64_t>(
-        std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::steady_clock::now().time_since_epoch())
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
             .count());
 }
 
 void EnsureHwidComputed()
 {
-    std::call_once(g_hwidOnce, [] {
-        uint64_t h1 = 14695981039346656037ULL;
-        uint64_t h2 = 0x9E3779B97F4A7C15ULL;
+    std::call_once(g_hwidOnce,
+                   []
+                   {
+                       uint64_t h1 = 14695981039346656037ULL;
+                       uint64_t h2 = 0x9E3779B97F4A7C15ULL;
 
 #ifdef _WIN32
-        HKEY hKey = nullptr;
-        if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Cryptography", 0, KEY_READ | KEY_WOW64_64KEY, &hKey) == ERROR_SUCCESS)
-        {
-            wchar_t guidBuf[128]{};
-            DWORD bufSize = sizeof(guidBuf);
-            DWORD type = 0;
-            if (RegQueryValueExW(hKey, L"MachineGuid", nullptr, &type, reinterpret_cast<LPBYTE>(guidBuf), &bufSize) == ERROR_SUCCESS && bufSize > 0)
-            {
-                Fnv1aUpdate(h1, guidBuf, bufSize);
-                Fnv1aUpdate(h2, guidBuf, bufSize);
-            }
-            RegCloseKey(hKey);
-        }
+                       HKEY hKey = nullptr;
+                       if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Microsoft\\Cryptography", 0,
+                                         KEY_READ | KEY_WOW64_64KEY, &hKey) == ERROR_SUCCESS)
+                       {
+                           wchar_t guidBuf[128]{};
+                           DWORD bufSize = sizeof(guidBuf);
+                           DWORD type = 0;
+                           if (RegQueryValueExW(hKey, L"MachineGuid", nullptr, &type, reinterpret_cast<LPBYTE>(guidBuf),
+                                                &bufSize) == ERROR_SUCCESS &&
+                               bufSize > 0)
+                           {
+                               Fnv1aUpdate(h1, guidBuf, bufSize);
+                               Fnv1aUpdate(h2, guidBuf, bufSize);
+                           }
+                           RegCloseKey(hKey);
+                       }
 
-        DWORD volumeSerial = 0;
-        if (GetVolumeInformationW(L"C:\\", nullptr, 0, &volumeSerial, nullptr, nullptr, nullptr, 0))
-        {
-            Fnv1aUpdate(h1, &volumeSerial, sizeof(volumeSerial));
-        }
+                       DWORD volumeSerial = 0;
+                       if (GetVolumeInformationW(L"C:\\", nullptr, 0, &volumeSerial, nullptr, nullptr, nullptr, 0))
+                       {
+                           Fnv1aUpdate(h1, &volumeSerial, sizeof(volumeSerial));
+                       }
 
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
-        int cpuInfo[4]{};
-        __cpuid(cpuInfo, 0);
-        Fnv1aUpdate(h2, cpuInfo, sizeof(cpuInfo));
-        __cpuid(cpuInfo, 1);
-        cpuInfo[1] &= 0x00FFFFFF; // mask variable APIC ID
-        Fnv1aUpdate(h2, cpuInfo, sizeof(cpuInfo));
+                       int cpuInfo[4]{};
+                       __cpuid(cpuInfo, 0);
+                       Fnv1aUpdate(h2, cpuInfo, sizeof(cpuInfo));
+                       __cpuid(cpuInfo, 1);
+                       cpuInfo[1] &= 0x00FFFFFF; // mask variable APIC ID
+                       Fnv1aUpdate(h2, cpuInfo, sizeof(cpuInfo));
 #endif
 #else
         constexpr const char kFallbackSeed[] = "VeyloraNonWin32Fallback";
@@ -125,26 +129,26 @@ void EnsureHwidComputed()
         Fnv1aUpdate(h2, kFallbackSeed, sizeof(kFallbackSeed) - 1);
 #endif
 
-        // Guarantee non-zero 12-byte fingerprint
-        h1 ^= 0x5645594C4F524131ULL;
-        h2 ^= 0x4755415244323032ULL;
-        std::memcpy(g_hwidBytes12.data(), &h1, 8);
-        std::memcpy(g_hwidBytes12.data() + 8, &h2, 4);
+                       // Guarantee non-zero 12-byte fingerprint
+                       h1 ^= 0x5645594C4F524131ULL;
+                       h2 ^= 0x4755415244323032ULL;
+                       std::memcpy(g_hwidBytes12.data(), &h1, 8);
+                       std::memcpy(g_hwidBytes12.data() + 8, &h2, 4);
 
-        bool allZero = true;
-        for (BYTE b : g_hwidBytes12)
-        {
-            if (b != 0)
-            {
-                allZero = false;
-                break;
-            }
-        }
-        if (allZero)
-        {
-            g_hwidBytes12[0] = 0x56;
-        }
-    });
+                       bool allZero = true;
+                       for (BYTE b : g_hwidBytes12)
+                       {
+                           if (b != 0)
+                           {
+                               allZero = false;
+                               break;
+                           }
+                       }
+                       if (allZero)
+                       {
+                           g_hwidBytes12[0] = 0x56;
+                       }
+                   });
 }
 
 bool CheckCriticalDataFiles()
@@ -177,21 +181,9 @@ bool CheckCriticalDataFiles()
 bool ContainsBlacklistedName(const std::wstring& lowerText)
 {
     static constexpr const wchar_t* kBlacklist[] = {
-        L"cheat engine",
-        L"cheatengine",
-        L"x64dbg",
-        L"x32dbg",
-        L"ollydbg",
-        L"wpe pro",
-        L"wpepro",
-        L"hastymu",
-        L"muproxy",
-        L"mu proxy",
-        L"process hacker",
-        L"processhacker",
-        L"artmoney",
-        L"hithack",
-        L"speedhack",
+        L"cheat engine",   L"cheatengine",   L"x64dbg",   L"x32dbg",  L"ollydbg",
+        L"wpe pro",        L"wpepro",        L"hastymu",  L"muproxy", L"mu proxy",
+        L"process hacker", L"processhacker", L"artmoney", L"hithack", L"speedhack",
     };
 
     for (const wchar_t* sig : kBlacklist)
@@ -360,9 +352,8 @@ void GuardWorkerLoop()
         }
 
         std::unique_lock<std::mutex> lock(g_guardMutex);
-        g_guardCv.wait_for(lock, std::chrono::milliseconds(kScanIntervalMs), [] {
-            return g_stopping.load(std::memory_order_acquire);
-        });
+        g_guardCv.wait_for(lock, std::chrono::milliseconds(kScanIntervalMs),
+                           [] { return g_stopping.load(std::memory_order_acquire); });
     }
 }
 } // namespace
@@ -424,7 +415,8 @@ void VeyloraGuard::Tick()
     if (detected != 0 && !g_cheatActionTriggered)
     {
         g_cheatActionTriggered = true;
-        if (SocketClient != nullptr && SocketClient->State() == Network::ConnectionState::Open && SocketClient->ToGameServer() != nullptr)
+        if (SocketClient != nullptr && SocketClient->State() == Network::ConnectionState::Open &&
+            SocketClient->ToGameServer() != nullptr)
         {
             SocketClient->ToGameServer()->SendLogOutByCheatDetection(detected, 4);
         }
@@ -432,7 +424,8 @@ void VeyloraGuard::Tick()
         return;
     }
 
-    if (!g_bGameServerConnected || SocketClient == nullptr || SocketClient->State() != Network::ConnectionState::Open || SocketClient->ToGameServer() == nullptr)
+    if (!g_bGameServerConnected || SocketClient == nullptr || SocketClient->State() != Network::ConnectionState::Open ||
+        SocketClient->ToGameServer() == nullptr)
     {
         g_lastHeartbeatMs = 0;
         return;
