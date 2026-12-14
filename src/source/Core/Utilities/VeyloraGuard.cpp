@@ -22,8 +22,6 @@
 #if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
 #include <intrin.h>
 #endif
-#else
-#include <cstring>
 #endif
 
 extern bool g_bGameServerConnected;
@@ -426,7 +424,7 @@ void VeyloraGuard::Tick()
     if (detected != 0 && !g_cheatActionTriggered)
     {
         g_cheatActionTriggered = true;
-        if (SocketClient != nullptr && SocketClient->IsConnected())
+        if (SocketClient != nullptr && SocketClient->State() == Network::ConnectionState::Open && SocketClient->ToGameServer() != nullptr)
         {
             SocketClient->ToGameServer()->SendLogOutByCheatDetection(detected, 4);
         }
@@ -434,7 +432,7 @@ void VeyloraGuard::Tick()
         return;
     }
 
-    if (!g_bGameServerConnected || SocketClient == nullptr || !SocketClient->IsConnected())
+    if (!g_bGameServerConnected || SocketClient == nullptr || SocketClient->State() != Network::ConnectionState::Open || SocketClient->ToGameServer() == nullptr)
     {
         g_lastHeartbeatMs = 0;
         return;
