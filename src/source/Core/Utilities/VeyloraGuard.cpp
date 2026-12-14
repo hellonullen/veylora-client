@@ -24,7 +24,7 @@
 #endif
 #endif
 
-extern bool g_bGameServerConnected;
+extern BOOL g_bGameServerConnected;
 
 namespace
 {
