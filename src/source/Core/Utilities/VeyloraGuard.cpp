@@ -305,21 +305,38 @@ uint8_t RunPlatformSecurityScan(uint64_t& prevTickMs, uint64_t& prevWallMs, int&
 
 void ShowCheatTerminationNotice(uint8_t reason)
 {
-    const wchar_t* msg = L"VeyloraGuard: Yasakli arac veya mudahale tespit edildi. Oyun kapatiliyor.";
+    const char* msg = "[TR] Yasakli arac veya mudahale tespit edildi. Oyun kapatiliyor.\n"
+                      "[EN] Forbidden tool or tampering detected. Closing game.\n"
+                      "[RU] Обнаружена запрещенная программа. Игра закрывается.\n"
+                      "[ES] Herramienta prohibida detectada. Cerrando el juego.\n"
+                      "[PT] Ferramenta proibida detectada. Fechando o jogo.";
+
     if (reason == 2)
     {
-        msg = L"VeyloraGuard: Debugger tespit edildi. Oyun kapatiliyor.";
+        msg = "[TR] Debugger tespit edildi. Oyun kapatiliyor.\n"
+              "[EN] Debugger detected. Closing game.\n"
+              "[RU] Обнаружен отладчик. Игра закрывается.\n"
+              "[ES] Depurador detectado. Cerrando el juego.\n"
+              "[PT] Depurador detectado. Fechando o jogo.";
     }
     else if (reason == 3)
     {
-        msg = L"VeyloraGuard: Zaman/Hiz manipulasyonu tespit edildi. Oyun kapatiliyor.";
+        msg = "[TR] Zaman / Hiz hilesi tespit edildi. Oyun kapatiliyor.\n"
+              "[EN] Speed / Clock manipulation detected. Closing game.\n"
+              "[RU] Обнаружен спидхак (ускорение времени). Игра закрывается.\n"
+              "[ES] Manipulacion de velocidad detectada. Cerrando el juego.\n"
+              "[PT] Manipulacao de velocidade detectada. Fechando o jogo.";
     }
     else if (reason == 4)
     {
-        msg = L"VeyloraGuard: Oyun dosyalari eksik veya bozulmus. Patcher ile onarin.";
+        msg = "[TR] Oyun dosyalari eksik veya bozuk. Launcher ile onarin.\n"
+              "[EN] Game files missing or corrupted. Repair via Launcher.\n"
+              "[RU] Файлы игры повреждены или отсутствуют. Запустите Launcher.\n"
+              "[ES] Archivos del juego danados. Repare con el Launcher.\n"
+              "[PT] Arquivos do jogo corrompidos. Repare pelo Launcher.";
     }
 
-    Core::Platform::ShowFatalError(L"VeyloraGuard", msg);
+    Core::Platform::ShowFatalError(std::string("VeyloraGuard"), std::string(msg));
 }
 #else
 uint8_t RunPlatformSecurityScan(uint64_t&, uint64_t&, int&)
