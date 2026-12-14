@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "Core/Utilities/VeyloraGuard.h"
 
+#include "Core/Content/ContentStore.h"
+#include "Core/Platform/Quit.h"
 #include "Network/Server/WSclient.h"
 
 #include <algorithm>
@@ -11,7 +13,6 @@
 #include <cctype>
 #include <cstdint>
 #include <cstring>
-#include <filesystem>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -22,7 +23,7 @@
 #include <intrin.h>
 #endif
 #else
-#include <unistd.h>
+#include <cstring>
 #endif
 
 extern bool g_bGameServerConnected;
@@ -121,12 +122,9 @@ void EnsureHwidComputed()
         Fnv1aUpdate(h2, cpuInfo, sizeof(cpuInfo));
 #endif
 #else
-        char hostBuf[128]{};
-        if (gethostname(hostBuf, sizeof(hostBuf) - 1) == 0)
-        {
-            Fnv1aUpdate(h1, hostBuf, std::strlen(hostBuf));
-            Fnv1aUpdate(h2, hostBuf, std::strlen(hostBuf));
-        }
+        constexpr const char kFallbackSeed[] = "VeyloraNonWin32Fallback";
+        Fnv1aUpdate(h1, kFallbackSeed, sizeof(kFallbackSeed) - 1);
+        Fnv1aUpdate(h2, kFallbackSeed, sizeof(kFallbackSeed) - 1);
 #endif
 
         // Guarantee non-zero 12-byte fingerprint
@@ -160,21 +158,15 @@ bool CheckCriticalDataFiles()
         "Data/Items/Group12_Wing.json",
     };
 
-    std::error_code ec;
-    if (!std::filesystem::exists("Data", ec))
+    if (Content::List("Data").empty())
     {
         return true;
     }
 
-    for (const char* path : kCriticalFiles)
+    for (const char* rawPath : kCriticalFiles)
     {
-        if (!std::filesystem::exists(path, ec))
-        {
-            return false;
-        }
-
-        const auto sz = std::filesystem::file_size(path, ec);
-        if (ec || sz == 0)
+        const auto path = Content::Path::From(rawPath);
+        if (!path || !Content::Exists(*path))
         {
             return false;
         }
@@ -334,8 +326,7 @@ void ShowCheatTerminationNotice(uint8_t reason)
         msg = L"VeyloraGuard: Oyun dosyalari eksik veya bozulmus. Patcher ile onarin.";
     }
 
-    MessageBoxW(nullptr, msg, L"VeyloraGuard", MB_OK | MB_ICONERROR | MB_TOPMOST);
-    ExitProcess(0);
+    Core::Platform::ShowFatalError(L"VeyloraGuard", msg);
 }
 #else
 uint8_t RunPlatformSecurityScan(uint64_t&, uint64_t&, int&)
@@ -343,8 +334,10 @@ uint8_t RunPlatformSecurityScan(uint64_t&, uint64_t&, int&)
     return 0;
 }
 
-void ShowCheatTerminationNotice(uint8_t)
+void ShowCheatTerminationNotice(uint8_t reason)
 {
+    (void)reason;
+    Core::Platform::RequestQuit();
 }
 #endif
 
