@@ -6,9 +6,11 @@
 #include "Audio/DSPlaySound.h"
 #include "Character/CharacterManager.h"
 #include "Core/Utilities/StringUtils.h"
+#include "Engine/Object/ZzzCharacter.h"
 #include "Network/Server/WSclient.h"
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Text/CUIRenderText.h"
+#include "UI/Core/WindowCommon.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/HUD/HudUpdates.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -31,7 +33,16 @@ namespace
 constexpr wchar_t kSyncPrefix[] = L"[JBANK_SYNC]";
 constexpr wchar_t kSyncAppendPrefix[] = L"[JBANK_SYNCP]";
 
-const std::array<CJewelBankWindow::EntryDef, CJewelBankWindow::EntryCount> kEntries = {{
+struct EntryDef
+{
+    const char* key;
+    const char* syncCode;
+    const char* displayName;
+    int page;
+    int maxPerCommand;
+};
+
+const std::array<EntryDef, CJewelBankWindow::EntryCount> kEntries = {{
     {"zen", "z", "Money (kk)", 0, 2000},           {"chaos", "c", "Jewel of Chaos", 0, 32},
     {"bless", "b", "Jewel of Bless", 0, 32},       {"soul", "s", "Jewel of Soul", 0, 32},
     {"life", "l", "Jewel of Life", 0, 32},         {"creation", "cr", "Jewel of Creation", 0, 32},

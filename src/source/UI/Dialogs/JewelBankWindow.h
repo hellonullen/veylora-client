@@ -45,15 +45,6 @@ public:
     void HandleSyncNotice(const wchar_t* noticeText);
 
 private:
-    struct EntryDef
-    {
-        const char* key;
-        const char* syncCode;
-        const char* displayName;
-        int page;
-        int maxPerCommand;
-    };
-
     struct PendingHit
     {
         JewelBankAction action;
