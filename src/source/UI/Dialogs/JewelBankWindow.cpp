@@ -10,6 +10,7 @@
 #include "Render/RmlUi/RmlUiRuntime.h"
 #include "Render/Text/CUIRenderText.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/HUD/HudUpdates.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlNativeTextSize.h"
 #include "UI/RmlBridge/RmlPointer.h"
@@ -506,3 +507,14 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     binder.MarkDirty("zen_has_balance");
     m_dirty = false;
 }
+
+namespace UI::Hud
+{
+void HandleJewelBankSyncNotice(const wchar_t* noticeText)
+{
+    if (auto* jewelBank = g_pJewelBankWindow)
+    {
+        jewelBank->HandleSyncNotice(noticeText);
+    }
+}
+} // namespace UI::Hud

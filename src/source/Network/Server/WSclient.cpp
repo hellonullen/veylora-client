@@ -2193,10 +2193,7 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
 
     if (wcsncmp(Text, L"[JBANK_SYNC]", 12) == 0 || wcsncmp(Text, L"[JBANK_SYNCP]", 13) == 0)
     {
-        if (auto* jewelBank = g_pJewelBankWindow)
-        {
-            jewelBank->HandleSyncNotice(Text);
-        }
+        UI::Hud::HandleJewelBankSyncNotice(Text);
         return;
     }
 

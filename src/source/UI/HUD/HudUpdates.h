@@ -36,8 +36,7 @@ void SetItemHotkey(ItemHotkey hotkey, int itemType, int itemLevel);
 void ClearItemHotkeys();
 
 // A scrolling notice across the top of the screen.
-void AddSlideNotice(int loopCount, int loopDelay, std::wstring_view text, int type, float speed,
-                    std::uint32_t color);
+void AddSlideNotice(int loopCount, int loopDelay, std::wstring_view text, int type, float speed, std::uint32_t color);
 
 // Suspends or resumes hotkeys while the death screen is up.
 void SetGameOver(bool gameOver);
@@ -55,4 +54,8 @@ struct MasterSkill
 // Rebuilds the master skill tree for `heroClass` from the learned skills.
 void ReplaceMasterSkills(CLASS_TYPE heroClass, std::span<const MasterSkill> skills);
 void UpgradeMasterSkill(const MasterSkill& skill);
-}
+
+// Routes `[JBANK_SYNC]` / `[JBANK_SYNCP]` notices to the Jewels Bank dialog without exposing WindowSystem.h to
+// WSclient.
+void HandleJewelBankSyncNotice(const wchar_t* noticeText);
+} // namespace UI::Hud
