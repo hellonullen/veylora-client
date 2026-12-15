@@ -13,7 +13,7 @@
 	position: absolute;
 	left: 0;
 	bottom: 97dp;
-	width: 520dp;
+	width: 420dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: none;
@@ -99,8 +99,9 @@
 
 .chat-line {
 	display: block;
+	max-width: 100%;
 	line-height: 15dp;
-	white-space: nowrap;
+	white-space: normal;
 	padding: 0 4dp;
 	border-left: 2dp transparent;
 	background-color: rgba(0, 0, 0, 130);

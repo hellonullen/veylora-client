@@ -73,4 +73,13 @@ Marker MarkerQuad(const Screen& screen, float heroX, float heroY, float pointX, 
 // turned by `rotation` degrees (the side border lines).
 Quad RotatedQuad(const Screen& screen, float x, float y, float width, float height, float rotation);
 
+// Converts a physical window pixel back into map tile coordinates (0..255, X/Y swapped to match
+// MiniMap.cpp's heroX=PositionY, heroY=PositionX convention).
+bool ScreenToMapTile(const Screen& screen, float heroX, float heroY, float length, float rotation,
+                     float mouseX, float mouseY, int& outTileX, int& outTileY);
+
+// Exact unshifted quad centred on map pixel (pointX, pointY) for navigator pin rendering.
+Quad NavPinQuad(const Screen& screen, float heroX, float heroY, float pointX, float pointY, float size,
+                float length, float rotation);
+
 } // namespace UI::MiniMap

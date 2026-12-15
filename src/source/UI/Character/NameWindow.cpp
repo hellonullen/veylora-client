@@ -14,7 +14,10 @@
 #include "World/MapInfra/MapManager.h"
 #include "Camera/CameraProjection.h"
 #include "Camera/CameraState.h"
+#include <algorithm>
+#include <cmath>
 #include "UI/Combat/MonsterHealthBar.h"
+#include "UI/Combat/VeyloraMonsterStatsTable.h"
 #include "UI/HUD/HudStatus.h"
 #include "World/GameMaps/GMBattleCastle.h"
 #include "World/GameMaps/GMHellas.h"
@@ -74,6 +77,23 @@ void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
     }
     DisableAlphaBlend();
 }
+    // Formatted number helper with comma grouping (e.g. 45200 -> 45,200).
+    void FormatWithCommas(int value, wchar_t* outBuf, size_t outCap)
+    {
+        wchar_t raw[32];
+        std::swprintf(raw, std::size(raw), L"%d", std::max(0, value));
+        const size_t len = std::wcslen(raw);
+        size_t pos = 0;
+        for (size_t i = 0; i < len && pos + 2 < outCap; ++i)
+        {
+            if (i > 0 && ((len - i) % 3) == 0)
+            {
+                outBuf[pos++] = L',';
+            }
+            outBuf[pos++] = raw[i];
+        }
+        outBuf[pos] = L'\0';
+    }
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -274,14 +294,45 @@ void mu::ui::window::CNameWindow::RenderName()
         const CHARACTER* c = &CharactersClient[SelectedCharacter];
         if (c->Object.Kind == KIND_MONSTER)
         {
+            const auto* stats = UI::Combat::FindMonsterBaseStats(static_cast<int>(c->MonsterIndex));
+
+            wchar_t titleBuf[128];
+            if (stats != nullptr && stats->level > 0)
+            {
+                std::swprintf(titleBuf, std::size(titleBuf), L"[Lv.%d] %ls", stats->level, c->ID);
+            }
+            else
+            {
+                std::swprintf(titleBuf, std::size(titleBuf), L"%ls", c->ID);
+            }
+
             g_pRenderText->SetTextColor(255, 230, 200, 255);
             g_pRenderText->SetBgColor(100, 0, 0, 255);
-            g_pRenderText->RenderText(320, 2, c->ID, 0, 0, RT3_WRITE_CENTER);
+            g_pRenderText->RenderText(320, 2, titleBuf, 0, 0, RT3_WRITE_CENTER);
 
-            if (UI::Combat::HealthBar::ShouldRenderSelected(c->HealthStatus))
+            if (c->Dead == 0 || UI::Combat::HealthBar::ShouldRenderSelected(c->HealthStatus))
             {
-                // Full-width bar centered under the selected monster's name.
+                const float frac = (c->HealthStatus < 0.f) ? 1.f : std::clamp(c->HealthStatus, 0.f, 1.f);
                 DrawHealthBar(320, 15, c->HealthStatus, 20, 1.f);
+
+                wchar_t hpBuf[96];
+                const int pct = static_cast<int>(std::lround(frac * 100.f));
+                if (stats != nullptr && stats->maxHp > 0)
+                {
+                    const int curHp = static_cast<int>(std::lround(static_cast<double>(stats->maxHp) * frac));
+                    wchar_t curText[32], maxText[32];
+                    FormatWithCommas(curHp, curText, std::size(curText));
+                    FormatWithCommas(stats->maxHp, maxText, std::size(maxText));
+                    std::swprintf(hpBuf, std::size(hpBuf), L"HP: %ls / %ls (%d%%)", curText, maxText, pct);
+                }
+                else
+                {
+                    std::swprintf(hpBuf, std::size(hpBuf), L"HP: %d%%", pct);
+                }
+
+                g_pRenderText->SetTextColor(255, 240, 190, 255);
+                g_pRenderText->SetBgColor(0, 0, 0, 175);
+                g_pRenderText->RenderText(320, 22, hpBuf, 0, 0, RT3_WRITE_CENTER);
             }
         }
     }

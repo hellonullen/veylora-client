@@ -10,8 +10,8 @@
 	position: absolute;
 	left: 4dp;
 	top: 84dp;
-	/* CLIENT_WIDTH: WND_WIDTH(281) - WND_LEFT_RIGHT_EDGE(4) * 2. */
-	width: 273dp;
+	/* At least native's 273 wide, expanding to the longest line so .syslog-back covers full text. */
+	min-width: 273dp;
 	font-family: "token(font-body)";
 	font-size: 11dp;
 

@@ -39,5 +39,12 @@ struct MiniMapRmlModel
     bool hintVisible = false;
     Rml::String hintText;
     float hintLeft = 0.f, hintTop = 0.f, hintWidth = 0.f, hintHeight = 0.f;
+
+    // Zoom & Click-to-Walk Navigator state.
+    Rml::String zoomText = "100%";
+    bool navVisible = false;
+    float navPinSize = 14.f;
+    Rml::String navTransform;
+    Rml::String navText;
 };
 } // namespace mu::ui::window

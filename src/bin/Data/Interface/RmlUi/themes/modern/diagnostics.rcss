@@ -22,8 +22,8 @@ body { pointer-events: none; }
 .section > div { position: relative; }
 .section > .section-back { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 #summary { min-width: 196dp; }
-/* Compact obsidian-gold bottom-right clickable FPS + EXP rate badge. */
-#summary.fps-only { min-width: 112dp; width: auto; margin-top: 0; padding: 5dp 9dp; }
+/* Compact obsidian-gold draggable & clickable FPS + EXP rate badge. */
+#summary.fps-only { min-width: 112dp; width: auto; margin-top: 0; padding: 5dp 9dp; pointer-events: auto; cursor: move; }
 #summary.fps-only > .section-back {
     background-color: rgba(10, 12, 18, 210);
     border: 1dp rgba(196, 158, 84, 195);

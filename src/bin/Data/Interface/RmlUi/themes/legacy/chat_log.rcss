@@ -14,7 +14,7 @@
 	/* 97 = 480 - 383, the reference-space gap under native's own m_WndPos.y, which is the window's
 	   BOTTOM edge -- this panel grows upward from the chat input box, exactly as native does. */
 	bottom: 97dp;
-	width: 520dp;
+	width: 420dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: none;
@@ -115,9 +115,10 @@
 /* A line is the native renderer's line height, and the next starts a row pitch below it. */
 .chat-line {
 	display: block;
-	white-space: nowrap;
+	max-width: 100%;
+	white-space: normal;
 	flex-shrink: 0;
-	height: var(--line-px, 0px);
+	height: auto;
 	line-height: var(--line-px, 0px);
 	margin-bottom: calc(var(--row-px, 0px) - var(--line-px, 0px));
 }

@@ -82,7 +82,7 @@
 .jb-name { left: 5px; color: token(text-primary); }
 .jb-zen-name { color: token(accent-gold); font-weight: bold; }
 
-.jb-count { right: 41px; color: token(text-muted); }
+.jb-count { right: 47px; color: token(text-muted); }
 .jb-count.positive { color: token(accent-gold); font-weight: bold; }
 
 .jb-mini-btn {

@@ -93,7 +93,7 @@
 .jb-name { left: 5px; color: rgb(225, 225, 225); }
 .jb-zen-name { color: rgb(255, 215, 110); font-weight: bold; }
 
-.jb-count { right: 41px; color: rgb(145, 152, 165); }
+.jb-count { right: 47px; color: rgb(145, 152, 165); }
 .jb-count.positive { color: rgb(255, 220, 115); font-weight: bold; }
 
 .jb-mini-btn {

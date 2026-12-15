@@ -31,6 +31,9 @@
 			<div class="marker" data-for="marker : markers" data-class-portal="marker.portal"
 			     data-style-width="marker.size + 'px'" data-style-height="marker.size + 'px'"
 			     data-style-transform="marker.transform"></div>
+			<div class="nav-pin" data-if="nav_visible"
+			     data-style-width="nav_pin_size + 'px'" data-style-height="nav_pin_size + 'px'"
+			     data-style-transform="nav_transform"></div>
 			<div class="screen">
 				<div class="hero"></div>
 				<!-- The top and bottom edge tiling: 25 fixed 35-unit tiles each, which the theme
@@ -44,13 +47,24 @@
 				<div class="corner corner-tr"></div>
 				<div class="corner corner-bl"></div>
 				<div class="corner corner-br"></div>
-				<div class="hit"></div>
+				<div class="hit" data-event-click="minimap_nav_click"></div>
 				<div class="close" data-event-click="minimap_close" data-attr-data-hint="close_hint"></div>
 			</div>
 			<div class="hint" data-if="hint_visible" data-style-left="hint_left + 'px'" data-style-top="hint_top + 'px'"
 			     data-style-width="hint_width + 'px'" data-style-height="hint_height + 'px'">
 				<span class="hint-text" data-style-font-size="text_px + 'px'" data-style-line-height="hint_height + 'px'">{{hint_text}}</span>
 			</div>
+		</div>
+	</div>
+	<div class="mm-controls">
+		<div class="mm-zoom-bar">
+			<div class="mm-btn" data-event-click="minimap_zoom_out">-</div>
+			<div class="mm-zoom-label">{{zoom_text}}</div>
+			<div class="mm-btn" data-event-click="minimap_zoom_in">+</div>
+		</div>
+		<div class="mm-nav-pill" data-if="nav_visible" data-event-click="minimap_nav_cancel">
+			<span>{{nav_text}}</span>
+			<span class="mm-nav-x"> ×</span>
 		</div>
 	</div>
 </body>

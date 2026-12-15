@@ -117,6 +117,11 @@ public:
     }
     void SetBuffCountdownSeconds(int seconds);
 
+    // Custom dragged position (physical pixels) for the compact FPS/EXP HUD, -1 = default corner.
+    int GetFpsHudPosX() const { return m_fpsHudPosX; }
+    int GetFpsHudPosY() const { return m_fpsHudPosY; }
+    void SetFpsHudPos(int x, int y);
+
     // Chat commands - the favourites and the named templates of the command
     // window. They belong to the installation, not to a character.
     // A template is stored as "name|command|value|value|...".
@@ -324,6 +329,8 @@ private:
     std::wstring m_rmlTheme;
     int m_uiScalePercent;
     int m_buffCountdownSeconds = 0;
+    int m_fpsHudPosX = -1;
+    int m_fpsHudPosY = -1;
     bool m_enableAnimationTaskPool;
 
     int m_zoom;

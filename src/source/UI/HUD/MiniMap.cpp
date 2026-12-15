@@ -13,6 +13,7 @@
 
 #include "Guild/GuildInfoWindow.h"
 #include "UI/Inventory/MyInventory.h"
+#include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Items/CSItemOption.h"
 #include "World/MapInfra/MapManager.h"
 
@@ -27,9 +28,13 @@
 #include <RmlUi/Core/ElementDocument.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 extern BYTE m_OccupationState;
+extern float g_fWindowMouseX;
+extern float g_fWindowMouseY;
+extern int MouseWheel;
 
 using namespace SEASON3B;
 using namespace mu::ui::window;
@@ -177,8 +182,106 @@ bool mu::ui::window::CMiniMap::Render()
     return m_bSuccess;
 }
 
+void mu::ui::window::CMiniMap::AdjustZoom(float delta)
+{
+    const float next = std::clamp(m_zoom + delta, 0.50f, 2.00f);
+    m_zoom = std::round(next * 4.f) / 4.f;
+}
+
+void mu::ui::window::CMiniMap::HandleNavigatorClick()
+{
+    if (Hero == nullptr || Hero->Dead > 0)
+        return;
+
+    const UI::MiniMap::Screen screen = CurrentScreen();
+    const float length = UI::MiniMap::MapLength * m_zoom;
+    const float heroY = (static_cast<float>(Hero->PositionX) / 256.f) * length;
+    const float heroX = (static_cast<float>(Hero->PositionY) / 256.f) * length;
+
+    int tx = 0;
+    int ty = 0;
+    if (!UI::MiniMap::ScreenToMapTile(screen, heroX, heroY, length, UI::MiniMap::MapRotation,
+                                        m_PendingClickMouseX, m_PendingClickMouseY, tx, ty))
+    {
+        return;
+    }
+
+    // Override any in-progress walk with the newly clicked destination.
+    Hero->Path.PathNum = 0;
+    Hero->Path.CurrentPath = 0;
+    Hero->Movement = false;
+
+    m_navActive = true;
+    m_navTargetX = tx;
+    m_navTargetY = ty;
+    m_navWorld = gMapManager.WorldActive;
+
+    const auto result = GameLogic::Automation::WalkTo(m_navTargetX, m_navTargetY);
+    if (result == GameLogic::Automation::MoveResult::Arrived ||
+        result == GameLogic::Automation::MoveResult::NoPath)
+    {
+        m_navActive = false;
+    }
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void mu::ui::window::CMiniMap::UpdateNavigator()
+{
+    if (!m_navActive)
+        return;
+
+    if (Hero == nullptr || Hero->Dead > 0 || gMapManager.WorldActive != m_navWorld)
+    {
+        m_navActive = false;
+        return;
+    }
+
+    if (GameLogic::Automation::IsWalkInProgress())
+        return;
+
+    const auto result = GameLogic::Automation::WalkTo(m_navTargetX, m_navTargetY);
+    if (result == GameLogic::Automation::MoveResult::Arrived ||
+        result == GameLogic::Automation::MoveResult::NoPath)
+    {
+        m_navActive = false;
+    }
+}
+
 bool mu::ui::window::CMiniMap::Update()
 {
+    if (IsVisible() && m_bSuccess)
+    {
+        if (MouseWheel > 0)
+        {
+            AdjustZoom(0.25f);
+            MouseWheel = 0;
+        }
+        else if (MouseWheel < 0)
+        {
+            AdjustZoom(-0.25f);
+            MouseWheel = 0;
+        }
+    }
+
+    if (m_PendingNavCancel)
+    {
+        m_PendingNavCancel = false;
+        m_navActive = false;
+        if (Hero != nullptr)
+        {
+            Hero->Path.PathNum = 0;
+            Hero->Path.CurrentPath = 0;
+            Hero->Movement = false;
+        }
+    }
+
+    if (m_PendingNavClick)
+    {
+        m_PendingNavClick = false;
+        HandleNavigatorClick();
+    }
+
+    UpdateNavigator();
     SyncRmlModel();
 
     if (m_PendingClose)
@@ -301,8 +404,35 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
     c.Bind("hint_width", &model.hintWidth);
     c.Bind("hint_height", &model.hintHeight);
 
+    c.Bind("zoom_text", &model.zoomText);
+    c.Bind("nav_visible", &model.navVisible);
+    c.Bind("nav_pin_size", &model.navPinSize);
+    c.Bind("nav_transform", &model.navTransform);
+    c.Bind("nav_text", &model.navText);
+
     c.BindEventCallback("minimap_close", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_PendingClose = true; });
+    c.BindEventCallback("minimap_zoom_in", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            AdjustZoom(0.25f);
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+    c.BindEventCallback("minimap_zoom_out", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            AdjustZoom(-0.25f);
+                            PlayBuffer(SOUND_CLICK01);
+                        });
+    c.BindEventCallback("minimap_nav_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            m_PendingClickMouseX = g_fWindowMouseX;
+                            m_PendingClickMouseY = g_fWindowMouseY;
+                            m_PendingNavClick = true;
+                        });
+    c.BindEventCallback("minimap_nav_cancel", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        {
+                            m_PendingNavCancel = true;
+                            PlayBuffer(SOUND_CLICK01);
+                        });
 }
 
 void mu::ui::window::CMiniMap::BuildRmlUi()
@@ -393,9 +523,14 @@ void mu::ui::window::CMiniMap::SyncClips()
 void mu::ui::window::CMiniMap::SyncMap()
 {
     const UI::MiniMap::Screen screen = CurrentScreen();
-    const float length = UI::MiniMap::MapLength;
+    const float baseLength = UI::MiniMap::MapLength;
+    const float length = baseLength * m_zoom;
     const float heroY = (static_cast<float>(Hero->PositionX) / 256.f) * length;
     const float heroX = (static_cast<float>(Hero->PositionY) / 256.f) * length;
+
+    char zoomBuf[16];
+    std::snprintf(zoomBuf, sizeof(zoomBuf), "%d%%", static_cast<int>(std::lround(m_zoom * 100.f)));
+    Sync(m_RmlView.Binder(), &MiniMapRmlModel::zoomText, "zoom_text", Rml::String(zoomBuf));
 
     // Relative to the document: themes/<theme>/mini_map.rml -> Data/<World>/mini_map.tga.
     Rml::String source;
@@ -405,7 +540,25 @@ void mu::ui::window::CMiniMap::SyncMap()
 
     Sync(m_RmlView.Binder(), &MiniMapRmlModel::mapTransform, "map_transform",
          MatrixText(UI::MiniMap::ElementToQuad(
-             UI::MiniMap::MapQuad(screen, heroX, heroY, length, UI::MiniMap::MapRotation), length, length)));
+             UI::MiniMap::MapQuad(screen, heroX, heroY, length, UI::MiniMap::MapRotation), baseLength, baseLength)));
+
+    const bool showNav = m_navActive && gMapManager.WorldActive == m_navWorld;
+    Sync(m_RmlView.Binder(), &MiniMapRmlModel::navVisible, "nav_visible", showNav);
+    if (showNav)
+    {
+        const float navY = (static_cast<float>(m_navTargetX) / 256.f) * length;
+        const float navX = (static_cast<float>(m_navTargetY) / 256.f) * length;
+        constexpr float kPinSize = 14.f;
+        Sync(m_RmlView.Binder(), &MiniMapRmlModel::navPinSize, "nav_pin_size", kPinSize);
+        Sync(m_RmlView.Binder(), &MiniMapRmlModel::navTransform, "nav_transform",
+             MatrixText(UI::MiniMap::ElementToQuad(
+                 UI::MiniMap::NavPinQuad(screen, heroX, heroY, navX, navY, kPinSize, length, UI::MiniMap::MapRotation),
+                 kPinSize, kPinSize)));
+
+        char navBuf[48];
+        std::snprintf(navBuf, sizeof(navBuf), "Nav: %d, %d", m_navTargetX, m_navTargetY);
+        Sync(m_RmlView.Binder(), &MiniMapRmlModel::navText, "nav_text", Rml::String(navBuf));
+    }
 
     std::vector<MiniMapMarkerEntry> markers;
     for (int i = 0; i < MAX_MINI_MAP_DATA; i++)

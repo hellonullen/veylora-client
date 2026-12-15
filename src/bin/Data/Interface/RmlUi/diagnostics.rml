@@ -6,7 +6,8 @@
 </head>
 <body data-model="diagnostics">
     <div id="panel">
-        <div id="summary" class="section" data-if="details || fps_only" data-class-fps-only="!details">
+        <div id="summary" class="section" data-if="details || fps_only" data-class-fps-only="!details"
+             data-event-mousedown="diag_drag_start">
             <div class="section-back"></div>
             <div id="fps_row" class="fps-row" data-if="!details" data-event-click="diag_cycle_fps_cap">
                 <span class="fps-label">FPS ({{fps_cap_text}})</span>

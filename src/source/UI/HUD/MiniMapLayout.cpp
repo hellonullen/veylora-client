@@ -1,5 +1,6 @@
 #include "UI/HUD/MiniMapLayout.h"
 
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -112,5 +113,42 @@ UI::MiniMap::Quad UI::MiniMap::RotatedQuad(const Screen& screen, float x, float 
     quad.topLeft = corner(-w * 0.5f, h * 0.5f);
     quad.bottomLeft = corner(-w * 0.5f, -h * 0.5f);
     quad.topRight = corner(w * 0.5f, h * 0.5f);
+    return quad;
+}
+
+bool UI::MiniMap::ScreenToMapTile(const Screen& screen, float heroX, float heroY, float length, float rotation,
+                                  float mouseX, float mouseY, int& outTileX, int& outTileY)
+{
+    if (length <= 0.f || screen.scaleX <= 0.f || screen.scaleY <= 0.f)
+        return false;
+
+    // Invert FromCentre() -> y-up offset from window centre, then un-rotate by -rotation.
+    const float rotX = mouseX - screen.width * 0.5f;
+    const float rotY = (screen.height * 0.5f) - mouseY;
+    const Point unrotated = Rotate(rotX, rotY, -rotation);
+
+    const float px = heroX + (unrotated.x / screen.scaleX);
+    const float py = heroY - (unrotated.y / screen.scaleY);
+    if (px < 0.f || px > length || py < 0.f || py > length)
+        return false;
+
+    // MiniMap.cpp sets heroY = PositionX/256*length and heroX = PositionY/256*length.
+    outTileX = std::clamp(static_cast<int>(std::lround((py / length) * 256.f)), 0, 255);
+    outTileY = std::clamp(static_cast<int>(std::lround((px / length) * 256.f)), 0, 255);
+    return true;
+}
+
+UI::MiniMap::Quad UI::MiniMap::NavPinQuad(const Screen& screen, float heroX, float heroY, float pointX, float pointY,
+                                          float size, float length, float rotation)
+{
+    const float rx = screen.scaleX * (pointX - heroX);
+    const float ry = screen.scaleY * (heroY - pointY);
+    const Point centre = Rotate(rx, ry, rotation);
+    const float half = size * 0.5f;
+
+    Quad quad;
+    quad.topLeft = FromCentre(screen, Point{centre.x - half, centre.y + half});
+    quad.bottomLeft = FromCentre(screen, Point{centre.x - half, centre.y - half});
+    quad.topRight = FromCentre(screen, Point{centre.x + half, centre.y + half});
     return quad;
 }

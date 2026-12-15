@@ -13,9 +13,16 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <deque>
 #include <memory>
+
+extern float g_fWindowMouseX;
+extern float g_fWindowMouseY;
+extern bool MouseLButton;
+extern unsigned int WindowWidth;
+extern unsigned int WindowHeight;
 
 namespace UI::Diagnostics
 {
@@ -74,6 +81,95 @@ int NextQuickFpsCap(int currentCap)
 std::deque<ExpSample> g_expSamples;
 int g_expWindowMode = 1; // Default: EXP/m
 bool g_expDirty = false;
+
+bool g_dragActive = false;
+bool g_dragMoved = false;
+float g_dragStartMouseX = 0.f;
+float g_dragStartMouseY = 0.f;
+float g_dragStartPanelX = 0.f;
+float g_dragStartPanelY = 0.f;
+int g_customPosX = -1;
+int g_customPosY = -1;
+bool g_loadedConfigPos = false;
+auto g_suppressClickUntil = std::chrono::steady_clock::time_point{};
+
+void ClampPanelCoords(Rml::Element* panel, int& posX, int& posY)
+{
+    const auto size = panel->GetBox().GetSize(Rml::BoxArea::Border);
+    const int boxW = std::max(80, static_cast<int>(std::ceil(size.x)));
+    const int boxH = std::max(30, static_cast<int>(std::ceil(size.y)));
+    const int maxX = std::max(0, static_cast<int>(WindowWidth) - boxW);
+    const int maxY = std::max(0, static_cast<int>(WindowHeight) - boxH);
+    posX = std::clamp(posX, 0, maxX);
+    posY = std::clamp(posY, 0, maxY);
+}
+
+void ApplyCustomFpsHudPosition(const DiagnosticsModel& model)
+{
+    if (!g_view || !model.fpsOnly || model.details || model.counters)
+    {
+        g_dragActive = false;
+        g_dragMoved = false;
+        return;
+    }
+
+    auto* doc = g_view->Document();
+    auto* panel = doc != nullptr ? doc->GetElementById("panel") : nullptr;
+    if (doc == nullptr || panel == nullptr)
+        return;
+
+    if (!g_loadedConfigPos)
+    {
+        auto& cfg = GameConfig::GetInstance();
+        g_customPosX = cfg.GetFpsHudPosX();
+        g_customPosY = cfg.GetFpsHudPosY();
+        g_loadedConfigPos = true;
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    if (g_dragActive)
+    {
+        if (MouseLButton)
+        {
+            const float dx = g_fWindowMouseX - g_dragStartMouseX;
+            const float dy = g_fWindowMouseY - g_dragStartMouseY;
+            if (std::fabs(dx) > 5.f || std::fabs(dy) > 5.f)
+            {
+                g_dragMoved = true;
+            }
+            if (g_dragMoved)
+            {
+                int nextX = static_cast<int>(std::round(g_dragStartPanelX + dx));
+                int nextY = static_cast<int>(std::round(g_dragStartPanelY + dy));
+                ClampPanelCoords(panel, nextX, nextY);
+                g_customPosX = nextX;
+                g_customPosY = nextY;
+            }
+        }
+        else
+        {
+            g_dragActive = false;
+            if (g_dragMoved && g_customPosX >= 0 && g_customPosY >= 0)
+            {
+                auto& cfg = GameConfig::GetInstance();
+                cfg.SetFpsHudPos(g_customPosX, g_customPosY);
+                cfg.Save();
+                g_suppressClickUntil = now + std::chrono::milliseconds(250);
+            }
+            g_dragMoved = false;
+        }
+    }
+
+    if (g_customPosX >= 0 && g_customPosY >= 0)
+    {
+        int clampedX = g_customPosX;
+        int clampedY = g_customPosY;
+        ClampPanelCoords(panel, clampedX, clampedY);
+        panel->SetProperty(Rml::PropertyId::Left, Rml::Property(static_cast<float>(clampedX), Rml::Unit::PX));
+        panel->SetProperty(Rml::PropertyId::Top, Rml::Property(static_cast<float>(clampedY), Rml::Unit::PX));
+        doc->UpdateDocument();
+    }
+}
 
 Rml::String FormatExpRate(double value)
 {
@@ -199,9 +295,30 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.Bind("fps_cap_text", &model.fpsCapText);
     constructor.Bind("exp_window_label", &model.expWindowLabel);
     constructor.Bind("exp_rate_text", &model.expRateText);
+    constructor.BindEventCallback("diag_drag_start",
+                                  [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                                  {
+                                      if (!g_view)
+                                          return;
+                                      const auto& m = g_view->GetModel();
+                                      if (!m.fpsOnly || m.details || m.counters)
+                                          return;
+                                      auto* doc = g_view->Document();
+                                      auto* panel = doc != nullptr ? doc->GetElementById("panel") : nullptr;
+                                      if (panel == nullptr)
+                                          return;
+                                      g_dragActive = true;
+                                      g_dragMoved = false;
+                                      g_dragStartMouseX = g_fWindowMouseX;
+                                      g_dragStartMouseY = g_fWindowMouseY;
+                                      g_dragStartPanelX = panel->GetAbsoluteLeft();
+                                      g_dragStartPanelY = panel->GetAbsoluteTop();
+                                  });
     constructor.BindEventCallback("diag_cycle_fps_cap",
                                   [](Rml::DataModelHandle handle, Rml::Event&, const Rml::VariantList&)
                                   {
+                                      if (std::chrono::steady_clock::now() < g_suppressClickUntil)
+                                          return;
                                       auto& cfg = GameConfig::GetInstance();
                                       const int nextCap = NextQuickFpsCap(cfg.GetFpsCap());
                                       SetTargetFps(nextCap);
@@ -217,6 +334,8 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.BindEventCallback("diag_cycle_exp_window",
                                   [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                                   {
+                                      if (std::chrono::steady_clock::now() < g_suppressClickUntil)
+                                          return;
                                       g_expWindowMode = (g_expWindowMode + 1) % kExpWindowCount;
                                       g_expDirty = true;
                                   });
@@ -431,6 +550,8 @@ void Update(const FrameSummary& summary)
     // Also works in the login scene, where CSystem::Update does not run.
     if (shown || changed)
         UI::Placement::Update();
+    if (shown)
+        ApplyCustomFpsHudPosition(model);
 }
 
 void Release()
@@ -440,5 +561,8 @@ void Release()
     g_nextRefresh = {};
     g_expSamples.clear();
     g_expDirty = false;
+    g_dragActive = false;
+    g_dragMoved = false;
+    g_loadedConfigPos = false;
 }
 } // namespace UI::Diagnostics

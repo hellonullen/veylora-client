@@ -136,6 +136,8 @@ void GameConfig::Load()
     m_enableAnimationTaskPool =
         ReadBool(CfgSectionUI, CfgKeyEnableAnimationTaskPool, CfgDefaultEnableAnimationTaskPool);
     SetBuffCountdownSeconds(ReadInt(CfgSectionUI, CfgKeyBuffCountdownSeconds, CfgDefaultBuffCountdownSeconds));
+    m_fpsHudPosX = ReadInt(CfgSectionUI, CfgKeyFpsHudPosX, CfgDefaultFpsHudPosX);
+    m_fpsHudPosY = ReadInt(CfgSectionUI, CfgKeyFpsHudPosY, CfgDefaultFpsHudPosY);
 
     m_zoom = ReadInt(CfgSectionCamera, CfgKeyZoom, CfgDefaultZoom);
     LoadRenderSettings();
@@ -189,6 +191,8 @@ void GameConfig::Save()
     WriteString(CfgSectionUI, CfgKeyRmlTheme, m_rmlTheme);
     WriteInt(CfgSectionUI, CfgKeyUIScalePercent, m_uiScalePercent);
     WriteInt(CfgSectionUI, CfgKeyBuffCountdownSeconds, m_buffCountdownSeconds);
+    WriteInt(CfgSectionUI, CfgKeyFpsHudPosX, m_fpsHudPosX);
+    WriteInt(CfgSectionUI, CfgKeyFpsHudPosY, m_fpsHudPosY);
 
     WriteInt(CfgSectionCamera, CfgKeyZoom, m_zoom);
     SaveRenderSettings();
@@ -478,6 +482,12 @@ void GameConfig::SetBuffCountdownSeconds(int seconds)
 {
     m_buffCountdownSeconds =
         std::clamp(seconds, CfgDefaults::CfgMinBuffCountdownSeconds, CfgDefaults::CfgMaxBuffCountdownSeconds);
+}
+
+void GameConfig::SetFpsHudPos(int x, int y)
+{
+    m_fpsHudPosX = x;
+    m_fpsHudPosY = y;
 }
 
 void GameConfig::SetUIScalePercent(int percent)

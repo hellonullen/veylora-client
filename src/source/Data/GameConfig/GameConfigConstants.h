@@ -56,6 +56,8 @@ namespace CfgKeys
     inline constexpr wchar_t CfgKeyEnableAnimationTaskPool[] = L"EnableAnimationTaskPool";
     // Under how many seconds left a buff icon shows its seconds (buffs design B6, B14); 0 shows none.
     inline constexpr wchar_t CfgKeyBuffCountdownSeconds[] = L"BuffCountdownSeconds";
+    inline constexpr wchar_t CfgKeyFpsHudPosX[] = L"FpsHudPosX";
+    inline constexpr wchar_t CfgKeyFpsHudPosY[] = L"FpsHudPosY";
 
     // Camera
     inline constexpr wchar_t CfgKeyZoom[] = L"Zoom";
@@ -167,6 +169,8 @@ namespace CfgDefaults
     inline constexpr int CfgMaxUIScalePercent = 150;
 
     inline constexpr bool CfgDefaultEnableAnimationTaskPool = false;
+    inline constexpr int CfgDefaultFpsHudPosX = -1;
+    inline constexpr int CfgDefaultFpsHudPosY = -1;
 
     // The buff countdown (B14): 10 s by default, 0 (off) to 30 s, clamped on load and on set.
     inline constexpr int CfgDefaultBuffCountdownSeconds = 10;

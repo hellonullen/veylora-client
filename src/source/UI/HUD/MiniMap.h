@@ -54,6 +54,9 @@ private:
     void SyncMap();
     void SyncHint();
     void SyncClips();
+    void UpdateNavigator();
+    void AdjustZoom(float delta);
+    void HandleNavigatorClick();
 
     CManager* m_pNewUIMng;
     MINI_MAP m_Mini_Map_Data[MAX_MINI_MAP_DATA];
@@ -67,6 +70,15 @@ private:
         [this](Rml::DataModelConstructor& c, MiniMapRmlModel& model) { BindRmlModel(c, model); },
         {{"Data/Interface/RmlUi/mini_map.rml"}}};
     bool m_PendingClose = false;
+    bool m_PendingNavClick = false;
+    bool m_PendingNavCancel = false;
+    float m_PendingClickMouseX = 0.f;
+    float m_PendingClickMouseY = 0.f;
+    float m_zoom = 1.0f;
+    bool m_navActive = false;
+    int m_navTargetX = 0;
+    int m_navTargetY = 0;
+    int m_navWorld = -1;
     // The screen the border tiles' matrices were built for (SyncScreen()).
     UI::MiniMap::Screen m_SideLinesScreen;
 };

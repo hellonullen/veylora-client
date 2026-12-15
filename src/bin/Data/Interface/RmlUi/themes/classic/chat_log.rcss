@@ -9,7 +9,7 @@
 	position: absolute;
 	left: 0;
 	top: 0;
-	width: 520dp;
+	width: 420dp;
 	font-family: "token(font-body)";
 	font-size: 1rem;
 	pointer-events: none;
@@ -108,10 +108,11 @@
    would crowd together instead of scrolling. */
 .chat-line {
 	display: block;
-	white-space: nowrap;
+	max-width: 100%;
+	white-space: normal;
 	flex-shrink: 0;
 	/* A line is the native renderer's line height, and the next starts a row pitch below it. */
-	height: var(--line-px, 0px);
+	height: auto;
 	line-height: var(--line-px, 0px);
 	margin-bottom: calc(var(--row-px, 0px) - var(--line-px, 0px));
 }
