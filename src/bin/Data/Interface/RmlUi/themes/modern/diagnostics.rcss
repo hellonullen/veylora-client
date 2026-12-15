@@ -22,8 +22,34 @@ body { pointer-events: none; }
 .section > div { position: relative; }
 .section > .section-back { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 #summary { min-width: 196dp; }
-/* The counter alone sits under the map name and the pet frame, not over them. */
-#summary.fps-only { width: auto; margin-top: 48dp; }
+/* Compact obsidian-gold bottom-right FPS + clickable EXP rate badge. */
+#summary.fps-only { min-width: 78dp; width: auto; margin-top: 0; padding: 4dp 8dp; }
+#summary.fps-only > .section-back {
+    background-color: rgba(10, 12, 18, 205);
+    border: 1dp rgba(196, 158, 84, 195);
+    border-radius: 3dp;
+}
+#summary.fps-only .title {
+    font-size: 10dp;
+    line-height: 13dp;
+    color: token(accent-gold);
+    text-align: right;
+    margin-bottom: 0;
+}
+.exp-meter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6dp;
+    margin-top: 2dp;
+    padding-top: 2dp;
+    border-top: 1dp rgba(196, 158, 84, 80);
+    pointer-events: auto;
+    cursor: pointer;
+}
+.exp-label { color: #93c5fd; font-size: 8.5dp; }
+.exp-val { color: #6ee7b7; font-weight: bold; font-size: 9dp; }
+.exp-meter:hover .exp-label { color: token(accent-gold); }
 
 .title { font-weight: bold; margin-bottom: 1dp; }
 .heading { font-weight: bold; margin-top: 3dp; }

@@ -108,14 +108,14 @@ extern bool g_LastAnimationWasParallel;
 
 namespace
 {
-    void ClearMousePressState()
-    {
-        MouseLButtonPush = false;
-        MouseRButtonPush = false;
-        MouseMButtonPush = false;
-        Core::Input::ClearPressEdges();
-    }
+void ClearMousePressState()
+{
+    MouseLButtonPush = false;
+    MouseRButtonPush = false;
+    MouseMButtonPush = false;
+    Core::Input::ClearPressEdges();
 }
+} // namespace
 
 static bool g_bShowDebugInfo =
 #ifdef _DEBUG
@@ -124,7 +124,7 @@ static bool g_bShowDebugInfo =
     false;
 #endif
 
-static bool g_bShowFpsCounter = false;
+static bool g_bShowFpsCounter = true;
 
 void SetShowDebugInfo(bool enabled)
 {
@@ -133,7 +133,8 @@ void SetShowDebugInfo(bool enabled)
     if (enabled && !g_bShowDebugInfo)
         ResetFrameStats();
     g_bShowDebugInfo = enabled;
-    if (enabled) g_bShowFpsCounter = false;
+    if (enabled)
+        g_bShowFpsCounter = false;
 }
 
 bool GetShowDebugInfo()
@@ -144,7 +145,8 @@ bool GetShowDebugInfo()
 void SetShowFpsCounter(bool enabled)
 {
     g_bShowFpsCounter = enabled;
-    if (enabled) g_bShowDebugInfo = false;
+    if (enabled)
+        g_bShowDebugInfo = false;
 }
 
 bool GetShowFpsCounter()
@@ -166,8 +168,8 @@ void SetShowGLStats(bool enabled)
 // Frame Statistics Tracker
 //=============================================================================
 
-static constexpr int FRAME_HISTORY_SIZE = 300;      // ~5 seconds at 60fps
-static constexpr float MIN_FRAME_TIME_MS = 0.5f;    // clamp to 2000fps max
+static constexpr int FRAME_HISTORY_SIZE = 300;         // ~5 seconds at 60fps
+static constexpr float MIN_FRAME_TIME_MS = 0.5f;       // clamp to 2000fps max
 static constexpr double STATS_UPDATE_INTERVAL = 500.0; // ms between percentile recalculations
 static constexpr int MIN_FRAMES_FOR_STATS = 10;
 
@@ -200,10 +202,12 @@ static void UpdateFrameStats()
     if (s_lastFrameTime > 0.0)
     {
         double dt = now - s_lastFrameTime;
-        if (dt < MIN_FRAME_TIME_MS) dt = MIN_FRAME_TIME_MS;
+        if (dt < MIN_FRAME_TIME_MS)
+            dt = MIN_FRAME_TIME_MS;
         s_frameTimesMs[s_frameIndex] = static_cast<float>(dt);
         s_frameIndex = (s_frameIndex + 1) % FRAME_HISTORY_SIZE;
-        if (s_frameCount < FRAME_HISTORY_SIZE) s_frameCount++;
+        if (s_frameCount < FRAME_HISTORY_SIZE)
+            s_frameCount++;
     }
     s_lastFrameTime = now;
 
@@ -652,34 +656,33 @@ static void SetWorldClearColor()
 {
     // Convenience: build a 0-255 color at call site; dividing by 256 matches legacy values.
     constexpr float BYTE_TO_FLOAT = 1.f / 256.f;
-    auto rgb8 = [](int r, int g, int b) {
-        SetClearAndFogColor(r * BYTE_TO_FLOAT, g * BYTE_TO_FLOAT, b * BYTE_TO_FLOAT);
-    };
+    auto rgb8 = [](int r, int g, int b)
+    { SetClearAndFogColor(r * BYTE_TO_FLOAT, g * BYTE_TO_FLOAT, b * BYTE_TO_FLOAT); };
 
     const int world = gMapManager.WorldActive;
 
     if (world == WD_0LORENCIA)
-        rgb8(10, 20, 14);                              // Dark green
+        rgb8(10, 20, 14); // Dark green
     else if (world == WD_2DEVIAS)
-        rgb8(0, 0, 10);                                // Dark navy abyss
+        rgb8(0, 0, 10); // Dark navy abyss
     else if (world == WD_10HEAVEN)
-        rgb8(3, 25, 44);                               // Blue
+        rgb8(3, 25, 44); // Blue
     else if (world == WD_73NEW_LOGIN_SCENE || world == WD_74NEW_CHARACTER_SCENE)
-        SetClearAndFogColor(0.f, 0.f, 0.f);            // Black
+        SetClearAndFogColor(0.f, 0.f, 0.f); // Black
     else if (gMapManager.InHellas(world))
-        rgb8(30, 40, 40);                              // Teal
+        rgb8(30, 40, 40); // Teal
     else if (gMapManager.InChaosCastle())
-        SetClearAndFogColor(0.f, 0.f, 0.f);            // Black
+        SetClearAndFogColor(0.f, 0.f, 0.f); // Black
     else if (gMapManager.InBattleCastle() && battleCastle::InBattleCastle2(Hero->Object.Position))
-        SetClearAndFogColor(0.f, 0.f, 0.f);            // Black
+        SetClearAndFogColor(0.f, 0.f, 0.f); // Black
     else if (world >= WD_45CURSEDTEMPLE_LV1 && world <= WD_45CURSEDTEMPLE_LV6)
-        rgb8(9, 8, 33);                                // Dark purple
+        rgb8(9, 8, 33); // Dark purple
     else if (world == WD_51HOME_6TH_CHAR)
-        rgb8(178, 178, 178);                           // Gray
+        rgb8(178, 178, 178); // Gray
     else if (world == WD_65DOPPLEGANGER1)
-        rgb8(148, 179, 223);                           // Light blue
+        rgb8(148, 179, 223); // Light blue
     else
-        SetClearAndFogColor(0.f, 0.f, 0.f);            // Black (default)
+        SetClearAndFogColor(0.f, 0.f, 0.f); // Black (default)
 
     mu::GetRenderer().ClearScreen();
 }
@@ -899,81 +902,81 @@ static void PlayWorldAmbientSounds()
     switch (gMapManager.WorldActive)
     {
     case WD_0LORENCIA:
-                if (HeroTile == 4)
-                {
-                    StopBuffer(SOUND_WIND01, true);
-                    StopBuffer(SOUND_RAIN01, true);
-                }
-                else
-                {
-                    PlayBuffer(SOUND_WIND01, NULL, true);
-                    if (RainCurrent > 0)
-                        PlayBuffer(SOUND_RAIN01, NULL, true);
-                }
-                break;
-            case WD_1DUNGEON:
-                PlayBuffer(SOUND_DUNGEON01, NULL, true);
-                break;
-            case WD_2DEVIAS:
-                if (HeroTile == 3 || HeroTile >= 10)
-                    StopBuffer(SOUND_WIND01, true);
-                else
-                    PlayBuffer(SOUND_WIND01, NULL, true);
-                break;
-            case WD_3NORIA:
-                PlayBuffer(SOUND_WIND01, NULL, true);
-                if (rand_fps_check(512))
-                    PlayBuffer(SOUND_FOREST01);
-                break;
-            case WD_4LOSTTOWER:
-                PlayBuffer(SOUND_TOWER01, NULL, true);
-                break;
-            case WD_5UNKNOWN:
-                //PlayBuffer(SOUND_BOSS01,NULL,true);
-                break;
-            case WD_7ATLANSE:
-                PlayBuffer(SOUND_WATER01, NULL, true);
-                break;
-            case WD_8TARKAN:
-                PlayBuffer(SOUND_DESERT01, NULL, true);
-                break;
-            case WD_10HEAVEN:
-                PlayBuffer(SOUND_HEAVEN01, NULL, true);
-                if (rand_fps_check(100))
-                {
-                    //                PlayBuffer(SOUND_HEAVEN01);
-                }
-                else if (rand_fps_check(10))
-                {
-                    //                PlayBuffer(SOUND_THUNDERS02);
-                }
-                break;
-            case WD_58ICECITY_BOSS:
-                PlayBuffer(SOUND_WIND01, NULL, true);
-                break;
-            case WD_79UNITEDMARKETPLACE:
-            {
-                PlayBuffer(SOUND_WIND01, NULL, true);
+        if (HeroTile == 4)
+        {
+            StopBuffer(SOUND_WIND01, true);
+            StopBuffer(SOUND_RAIN01, true);
+        }
+        else
+        {
+            PlayBuffer(SOUND_WIND01, NULL, true);
+            if (RainCurrent > 0)
                 PlayBuffer(SOUND_RAIN01, NULL, true);
-            }
-            break;
+        }
+        break;
+    case WD_1DUNGEON:
+        PlayBuffer(SOUND_DUNGEON01, NULL, true);
+        break;
+    case WD_2DEVIAS:
+        if (HeroTile == 3 || HeroTile >= 10)
+            StopBuffer(SOUND_WIND01, true);
+        else
+            PlayBuffer(SOUND_WIND01, NULL, true);
+        break;
+    case WD_3NORIA:
+        PlayBuffer(SOUND_WIND01, NULL, true);
+        if (rand_fps_check(512))
+            PlayBuffer(SOUND_FOREST01);
+        break;
+    case WD_4LOSTTOWER:
+        PlayBuffer(SOUND_TOWER01, NULL, true);
+        break;
+    case WD_5UNKNOWN:
+        // PlayBuffer(SOUND_BOSS01,NULL,true);
+        break;
+    case WD_7ATLANSE:
+        PlayBuffer(SOUND_WATER01, NULL, true);
+        break;
+    case WD_8TARKAN:
+        PlayBuffer(SOUND_DESERT01, NULL, true);
+        break;
+    case WD_10HEAVEN:
+        PlayBuffer(SOUND_HEAVEN01, NULL, true);
+        if (rand_fps_check(100))
+        {
+            //                PlayBuffer(SOUND_HEAVEN01);
+        }
+        else if (rand_fps_check(10))
+        {
+            //                PlayBuffer(SOUND_THUNDERS02);
+        }
+        break;
+    case WD_58ICECITY_BOSS:
+        PlayBuffer(SOUND_WIND01, NULL, true);
+        break;
+    case WD_79UNITEDMARKETPLACE:
+    {
+        PlayBuffer(SOUND_WIND01, NULL, true);
+        PlayBuffer(SOUND_RAIN01, NULL, true);
+    }
+    break;
 #ifdef ASG_ADD_MAP_KARUTAN
-            case WD_80KARUTAN1:
-                PlayBuffer(SOUND_KARUTAN_DESERT_ENV, NULL, true);
-                break;
-            case WD_81KARUTAN2:
-                if (HeroTile == 12)
-                {
-                    StopBuffer(SOUND_KARUTAN_DESERT_ENV, true);
-                    PlayBuffer(SOUND_KARUTAN_KARDAMAHAL_ENV, NULL, true);
-                }
-                else
-                {
-                    StopBuffer(SOUND_KARUTAN_KARDAMAHAL_ENV, true);
-                    PlayBuffer(SOUND_KARUTAN_DESERT_ENV, NULL, true);
-                }
-                break;
-#endif	// ASG_ADD_MAP_KARUTAN
+    case WD_80KARUTAN1:
+        PlayBuffer(SOUND_KARUTAN_DESERT_ENV, NULL, true);
+        break;
+    case WD_81KARUTAN2:
+        if (HeroTile == 12)
+        {
+            StopBuffer(SOUND_KARUTAN_DESERT_ENV, true);
+            PlayBuffer(SOUND_KARUTAN_KARDAMAHAL_ENV, NULL, true);
+        }
+        else
+        {
+            StopBuffer(SOUND_KARUTAN_KARDAMAHAL_ENV, true);
+            PlayBuffer(SOUND_KARUTAN_DESERT_ENV, NULL, true);
+        }
+        break;
+#endif // ASG_ADD_MAP_KARUTAN
     }
 }
 
@@ -984,11 +987,14 @@ static void PlayWorldAmbientSounds()
  */
 static void StopInactiveAmbientSounds()
 {
-    if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.WorldActive != WD_2DEVIAS && gMapManager.WorldActive != WD_3NORIA && gMapManager.WorldActive != WD_58ICECITY_BOSS && gMapManager.WorldActive != WD_79UNITEDMARKETPLACE)
+    if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.WorldActive != WD_2DEVIAS &&
+        gMapManager.WorldActive != WD_3NORIA && gMapManager.WorldActive != WD_58ICECITY_BOSS &&
+        gMapManager.WorldActive != WD_79UNITEDMARKETPLACE)
     {
         StopBuffer(SOUND_WIND01, true);
     }
-    if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.InDevilSquare() == false && gMapManager.WorldActive != WD_79UNITEDMARKETPLACE)
+    if (gMapManager.WorldActive != WD_0LORENCIA && gMapManager.InDevilSquare() == false &&
+        gMapManager.WorldActive != WD_79UNITEDMARKETPLACE)
     {
         StopBuffer(SOUND_RAIN01, true);
     }
@@ -1033,7 +1039,7 @@ static void StopInactiveAmbientSounds()
         StopBuffer(SOUND_KARUTAN_INSECT_ENV, true);
     if (gMapManager.WorldActive != WD_81KARUTAN2)
         StopBuffer(SOUND_KARUTAN_KARDAMAHAL_ENV, true);
-#endif	// ASG_ADD_MAP_KARUTAN
+#endif // ASG_ADD_MAP_KARUTAN
 }
 
 /**
@@ -1063,8 +1069,8 @@ static void ManageBackgroundMusic()
     {
         if (Hero->SafeZone)
         {
-            if ((Hero->PositionX) >= 205 && (Hero->PositionX) <= 214 &&
-                (Hero->PositionY) >= 13 && (Hero->PositionY) <= 31)
+            if ((Hero->PositionX) >= 205 && (Hero->PositionX) <= 214 && (Hero->PositionY) >= 13 &&
+                (Hero->PositionY) <= 31)
             {
                 PlayMp3(MUSIC_CHURCH);
             }
@@ -1099,52 +1105,66 @@ static void ManageBackgroundMusic()
         StopMp3(MUSIC_DUNGEON);
     }
 
-    if (gMapManager.WorldActive == WD_7ATLANSE) {
+    if (gMapManager.WorldActive == WD_7ATLANSE)
+    {
         PlayMp3(MUSIC_ATLANS);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_ATLANS);
     }
 
-    if (gMapManager.WorldActive == WD_10HEAVEN) {
+    if (gMapManager.WorldActive == WD_10HEAVEN)
+    {
         PlayMp3(MUSIC_ICARUS);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_ICARUS);
     }
 
-    if (gMapManager.WorldActive == WD_8TARKAN) {
+    if (gMapManager.WorldActive == WD_8TARKAN)
+    {
         PlayMp3(MUSIC_TARKAN);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_TARKAN);
     }
 
-    if (gMapManager.WorldActive == WD_4LOSTTOWER) {
+    if (gMapManager.WorldActive == WD_4LOSTTOWER)
+    {
         PlayMp3(MUSIC_LOSTTOWER_A);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_LOSTTOWER_A);
     }
 
-    if (gMapManager.InHellas(gMapManager.WorldActive)) {
+    if (gMapManager.InHellas(gMapManager.WorldActive))
+    {
         PlayMp3(MUSIC_KALIMA);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_KALIMA);
     }
 
-    if (gMapManager.WorldActive == WD_31HUNTING_GROUND) {
+    if (gMapManager.WorldActive == WD_31HUNTING_GROUND)
+    {
         PlayMp3(MUSIC_BC_HUNTINGGROUND);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_BC_HUNTINGGROUND);
     }
 
-    if (gMapManager.WorldActive == WD_33AIDA) {
+    if (gMapManager.WorldActive == WD_33AIDA)
+    {
         PlayMp3(MUSIC_BC_ADIA);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_BC_ADIA);
     }
 
@@ -1164,17 +1184,21 @@ static void ManageBackgroundMusic()
         g_CursedTemple->PlayBGM();
     }
 
-    if (gMapManager.WorldActive == WD_51HOME_6TH_CHAR) {
+    if (gMapManager.WorldActive == WD_51HOME_6TH_CHAR)
+    {
         PlayMp3(MUSIC_ELBELAND);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_ELBELAND);
     }
 
-    if (gMapManager.WorldActive == WD_56MAP_SWAMP_OF_QUIET) {
+    if (gMapManager.WorldActive == WD_56MAP_SWAMP_OF_QUIET)
+    {
         PlayMp3(MUSIC_SWAMP_OF_QUIET);
     }
-    else {
+    else
+    {
         StopMp3(MUSIC_SWAMP_OF_QUIET);
     }
 
@@ -1189,7 +1213,7 @@ static void ManageBackgroundMusic()
     g_UnitedMarketPlace.PlayBGM();
 #ifdef ASG_ADD_MAP_KARUTAN
     g_Karutan1.PlayBGM();
-#endif	// ASG_ADD_MAP_KARUTAN
+#endif // ASG_ADD_MAP_KARUTAN
 }
 
 /**
@@ -1238,18 +1262,17 @@ static void LogFrameTiming()
         FrameProfiler::CompletedCounter(Counter::GpuSkinningSubmissions),
         FrameProfiler::CompletedCounter(Counter::CpuSkinningIneligible),
         FrameProfiler::CompletedCounter(Counter::GpuSkinningFailures));
-    logger->info(
-        "[FRAME timing] terrain={:.2f}ms objects={:.2f}ms characters={:.2f}ms items={:.2f}ms "
-        "effects={:.2f}ms other={:.2f}ms sprites={:.2f}ms particles={:.2f}ms joints={:.2f}ms "
-        "skin_gpu={} skin_cpu_ineligible={} skin_failed={}",
-        FrameProfiler::CompletedMs(Pass::Terrain), FrameProfiler::CompletedMs(Pass::Objects),
-        FrameProfiler::CompletedMs(Pass::Characters), FrameProfiler::CompletedMs(Pass::Items),
-        FrameProfiler::CompletedMs(Pass::Effects), FrameProfiler::CompletedMs(Pass::Other),
-        FrameProfiler::CompletedMs(Pass::Sprites), FrameProfiler::CompletedMs(Pass::Particles),
-        FrameProfiler::CompletedMs(Pass::Joints),
-        FrameProfiler::CompletedCounter(Counter::GpuSkinningSubmissions),
-        FrameProfiler::CompletedCounter(Counter::CpuSkinningIneligible),
-        FrameProfiler::CompletedCounter(Counter::GpuSkinningFailures));
+    logger->info("[FRAME timing] terrain={:.2f}ms objects={:.2f}ms characters={:.2f}ms items={:.2f}ms "
+                 "effects={:.2f}ms other={:.2f}ms sprites={:.2f}ms particles={:.2f}ms joints={:.2f}ms "
+                 "skin_gpu={} skin_cpu_ineligible={} skin_failed={}",
+                 FrameProfiler::CompletedMs(Pass::Terrain), FrameProfiler::CompletedMs(Pass::Objects),
+                 FrameProfiler::CompletedMs(Pass::Characters), FrameProfiler::CompletedMs(Pass::Items),
+                 FrameProfiler::CompletedMs(Pass::Effects), FrameProfiler::CompletedMs(Pass::Other),
+                 FrameProfiler::CompletedMs(Pass::Sprites), FrameProfiler::CompletedMs(Pass::Particles),
+                 FrameProfiler::CompletedMs(Pass::Joints),
+                 FrameProfiler::CompletedCounter(Counter::GpuSkinningSubmissions),
+                 FrameProfiler::CompletedCounter(Counter::CpuSkinningIneligible),
+                 FrameProfiler::CompletedCounter(Counter::GpuSkinningFailures));
 }
 
 /**

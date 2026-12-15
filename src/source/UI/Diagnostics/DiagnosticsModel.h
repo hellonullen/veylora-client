@@ -60,5 +60,7 @@ struct DiagnosticsModel
     PassColumns passesRight;
     Rml::Vector<float> history;
     Rml::Vector<Rml::String> info;
+    Rml::String expWindowLabel = "EXP/m";
+    Rml::String expRateText = "0";
 };
-}
+} // namespace UI::Diagnostics

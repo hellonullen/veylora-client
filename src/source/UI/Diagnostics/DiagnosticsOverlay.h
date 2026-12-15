@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <span>
 #include <string>
 #include <vector>
@@ -25,6 +26,7 @@ struct FrameSummary
 };
 
 void Initialize();
+void RecordExperienceGain(std::int64_t gained);
 void Update(const FrameSummary& summary);
 void Release();
-}
+} // namespace UI::Diagnostics

@@ -8,7 +8,12 @@
     <div id="panel">
         <div id="summary" class="section" data-if="details || fps_only" data-class-fps-only="!details">
             <div class="section-back"></div>
-            <div class="title">FPS {{fps | fixed}}</div>
+            <div class="title" data-if="!details">FPS {{fps | whole}}</div>
+            <div class="title" data-if="details">FPS {{fps | fixed}}</div>
+            <div id="exp_meter" class="exp-meter" data-if="fps_only &amp;&amp; !details" data-event-click="diag_cycle_exp_window">
+                <span class="exp-label">{{exp_window_label}}</span>
+                <span class="exp-val">{{exp_rate_text}}</span>
+            </div>
             <div data-if="details">
                 <div class="metric"><span class="label">Average</span><span class="value">{{average_fps | fixed}}</span><span class="label">1% low</span><span class="value">{{low_fps | fixed}}</span></div>
                 <div class="metric"><span class="label">Slowest</span><span class="value">{{slowest_fps | fixed}}</span></div>

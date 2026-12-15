@@ -3,6 +3,7 @@
 #include "UI/HUD/HudUpdates.h"
 
 #include "UI/Core/WindowSystem.h"
+#include "UI/Diagnostics/DiagnosticsOverlay.h"
 #include "UI/HUD/GensRanking.h"
 #include "UI/HUD/MasterLevel.h"
 #include "UI/HUD/UIMapName.h"
@@ -34,6 +35,7 @@ void ShowMapName()
 
 void ShowExperienceGain(std::int64_t previous, std::int64_t gained, bool master)
 {
+    UI::Diagnostics::RecordExperienceGain(gained);
     if (master)
     {
         g_pMainFrame->SetPreExp_Wide(previous);
@@ -74,8 +76,7 @@ void SetItemHotkey(ItemHotkey hotkey, int itemType, int itemLevel)
     g_pMainFrame->SetItemHotKey(ItemHotkeySlots[static_cast<int>(hotkey)], itemType, itemLevel);
 }
 
-void AddSlideNotice(int loopCount, int loopDelay, std::wstring_view text, int type, float speed,
-                    std::uint32_t color)
+void AddSlideNotice(int loopCount, int loopDelay, std::wstring_view text, int type, float speed, std::uint32_t color)
 {
     std::wstring notice(text);
     g_pSlideHelpMgr->AddSlide(loopCount, loopDelay, notice.c_str(), type, speed, color);
@@ -105,4 +106,4 @@ void UpgradeMasterSkill(const MasterSkill& skill)
     auto tree = mu::ui::window::CSystem::GetInstance()->GetUI_NewMasterLevelInterface();
     tree->SkillUpgrade(skill.index, skill.level, skill.value, skill.nextValue);
 }
-}
+} // namespace UI::Hud

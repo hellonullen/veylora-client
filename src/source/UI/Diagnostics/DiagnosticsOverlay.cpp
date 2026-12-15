@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <deque>
 #include <memory>
 
 namespace UI::Diagnostics
@@ -24,16 +25,100 @@ constexpr auto RefreshInterval = std::chrono::milliseconds(250);
 auto g_nextRefresh = std::chrono::steady_clock::time_point{};
 constexpr size_t GraphBars = 60;
 
+struct ExpSample
+{
+    std::chrono::steady_clock::time_point time;
+    std::int64_t exp;
+};
+
+struct ExpWindowOption
+{
+    const char* label;
+    std::chrono::seconds duration;
+    double perSecondsDivisor;
+};
+
+constexpr ExpWindowOption kExpWindows[] = {
+    {"EXP/s", std::chrono::seconds(10), 10.0},  {"EXP/m", std::chrono::seconds(60), 1.0},
+    {"EXP/5m", std::chrono::seconds(300), 1.0}, {"EXP/15m", std::chrono::seconds(900), 1.0},
+    {"EXP/h", std::chrono::seconds(3600), 1.0},
+};
+constexpr int kExpWindowCount = static_cast<int>(sizeof(kExpWindows) / sizeof(kExpWindows[0]));
+
+std::deque<ExpSample> g_expSamples;
+int g_expWindowMode = 1; // Default: EXP/m
+bool g_expDirty = false;
+
+Rml::String FormatExpRate(double value)
+{
+    if (value <= 0.5)
+    {
+        return "0";
+    }
+
+    char buf[48];
+    if (value >= 1'000'000'000.0)
+    {
+        std::snprintf(buf, sizeof(buf), "%.2fB", value / 1'000'000'000.0);
+    }
+    else if (value >= 1'000'000.0)
+    {
+        std::snprintf(buf, sizeof(buf), "%.2fM", value / 1'000'000.0);
+    }
+    else if (value >= 10'000.0)
+    {
+        std::snprintf(buf, sizeof(buf), "%.1fK", value / 1'000.0);
+    }
+    else
+    {
+        std::snprintf(buf, sizeof(buf), "%lld", static_cast<long long>(value + 0.5));
+    }
+    return Rml::String(buf);
+}
+
+void UpdateExpMeter(DiagnosticsModel& model, std::chrono::steady_clock::time_point now)
+{
+    const auto maxAge = std::chrono::seconds(3600);
+    while (!g_expSamples.empty() && (now - g_expSamples.front().time) > maxAge)
+    {
+        g_expSamples.pop_front();
+    }
+
+    const int mode = std::clamp(g_expWindowMode, 0, kExpWindowCount - 1);
+    const ExpWindowOption& opt = kExpWindows[mode];
+    std::int64_t total = 0;
+    for (const auto& sample : g_expSamples)
+    {
+        if ((now - sample.time) <= opt.duration)
+        {
+            total += sample.exp;
+        }
+    }
+
+    model.expWindowLabel = opt.label;
+    model.expRateText = FormatExpRate(static_cast<double>(total) / opt.perSecondsDivisor);
+}
+
 void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& model)
 {
-    constructor.RegisterTransformFunc("fixed", [](const Rml::VariantList& args) -> Rml::Variant
-    {
-        if (args.empty())
-            return Rml::Variant(Rml::String());
-        char text[48];
-        std::snprintf(text, sizeof(text), "%.2f", args.front().Get<double>());
-        return Rml::Variant(Rml::String(text));
-    });
+    constructor.RegisterTransformFunc("fixed",
+                                      [](const Rml::VariantList& args) -> Rml::Variant
+                                      {
+                                          if (args.empty())
+                                              return Rml::Variant(Rml::String());
+                                          char text[48];
+                                          std::snprintf(text, sizeof(text), "%.2f", args.front().Get<double>());
+                                          return Rml::Variant(Rml::String(text));
+                                      });
+    constructor.RegisterTransformFunc("whole",
+                                      [](const Rml::VariantList& args) -> Rml::Variant
+                                      {
+                                          if (args.empty())
+                                              return Rml::Variant(Rml::String());
+                                          char text[48];
+                                          std::snprintf(text, sizeof(text), "%.0f", args.front().Get<double>());
+                                          return Rml::Variant(Rml::String(text));
+                                      });
     auto columns = constructor.RegisterStruct<DiagnosticsModel::PassColumns>();
     columns.RegisterMember("names", &DiagnosticsModel::PassColumns::names);
     columns.RegisterMember("ms", &DiagnosticsModel::PassColumns::milliseconds);
@@ -85,6 +170,14 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.Bind("passes_left", &model.passesLeft);
     constructor.Bind("passes_right", &model.passesRight);
     constructor.Bind("history", &model.history);
+    constructor.Bind("exp_window_label", &model.expWindowLabel);
+    constructor.Bind("exp_rate_text", &model.expRateText);
+    constructor.BindEventCallback("diag_cycle_exp_window",
+                                  [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                                  {
+                                      g_expWindowMode = (g_expWindowMode + 1) % kExpWindowCount;
+                                      g_expDirty = true;
+                                  });
 }
 
 bool EnsureView()
@@ -93,10 +186,10 @@ bool EnsureView()
     {
         UI::RmlBridge::ThemedViewOptions options;
         options.afterBuild = [] { UI::Placement::Invalidate(); };
-        g_view = std::make_unique<View>("diagnostics", RegisterModel,
+        g_view = std::make_unique<View>(
+            "diagnostics", RegisterModel,
             std::vector<UI::RmlBridge::ThemedDocumentSpec>{{"Data/Interface/RmlUi/diagnostics.rml"}},
             std::move(options));
-
     }
     return g_view->Ensure();
 }
@@ -164,7 +257,8 @@ void UpdateCounters(DiagnosticsModel& model)
         std::snprintf(text, sizeof(text), "%u", FrameProfiler::CompletedCounter(pass, Counter::MergedDraws));
         addLine(columns.merged, text);
         constexpr float BytesPerKilobyte = 1024.f;
-        std::snprintf(text, sizeof(text), "%.2f", FrameProfiler::CompletedCounter(pass, Counter::VertexBytes) / BytesPerKilobyte);
+        std::snprintf(text, sizeof(text), "%.2f",
+                      FrameProfiler::CompletedCounter(pass, Counter::VertexBytes) / BytesPerKilobyte);
         addLine(columns.vertexKB, text);
     }
 }
@@ -190,11 +284,29 @@ void UpdateSummary(DiagnosticsModel& model, const FrameSummary& summary)
         bar = std::max(bar, summary.history[(summary.oldestSample + i) % samples]);
     }
 }
+} // namespace
+
+void RecordExperienceGain(std::int64_t gained)
+{
+    if (gained <= 0)
+    {
+        return;
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    g_expSamples.push_back({now, gained});
+    const auto maxAge = std::chrono::seconds(3600);
+    while (!g_expSamples.empty() && (now - g_expSamples.front().time) > maxAge)
+    {
+        g_expSamples.pop_front();
+    }
+    g_expDirty = true;
 }
 
 void Initialize()
 {
-    UI::RmlBridge::RegisterWorkspaceDocument("diagnostics", [] { return g_view ? g_view->Document() : nullptr; }, "panel");
+    UI::RmlBridge::RegisterWorkspaceDocument(
+        "diagnostics", [] { return g_view ? g_view->Document() : nullptr; }, "panel");
 }
 
 void Update(const FrameSummary& summary)
@@ -206,26 +318,65 @@ void Update(const FrameSummary& summary)
     if (!EnsureView())
         return;
     auto& model = g_view->GetModel();
-    const bool changed = model.details != summary.details || model.counters != summary.counters ||
-                         model.fpsOnly != summary.fpsOnly;
+    const bool changed =
+        model.details != summary.details || model.counters != summary.counters || model.fpsOnly != summary.fpsOnly;
     model.details = summary.details;
     model.counters = summary.counters;
     model.fpsOnly = summary.fpsOnly;
     UI::RmlBridge::SyncDocumentVisibilityInFront(g_view->Document(), shown);
     const auto now = std::chrono::steady_clock::now();
-    if (shown && (changed || now >= g_nextRefresh))
+    if (shown && (changed || g_expDirty || now >= g_nextRefresh))
     {
         UpdateSummary(model, summary);
         UpdateTimings(model);
+        UpdateExpMeter(model, now);
+        g_expDirty = false;
         if (summary.counters)
             UpdateCounters(model);
-        static constexpr const char* Fields[] = {
-            "details", "counters", "fps_only", "fps", "average_fps", "low_fps", "slowest_fps", "frame_ms", "cpu", "vsync",
-            "driver", "ui_update", "ui_render", "rml_update", "rml_render", "renderer_begin", "renderer_end",
-            "submit", "end_offscreen", "end_stage", "end_replay", "end_post_ui", "requested", "submitted",
-            "commands", "frame_vertex_kb", "textures_uploaded", "glyphs_uploaded", "pipeline_binds",
-            "sampler_binds", "vertex_uniforms", "fragment_uniforms", "merged_2d", "skin_gpu",
-            "skin_cpu_ineligible", "skin_failed", "batch_draws", "vertices_per_batch", "passes_left", "passes_right", "history", "info"};
+        static constexpr const char* Fields[] = {"details",
+                                                 "counters",
+                                                 "fps_only",
+                                                 "fps",
+                                                 "average_fps",
+                                                 "low_fps",
+                                                 "slowest_fps",
+                                                 "frame_ms",
+                                                 "cpu",
+                                                 "vsync",
+                                                 "driver",
+                                                 "ui_update",
+                                                 "ui_render",
+                                                 "rml_update",
+                                                 "rml_render",
+                                                 "renderer_begin",
+                                                 "renderer_end",
+                                                 "submit",
+                                                 "end_offscreen",
+                                                 "end_stage",
+                                                 "end_replay",
+                                                 "end_post_ui",
+                                                 "requested",
+                                                 "submitted",
+                                                 "commands",
+                                                 "frame_vertex_kb",
+                                                 "textures_uploaded",
+                                                 "glyphs_uploaded",
+                                                 "pipeline_binds",
+                                                 "sampler_binds",
+                                                 "vertex_uniforms",
+                                                 "fragment_uniforms",
+                                                 "merged_2d",
+                                                 "skin_gpu",
+                                                 "skin_cpu_ineligible",
+                                                 "skin_failed",
+                                                 "batch_draws",
+                                                 "vertices_per_batch",
+                                                 "passes_left",
+                                                 "passes_right",
+                                                 "history",
+                                                 "info",
+                                                 "exp_window_label",
+                                                 "exp_rate_text"};
         for (const char* field : Fields)
             g_view->MarkDirty(field);
         g_view->MarkDirty("cpu_available");
@@ -243,5 +394,7 @@ void Release()
     UI::Placement::UnregisterParticipant("diagnostics");
     g_view.reset();
     g_nextRefresh = {};
+    g_expSamples.clear();
+    g_expDirty = false;
 }
-}
+} // namespace UI::Diagnostics
