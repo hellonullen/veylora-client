@@ -26,10 +26,8 @@ struct JewelBankRmlModel
 {
     float textPx = 0.f;
     float smallTextPx = 0.f;
-    float labelLinePx = 0.f;
 
     int page = 0; // 0 = Page 1 (Zen + 10 Jewels), 1 = Page 2 (Pets / Event Boxes / Medals / Lucky Coin)
-    int stepAmount = 1;
 
     Rml::String title;
     Rml::String stepLabel;

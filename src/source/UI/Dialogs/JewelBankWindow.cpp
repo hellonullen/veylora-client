@@ -354,10 +354,8 @@ void mu::ui::window::CJewelBankWindow::BindRmlModel(Rml::DataModelConstructor& c
 {
     c.Bind("text_px", &model.textPx);
     c.Bind("small_text_px", &model.smallTextPx);
-    c.Bind("label_line_px", &model.labelLinePx);
 
     c.Bind("page", &model.page);
-    c.Bind("step_amount", &model.stepAmount);
 
     c.Bind("title", &model.title);
     c.Bind("step_label", &model.stepLabel);
@@ -453,22 +451,15 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
         binder.MarkDirty("small_text_px");
     }
 
-    const float linePx = model.textPx > 0.f ? model.textPx : 12.f;
-    if (model.labelLinePx != linePx)
-    {
-        model.labelLinePx = linePx;
-        binder.MarkDirty("label_line_px");
-    }
-
-    if (!m_dirty && model.page == m_page && model.stepAmount == m_stepAmount)
+    const std::string nextStepLabel = "x" + std::to_string(m_stepAmount);
+    if (!m_dirty && model.page == m_page && model.stepLabel == nextStepLabel)
     {
         return;
     }
 
     model.page = m_page;
-    model.stepAmount = m_stepAmount;
     model.title = "Jewels Bank";
-    model.stepLabel = "x" + std::to_string(m_stepAmount);
+    model.stepLabel = nextStepLabel;
     model.refreshLabel = "Sync";
     model.depositAllLabel = "Dep. All";
     model.pageToggleLabel = m_page == 0 ? "Page 2 >" : "< Page 1";
@@ -504,7 +495,6 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     }
 
     binder.MarkDirty("page");
-    binder.MarkDirty("step_amount");
     binder.MarkDirty("title");
     binder.MarkDirty("step_label");
     binder.MarkDirty("refresh_label");
