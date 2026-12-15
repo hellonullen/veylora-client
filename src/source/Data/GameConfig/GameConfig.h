@@ -23,8 +23,14 @@ public:
     }
 
     // Window
-    int  GetWindowWidth()  const { return m_windowWidth; }
-    int  GetWindowHeight() const { return m_windowHeight; }
+    int GetWindowWidth() const
+    {
+        return m_windowWidth;
+    }
+    int GetWindowHeight() const
+    {
+        return m_windowHeight;
+    }
     WindowMode GetWindowMode() const
     {
         return m_windowMode;
@@ -34,38 +40,65 @@ public:
     void SetWindowMode(WindowMode mode);
 
     // Audio — volume 0 = off, >0 = on. No separate Enabled flag.
-    int  GetSoundVolume()  const { return m_soundVolume; }
-    int  GetMusicVolume()  const { return m_musicVolume; }
+    int GetSoundVolume() const
+    {
+        return m_soundVolume;
+    }
+    int GetMusicVolume() const
+    {
+        return m_musicVolume;
+    }
 
     void SetSoundVolume(int level);
     void SetMusicVolume(int level);
 
     // Login
-    bool GetRememberMe() const { return m_rememberMe; }
+    bool GetRememberMe() const
+    {
+        return m_rememberMe;
+    }
     void SetRememberMe(bool remember);
 
     // Whether the password (not just the username) may be persisted. Off by
     // default: "remember me" saves only the username unless the player opts in
     // on a machine they trust.
-    bool GetSavePassword() const { return m_savePassword; }
+    bool GetSavePassword() const
+    {
+        return m_savePassword;
+    }
     void SetSavePassword(bool save);
 
     // Drops the saved username and password from config.ini and revokes the
     // save-password consent. Used when the player edits the credentials.
     void ClearCredentials();
 
-    std::wstring GetLanguageSelection() const { return m_languageSelection; }
+    std::wstring GetLanguageSelection() const
+    {
+        return m_languageSelection;
+    }
     void SetLanguageSelection(const std::wstring& lang);
 
     void SetEncryptedUsername(const std::wstring& encryptedUsername);
-    std::wstring GetEncryptedUsername() const { return m_encryptedUsername; }
+    std::wstring GetEncryptedUsername() const
+    {
+        return m_encryptedUsername;
+    }
 
     void SetEncryptedPassword(const std::wstring& encryptedPassword);
-    std::wstring GetEncryptedPassword() const { return m_encryptedPassword; }
+    std::wstring GetEncryptedPassword() const
+    {
+        return m_encryptedPassword;
+    }
 
     // Connection
-    std::wstring GetServerIP() const { return m_serverIP; }
-    int GetServerPort() const { return m_serverPort; }
+    std::wstring GetServerIP() const
+    {
+        return m_serverIP;
+    }
+    int GetServerPort() const
+    {
+        return m_serverPort;
+    }
     // The port of the chat server the friend window's chat rooms connect to.
     int GetChatServerPort() const
     {
@@ -83,7 +116,10 @@ public:
     // UI — I18N locale code ("en", "de", ...) for the typed translation
     // accessors. Distinct from GetLanguageSelection above, which is the
     // legacy "Eng"/"Por"/"Spn" data-dir prefix used by .bmd asset loaders.
-    std::wstring GetUILocale() const { return m_uiLocale; }
+    std::wstring GetUILocale() const
+    {
+        return m_uiLocale;
+    }
     void SetUILocale(const std::wstring& locale);
 
     // Whether item names are shown in the UI language (GetUILocale); off keeps them English
@@ -95,11 +131,17 @@ public:
     void SetTranslateItemNames(bool translate);
 
     // UI font family name (GDI face name). Empty = platform default.
-    std::wstring GetFontSelection() const { return m_fontSelection; }
+    std::wstring GetFontSelection() const
+    {
+        return m_fontSelection;
+    }
     void SetFontSelection(const std::wstring& font);
 
     // Active RmlUi theme name ("legacy"/"modern") -- see UI::RmlBridge::RmlTheme.
-    std::wstring GetRmlTheme() const { return m_rmlTheme; }
+    std::wstring GetRmlTheme() const
+    {
+        return m_rmlTheme;
+    }
     void SetRmlTheme(const std::wstring& theme);
 
     // Global RmlUi UI scale, as a percentage (100 = normal). Drives RmlUiRuntime's
@@ -107,7 +149,10 @@ public:
     // setter clamps to [CfgDefaults::CfgMinUIScalePercent, CfgDefaults::CfgMaxUIScalePercent];
     // a value read from disk is taken as-is, so a hand-edited config.ini stays authoritative
     // until something writes the setting back.
-    int GetUIScalePercent() const { return m_uiScalePercent; }
+    int GetUIScalePercent() const
+    {
+        return m_uiScalePercent;
+    }
     void SetUIScalePercent(int percent);
 
     // Under how many seconds left a buff icon shows its seconds; 0 shows none ([UI] BuffCountdownSeconds).
@@ -118,8 +163,14 @@ public:
     void SetBuffCountdownSeconds(int seconds);
 
     // Custom dragged position (physical pixels) for the compact FPS/EXP HUD, -1 = default corner.
-    int GetFpsHudPosX() const { return m_fpsHudPosX; }
-    int GetFpsHudPosY() const { return m_fpsHudPosY; }
+    int GetFpsHudPosX() const
+    {
+        return m_fpsHudPosX;
+    }
+    int GetFpsHudPosY() const
+    {
+        return m_fpsHudPosY;
+    }
     void SetFpsHudPos(int x, int y);
 
     // Chat commands - the favourites and the named templates of the command
@@ -138,12 +189,21 @@ public:
     void SetChatCommandTemplates(const std::vector<std::wstring>& templates);
 
     // Camera
-    int GetZoom() const { return m_zoom; }
+    int GetZoom() const
+    {
+        return m_zoom;
+    }
     void SetZoom(int zoom);
 
     // Render
-    bool GetSortParticleDraws() const { return m_sortParticleDraws; }
-    bool GetVSyncEnabled() const { return m_vsyncEnabled; }
+    bool GetSortParticleDraws() const
+    {
+        return m_sortParticleDraws;
+    }
+    bool GetVSyncEnabled() const
+    {
+        return m_vsyncEnabled;
+    }
     void SetVSyncEnabled(bool enabled);
     // The look preset ([Render] Look).
     LookPreset GetLook() const
@@ -182,10 +242,22 @@ public:
         return m_sharpness;
     }
     void SetSharpness(int percent);
-    bool GetEnhancedLighting() const { return m_enhancedLighting; }
-    void SetEnhancedLighting(bool enabled) { m_enhancedLighting = enabled; }
-    bool GetDynamicLights() const { return m_dynamicLights; }
-    void SetDynamicLights(bool enabled) { m_dynamicLights = enabled; }
+    bool GetEnhancedLighting() const
+    {
+        return m_enhancedLighting;
+    }
+    void SetEnhancedLighting(bool enabled)
+    {
+        m_enhancedLighting = enabled;
+    }
+    bool GetDynamicLights() const
+    {
+        return m_dynamicLights;
+    }
+    void SetDynamicLights(bool enabled)
+    {
+        m_dynamicLights = enabled;
+    }
     bool GetSunlight() const
     {
         return m_sunlight;
@@ -194,10 +266,22 @@ public:
     {
         m_sunlight = enabled;
     }
-    bool GetLightMood() const { return m_lightMood; }
-    void SetLightMood(bool enabled) { m_lightMood = enabled; }
-    bool GetPostProcessing() const { return m_postProcessing; }
-    void SetPostProcessing(bool enabled) { m_postProcessing = enabled; }
+    bool GetLightMood() const
+    {
+        return m_lightMood;
+    }
+    void SetLightMood(bool enabled)
+    {
+        m_lightMood = enabled;
+    }
+    bool GetPostProcessing() const
+    {
+        return m_postProcessing;
+    }
+    void SetPostProcessing(bool enabled)
+    {
+        m_postProcessing = enabled;
+    }
     bool GetBloom() const
     {
         return m_bloom;
@@ -241,22 +325,43 @@ public:
     // diagnostics to persisted, in-game-options-exposed settings -- see MainScene.h's
     // SetDisableEffects/SetDisableParticles/SetDisableSkillEffectModels/SetDisableBoids/
     // SetDisableWingShadow for what each one actually gates.
-    bool GetDisableEffects() const { return m_disableEffects; }
+    bool GetDisableEffects() const
+    {
+        return m_disableEffects;
+    }
     void SetDisableEffects(bool disabled);
-    bool GetDisableParticles() const { return m_disableParticles; }
+    bool GetDisableParticles() const
+    {
+        return m_disableParticles;
+    }
     void SetDisableParticles(bool disabled);
-    bool GetDisableSkillEffectModels() const { return m_disableSkillEffectModels; }
+    bool GetDisableSkillEffectModels() const
+    {
+        return m_disableSkillEffectModels;
+    }
     void SetDisableSkillEffectModels(bool disabled);
-    bool GetDisableBoids() const { return m_disableBoids; }
+    bool GetDisableBoids() const
+    {
+        return m_disableBoids;
+    }
     void SetDisableBoids(bool disabled);
-    bool GetDisableWingShadow() const { return m_disableWingShadow; }
+    bool GetDisableWingShadow() const
+    {
+        return m_disableWingShadow;
+    }
     void SetDisableWingShadow(bool disabled);
-    bool GetDisableBodyShadows() const { return m_disableBodyShadows; }
+    bool GetDisableBodyShadows() const
+    {
+        return m_disableBodyShadows;
+    }
     void SetDisableBodyShadows(bool disabled);
 
     // User-chosen FPS cap when VSync is off; -1 = uncapped. Same promotion story as the toggles
     // above, this time for the console-only `$fps <N>` diagnostic (SceneManager::SetTargetFps).
-    int GetFpsCap() const { return m_fpsCap; }
+    int GetFpsCap() const
+    {
+        return m_fpsCap;
+    }
     void SetFpsCap(int fps);
 
     // Active texture pack (a folder in Data/TexturePacks), empty for the original textures. The
@@ -276,10 +381,16 @@ public:
 
     // GPU backend override -- "default"/"vulkan"/"direct3d12"/"metal". Manual config.ini edit
     // only, same as GetSortParticleDraws() above: no setter, no in-game options-window exposure.
-    std::wstring GetRenderBackend() const { return m_renderBackend; }
+    std::wstring GetRenderBackend() const
+    {
+        return m_renderBackend;
+    }
 
     // [UI] EnableAnimationTaskPool: manual config.ini edit only, like the two above.
-    bool GetEnableAnimationTaskPool() const { return m_enableAnimationTaskPool; }
+    bool GetEnableAnimationTaskPool() const
+    {
+        return m_enableAnimationTaskPool;
+    }
 
     // Helpers
     static std::wstring BinaryToHex(const BYTE* data, DWORD size);
@@ -302,12 +413,12 @@ private:
 
     std::filesystem::path m_configPath;
 
-    int  m_windowWidth;
-    int  m_windowHeight;
+    int m_windowWidth;
+    int m_windowHeight;
     WindowMode m_windowMode;
 
-    int  m_soundVolume;
-    int  m_musicVolume;
+    int m_soundVolume;
+    int m_musicVolume;
 
     std::vector<std::wstring> m_chatCommandFavourites;
     std::vector<std::wstring> m_chatCommandTemplates;

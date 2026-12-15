@@ -16,7 +16,7 @@
 #include "Core/Platform/UserFolder.h"
 #include "Core/Utilities/Log/MuLogger.h"
 #include "Core/Platform/WinCompat.h"
-#include "Core/Platform/WinIni.h"  // private-profile (.ini) API
+#include "Core/Platform/WinIni.h" // private-profile (.ini) API
 #include "Core/Platform/PlatformCrypto.h"
 
 GameConfig& GameConfig::GetInstance()
@@ -48,7 +48,7 @@ GameConfig::GameConfig()
         lastSlash = lastBackslash ? lastBackslash : lastForwardSlash;
     if (lastSlash)
     {
-        *(lastSlash + 1) = L'\0';  // Keep the trailing separator
+        *(lastSlash + 1) = L'\0'; // Keep the trailing separator
     }
 
 #ifdef MU_ENABLE_CONTROL_SOCKET
@@ -96,15 +96,15 @@ void GameConfig::Load()
     using namespace CfgKeys;
     using namespace CfgDefaults;
 
-    m_windowWidth  = ReadInt(CfgSectionWindow, CfgKeyWidth, CfgDefaultWindowWidth);
+    m_windowWidth = ReadInt(CfgSectionWindow, CfgKeyWidth, CfgDefaultWindowWidth);
     m_windowHeight = ReadInt(CfgSectionWindow, CfgKeyHeight, CfgDefaultWindowHeight);
     m_windowMode = ReadWindowMode();
 
-    m_soundVolume  = ReadInt(CfgSectionAudio, CfgKeySoundVolume, CfgDefaultSoundVolume);
-    m_musicVolume  = ReadInt(CfgSectionAudio, CfgKeyMusicVolume, CfgDefaultMusicVolume);
+    m_soundVolume = ReadInt(CfgSectionAudio, CfgKeySoundVolume, CfgDefaultSoundVolume);
+    m_musicVolume = ReadInt(CfgSectionAudio, CfgKeyMusicVolume, CfgDefaultMusicVolume);
 
-    m_rememberMe        = ReadBool(CfgSectionLogin, CfgKeyRememberMe, CfgDefaultRememberMe);
-    m_savePassword      = ReadBool(CfgSectionLogin, CfgKeySavePassword, CfgDefaultSavePassword);
+    m_rememberMe = ReadBool(CfgSectionLogin, CfgKeyRememberMe, CfgDefaultRememberMe);
+    m_savePassword = ReadBool(CfgSectionLogin, CfgKeySavePassword, CfgDefaultSavePassword);
     m_languageSelection = ReadString(CfgSectionLogin, CfgKeyLanguage, CfgDefaultLanguage);
     m_encryptedUsername = ReadString(CfgSectionLogin, CfgKeyEncryptedUsername, CfgDefaultEncryptedUsername);
     m_encryptedPassword = ReadString(CfgSectionLogin, CfgKeyEncryptedPassword, CfgDefaultEncryptedPassword);
@@ -146,15 +146,16 @@ void GameConfig::Load()
     // files don't accumulate orphans. Append one line per retired key — no
     // central registry of valid keys to keep in sync.
     RemoveObsoleteKey(CfgSectionGraphics, L"RenderTextType");
-    RemoveObsoleteKey(CfgSectionGraphics, L"ColorDepth");      // 16/32bpp toggle, dead since fullscreen uses GetDesktopBitsPerPel
-    RemoveObsoleteKey(CfgSectionAudio,    L"SoundEnabled");   // replaced by SoundVolume==0
-    RemoveObsoleteKey(CfgSectionAudio,    L"MusicEnabled");   // replaced by MusicVolume==0
-    RemoveObsoleteKey(CfgSectionAudio,    L"VolumeLevel");    // legacy single-volume key
-    RemoveObsoleteKey(CfgSectionLogin,    L"Version");        // launcher metadata, never read by client
-    RemoveObsoleteKey(CfgSectionLogin,    L"TestVersion");    // launcher metadata, never read by client
-    RemoveObsoleteKey(CfgSectionRender,   L"CoreProfile");    // OpenGL context flag, unused since SDL GPU
-    RemoveObsoleteSection(CfgSectionGraphics);                // empty after RenderTextType + ColorDepth removal
-    RemoveObsoleteSection(L"PARTITION");                      // launcher metadata, never read by client
+    RemoveObsoleteKey(CfgSectionGraphics,
+                      L"ColorDepth"); // 16/32bpp toggle, dead since fullscreen uses GetDesktopBitsPerPel
+    RemoveObsoleteKey(CfgSectionAudio, L"SoundEnabled"); // replaced by SoundVolume==0
+    RemoveObsoleteKey(CfgSectionAudio, L"MusicEnabled"); // replaced by MusicVolume==0
+    RemoveObsoleteKey(CfgSectionAudio, L"VolumeLevel");  // legacy single-volume key
+    RemoveObsoleteKey(CfgSectionLogin, L"Version");      // launcher metadata, never read by client
+    RemoveObsoleteKey(CfgSectionLogin, L"TestVersion");  // launcher metadata, never read by client
+    RemoveObsoleteKey(CfgSectionRender, L"CoreProfile"); // OpenGL context flag, unused since SDL GPU
+    RemoveObsoleteSection(CfgSectionGraphics);           // empty after RenderTextType + ColorDepth removal
+    RemoveObsoleteSection(L"PARTITION");                 // launcher metadata, never read by client
 }
 
 void GameConfig::Save()
@@ -549,9 +550,12 @@ std::vector<BYTE> GameConfig::HexToBinary(const std::wstring& hex)
 
     binary.reserve(hex.length() / 2);
 
-    auto hex_char_to_byte = [](wchar_t c) -> BYTE {
-        if (c >= L'0' && c <= L'9') return (c - L'0');
-        if (c >= L'a' && c <= L'f') return (c - L'a' + 10);
+    auto hex_char_to_byte = [](wchar_t c) -> BYTE
+    {
+        if (c >= L'0' && c <= L'9')
+            return (c - L'0');
+        if (c >= L'a' && c <= L'f')
+            return (c - L'a' + 10);
         return (c - L'A' + 10);
     };
 
@@ -575,20 +579,25 @@ std::vector<BYTE> GameConfig::HexToBinary(const std::wstring& hex)
 void GameConfig::DecryptCredentials(wchar_t* outUser, wchar_t* outPass, size_t userBufSize, size_t passBufSize)
 {
     // Start empty so a missing username/password never leaves stale text behind.
-    if (outUser && userBufSize) outUser[0] = L'\0';
-    if (outPass && passBufSize) outPass[0] = L'\0';
+    if (outUser && userBufSize)
+        outUser[0] = L'\0';
+    if (outPass && passBufSize)
+        outPass[0] = L'\0';
 
     // Decrypt Username
     std::wstring user = DecryptSetting(GetEncryptedUsername());
-    if (!user.empty() && outUser && userBufSize) {
+    if (!user.empty() && outUser && userBufSize)
+    {
         wcsncpy_s(outUser, userBufSize, user.c_str(), _TRUNCATE);
     }
 
     // Decrypt Password only when the player consented to storing it; otherwise
     // only the username is remembered.
-    if (m_savePassword) {
+    if (m_savePassword)
+    {
         std::wstring pass = DecryptSetting(GetEncryptedPassword());
-        if (!pass.empty() && outPass && passBufSize) {
+        if (!pass.empty() && outPass && passBufSize)
+        {
             wcsncpy_s(outPass, passBufSize, pass.c_str(), _TRUNCATE);
         }
     }
@@ -629,7 +638,8 @@ std::wstring GameConfig::ReadString(const wchar_t* section, const wchar_t* key, 
     std::vector<wchar_t> buffer(2048);
     while (true)
     {
-        DWORD charsRead = GetPrivateProfileStringW(section, key, defaultValue.c_str(), buffer.data(), static_cast<DWORD>(buffer.size()), m_configPath.wstring().c_str());
+        DWORD charsRead = GetPrivateProfileStringW(section, key, defaultValue.c_str(), buffer.data(),
+                                                   static_cast<DWORD>(buffer.size()), m_configPath.wstring().c_str());
         if (charsRead < buffer.size() - 1)
         {
             return std::wstring(buffer.data());
@@ -657,18 +667,22 @@ void GameConfig::RemoveObsoleteSection(const wchar_t* section)
 
 std::wstring GameConfig::DecryptSetting(const std::wstring& hexInput)
 {
-    if (hexInput.empty()) return L"";
+    if (hexInput.empty())
+        return L"";
 
     // Convert Hex String back to Binary Blob
     std::vector<BYTE> encryptedData = HexToBinary(hexInput);
-    if (encryptedData.empty()) return L"";
+    if (encryptedData.empty())
+        return L"";
 
     std::vector<std::uint8_t> decryptedData;
     if (mu_decrypt_blob(encryptedData.data(), encryptedData.size(), decryptedData) ||
         mu_decrypt_legacy_blob(encryptedData.data(), encryptedData.size(), decryptedData))
     {
-        std::wstring result(reinterpret_cast<const wchar_t*>(decryptedData.data()), decryptedData.size() / sizeof(wchar_t));
-        if (!result.empty() && result.back() == L'\0') {
+        std::wstring result(reinterpret_cast<const wchar_t*>(decryptedData.data()),
+                            decryptedData.size() / sizeof(wchar_t));
+        if (!result.empty() && result.back() == L'\0')
+        {
             result.pop_back();
         }
         return result;
@@ -679,7 +693,8 @@ std::wstring GameConfig::DecryptSetting(const std::wstring& hexInput)
 
 std::wstring GameConfig::EncryptSetting(const wchar_t* input)
 {
-    if (!input || wcslen(input) == 0) return L"";
+    if (!input || wcslen(input) == 0)
+        return L"";
 
     const std::size_t inputSize = (wcslen(input) + 1) * sizeof(wchar_t);
     std::vector<std::uint8_t> encryptedData;

@@ -200,8 +200,8 @@ void mu::ui::window::CMiniMap::HandleNavigatorClick()
 
     int tx = 0;
     int ty = 0;
-    if (!UI::MiniMap::ScreenToMapTile(screen, heroX, heroY, length, UI::MiniMap::MapRotation,
-                                        m_PendingClickMouseX, m_PendingClickMouseY, tx, ty))
+    if (!UI::MiniMap::ScreenToMapTile(screen, heroX, heroY, length, UI::MiniMap::MapRotation, m_PendingClickMouseX,
+                                      m_PendingClickMouseY, tx, ty))
     {
         return;
     }
@@ -217,8 +217,7 @@ void mu::ui::window::CMiniMap::HandleNavigatorClick()
     m_navWorld = gMapManager.WorldActive;
 
     const auto result = GameLogic::Automation::WalkTo(m_navTargetX, m_navTargetY);
-    if (result == GameLogic::Automation::MoveResult::Arrived ||
-        result == GameLogic::Automation::MoveResult::NoPath)
+    if (result == GameLogic::Automation::MoveResult::Arrived || result == GameLogic::Automation::MoveResult::NoPath)
     {
         m_navActive = false;
     }
@@ -240,8 +239,7 @@ void mu::ui::window::CMiniMap::UpdateNavigator()
         return;
 
     const auto result = GameLogic::Automation::WalkTo(m_navTargetX, m_navTargetY);
-    if (result == GameLogic::Automation::MoveResult::Arrived ||
-        result == GameLogic::Automation::MoveResult::NoPath)
+    if (result == GameLogic::Automation::MoveResult::Arrived || result == GameLogic::Automation::MoveResult::NoPath)
     {
         m_navActive = false;
     }
@@ -311,7 +309,8 @@ void mu::ui::window::CMiniMap::LoadImages(const wchar_t* Filename)
         m_WorldName = Filename;
     }
 
-    mu_swprintf(Fname, L"Data\\Local\\%ls\\Minimap\\Minimap_%ls_%ls.bmd", g_strSelectedML.c_str(), Filename, g_strSelectedML.c_str());
+    mu_swprintf(Fname, L"Data\\Local\\%ls\\Minimap\\Minimap_%ls_%ls.bmd", g_strSelectedML.c_str(), Filename,
+                g_strSelectedML.c_str());
 
     for (i = 0; i < MAX_MINI_MAP_DATA; i++)
     {
@@ -340,7 +339,7 @@ void mu::ui::window::CMiniMap::LoadImages(const wchar_t* Filename)
             {
                 BuxConvert(pSeek, Size);
 
-                MINI_MAP_FILE current{ };
+                MINI_MAP_FILE current{};
                 auto target = &(m_Mini_Map_Data[i]);
                 memcpy(&current, pSeek, Size);
                 memcpy(target, pSeek, Size);
@@ -410,25 +409,29 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
     c.Bind("nav_transform", &model.navTransform);
     c.Bind("nav_text", &model.navText);
 
-    c.BindEventCallback("minimap_close", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { m_PendingClose = true; });
-    c.BindEventCallback("minimap_zoom_in", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+    c.BindEventCallback("minimap_close",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_PendingClose = true; });
+    c.BindEventCallback("minimap_zoom_in",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
                             AdjustZoom(0.25f);
                             PlayBuffer(SOUND_CLICK01);
                         });
-    c.BindEventCallback("minimap_zoom_out", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+    c.BindEventCallback("minimap_zoom_out",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
                             AdjustZoom(-0.25f);
                             PlayBuffer(SOUND_CLICK01);
                         });
-    c.BindEventCallback("minimap_nav_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+    c.BindEventCallback("minimap_nav_click",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
                             m_PendingClickMouseX = g_fWindowMouseX;
                             m_PendingClickMouseY = g_fWindowMouseY;
                             m_PendingNavClick = true;
                         });
-    c.BindEventCallback("minimap_nav_cancel", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+    c.BindEventCallback("minimap_nav_cancel",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         {
                             m_PendingNavCancel = true;
                             PlayBuffer(SOUND_CLICK01);
@@ -463,7 +466,8 @@ void mu::ui::window::CMiniMap::SyncRmlModel()
 void mu::ui::window::CMiniMap::SyncScreen()
 {
     UI::RmlBridge::SyncNativeTextSize(m_RmlView.Binder());
-    Sync(m_RmlView.Binder(), &MiniMapRmlModel::closeHint, "close_hint", StringUtils::WideToNarrow(I18N::Game::Close388));
+    Sync(m_RmlView.Binder(), &MiniMapRmlModel::closeHint, "close_hint",
+         StringUtils::WideToNarrow(I18N::Game::Close388));
 
     // The border tiles depend on the screen alone: rebuilt when it changes, or when a theme reload
     // left the model empty.

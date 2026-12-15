@@ -46,7 +46,6 @@ public:
     void LoadImages(const wchar_t* Filename);
     void UnloadImages();
 
-
 private:
     void BuildRmlUi();
     void SyncRmlModel();
@@ -67,8 +66,9 @@ private:
 
     void BindRmlModel(Rml::DataModelConstructor& c, MiniMapRmlModel& model);
     UI::RmlBridge::ThemedView<MiniMapRmlModel> m_RmlView{"mini_map",
-        [this](Rml::DataModelConstructor& c, MiniMapRmlModel& model) { BindRmlModel(c, model); },
-        {{"Data/Interface/RmlUi/mini_map.rml"}}};
+                                                         [this](Rml::DataModelConstructor& c, MiniMapRmlModel& model)
+                                                         { BindRmlModel(c, model); },
+                                                         {{"Data/Interface/RmlUi/mini_map.rml"}}};
     bool m_PendingClose = false;
     bool m_PendingNavClick = false;
     bool m_PendingNavCancel = false;
@@ -82,4 +82,4 @@ private:
     // The screen the border tiles' matrices were built for (SyncScreen()).
     UI::MiniMap::Screen m_SideLinesScreen;
 };
-}
+} // namespace mu::ui::window

@@ -38,11 +38,11 @@ namespace
 // Draws a segmented monster HP bar centered on centerX/topY; steps sets segment count, scale compresses width.
 void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
 {
-    const float borderHeight = 2.f;                  // vertical inset (unscaled)
-    const float borderWidth = 2.f * scale;           // horizontal inset
-    const float stepSeparatorWidth = 1.f * scale;    // gap between segments
-    const float segmentSpan = 80.f * scale;          // total span of the segment track
-    const float widthPerStep = segmentSpan / steps;  // derived: fewer steps -> wider segments
+    const float borderHeight = 2.f;                 // vertical inset (unscaled)
+    const float borderWidth = 2.f * scale;          // horizontal inset
+    const float stepSeparatorWidth = 1.f * scale;   // gap between segments
+    const float segmentSpan = 80.f * scale;         // total span of the segment track
+    const float widthPerStep = segmentSpan / steps; // derived: fewer steps -> wider segments
     const float stepsWidth = segmentSpan - 2.f * stepSeparatorWidth;
     const float totalWidth = stepsWidth + borderWidth * 2.f;
 
@@ -58,8 +58,7 @@ void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
     RenderColorQuadARGB((float)x, (float)y, totalWidth, 5.f, 0xFF330000u);
 
     // Inner track.
-    RenderColorQuadARGB((float)(x + borderWidth), (float)(y + borderHeight), stepsWidth, 1.f,
-        0xFF320A00u);
+    RenderColorQuadARGB((float)(x + borderWidth), (float)(y + borderHeight), stepsWidth, 1.f, 0xFF320A00u);
 
     // HealthStatus < 0 is the "unknown HP" sentinel; render a full bar for it instead of empty.
     const float clampedHealth = (health < 0.f) ? 1.f : health;
@@ -68,33 +67,29 @@ void DrawHealthBar(int centerX, int topY, float health, int steps, float scale)
     // Filled health segments.
     for (int k = 0; k < stepHP; ++k)
     {
-        RenderColorQuadARGB(
-            (float)(x + borderWidth + (k * widthPerStep)),
-            (float)(y + borderHeight),
-            widthPerStep - stepSeparatorWidth,
-            2.f,
-            0xFFFA0A00u);
+        RenderColorQuadARGB((float)(x + borderWidth + (k * widthPerStep)), (float)(y + borderHeight),
+                            widthPerStep - stepSeparatorWidth, 2.f, 0xFFFA0A00u);
     }
     DisableAlphaBlend();
 }
-    // Formatted number helper with comma grouping (e.g. 45200 -> 45,200).
-    void FormatWithCommas(int value, wchar_t* outBuf, size_t outCap)
+// Formatted number helper with comma grouping (e.g. 45200 -> 45,200).
+void FormatWithCommas(int value, wchar_t* outBuf, size_t outCap)
+{
+    wchar_t raw[32];
+    std::swprintf(raw, std::size(raw), L"%d", std::max(0, value));
+    const size_t len = std::wcslen(raw);
+    size_t pos = 0;
+    for (size_t i = 0; i < len && pos + 2 < outCap; ++i)
     {
-        wchar_t raw[32];
-        std::swprintf(raw, std::size(raw), L"%d", std::max(0, value));
-        const size_t len = std::wcslen(raw);
-        size_t pos = 0;
-        for (size_t i = 0; i < len && pos + 2 < outCap; ++i)
+        if (i > 0 && ((len - i) % 3) == 0)
         {
-            if (i > 0 && ((len - i) % 3) == 0)
-            {
-                outBuf[pos++] = L',';
-            }
-            outBuf[pos++] = raw[i];
+            outBuf[pos++] = L',';
         }
-        outBuf[pos] = L'\0';
+        outBuf[pos++] = raw[i];
     }
+    outBuf[pos] = L'\0';
 }
+} // namespace
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -286,7 +281,7 @@ void mu::ui::window::CNameWindow::RenderName()
     {
         return;
     }
-#endif//GUILD_WAR_EVENT
+#endif // GUILD_WAR_EVENT
 
     // The selected NPC's and player's names are chat tags (RefreshNameTags); a monster's is drawn here.
     if (SelectedNpc == -1 && SelectedCharacter != -1)
@@ -393,9 +388,7 @@ void mu::ui::window::CNameWindow::RenderMonsterHealthBars()
 
         CameraProjection::WorldToScreen(g_Camera, Position, &ScreenX, &ScreenY);
 
-        if (ScreenX < -100 || ScreenY < -100
-            || ScreenX > (REFERENCE_WIDTH + 100)
-            || ScreenY > (REFERENCE_HEIGHT + 100))
+        if (ScreenX < -100 || ScreenY < -100 || ScreenX > (REFERENCE_WIDTH + 100) || ScreenY > (REFERENCE_HEIGHT + 100))
             continue;
 
         // Fixed at ~3/7 width with 8 segments so each stays close to the original thickness.

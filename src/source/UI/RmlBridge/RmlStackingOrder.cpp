@@ -15,9 +15,9 @@ constexpr float NoticesDepth = 20.0f;      // UI::Notices::Render(), after every
 constexpr float SceneBalloonDepth = 29.0f; // CUIMng::Render(): balloons, then its windows
 constexpr float SceneWindowDepth = 30.0f;
 constexpr float OverSceneWindowsDepth = 30.5f; // a main-scene window opened over CUIMng's windows
-constexpr float SceneMessageBoxDepth = 31.0f; // the login scene's g_MessageBox, after CUIMng
-constexpr float LoadingScreenDepth = 40.0f;   // the loading scene draws nothing else
-constexpr float ReconnectDialogDepth = 50.0f; // after the whole scene
+constexpr float SceneMessageBoxDepth = 31.0f;  // the login scene's g_MessageBox, after CUIMng
+constexpr float LoadingScreenDepth = 40.0f;    // the loading scene draws nothing else
+constexpr float ReconnectDialogDepth = 50.0f;  // after the whole scene
 
 constexpr DocumentScene MainScene = DocumentScene::Main;
 constexpr DocumentScene AnyScene = DocumentScene::Any;
