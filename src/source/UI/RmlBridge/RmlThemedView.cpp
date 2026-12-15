@@ -34,11 +34,23 @@ public:
         Rml::RegisterPlugin(this);
     }
 
-    bool IsAlive(const Rml::Context* context) const { return m_Following && m_Alive.contains(context); }
+    bool IsAlive(const Rml::Context* context) const
+    {
+        return m_Following && m_Alive.contains(context);
+    }
 
-    int GetEventClasses() override { return EVT_BASIC; }
-    void OnContextCreate(Rml::Context* context) override { m_Alive.insert(context); }
-    void OnContextDestroy(Rml::Context* context) override { m_Alive.erase(context); }
+    int GetEventClasses() override
+    {
+        return EVT_BASIC;
+    }
+    void OnContextCreate(Rml::Context* context) override
+    {
+        m_Alive.insert(context);
+    }
+    void OnContextDestroy(Rml::Context* context) override
+    {
+        m_Alive.erase(context);
+    }
     void OnShutdown() override
     {
         m_Alive.clear();
@@ -60,12 +72,12 @@ ContextTracker& Tracker()
 
 namespace
 {
-Rml::Context* RuntimeContextFor(std::string_view documentName)
+Rml::Context* RuntimeContextFor(std::string_view /*documentName*/)
 {
     RmlUiRuntime& runtime = RmlUiRuntime::Instance();
     if (!runtime.IsCreated())
         return nullptr;
-    return documentName == "diagnostics.rml" ? runtime.GetDebugContext() : runtime.GetContext();
+    return runtime.GetContext();
 }
 
 ContextResolver& Resolver()
@@ -164,8 +176,8 @@ bool ThemedDocuments::Ensure()
 
 void ThemedDocuments::Reload()
 {
-    const bool anything = m_ModelCreated ||
-                          std::any_of(m_Slots.begin(), m_Slots.end(), [](const Slot& slot) { return slot.document; });
+    const bool anything =
+        m_ModelCreated || std::any_of(m_Slots.begin(), m_Slots.end(), [](const Slot& slot) { return slot.document; });
     if (!anything)
         return;
 

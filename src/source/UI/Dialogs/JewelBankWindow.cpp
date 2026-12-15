@@ -52,7 +52,8 @@ const std::array<EntryDef, CJewelBankWindow::EntryCount> kEntries = {{
     {"angel", "an", "Guardian Angel", 1, 32},      {"boxluck", "bl", "Box of Luck", 1, 32},
     {"firecracker", "fc", "Firecracker", 1, 32},   {"heartlove", "hl", "Heart of Love", 1, 32},
     {"silvermedal", "sm", "Silver Medal", 1, 32},  {"goldmedal", "gd", "Gold Medal", 1, 32},
-    {"luckycoin", "lc", "Lucky Coin", 1, 255},
+    {"luckycoin", "lc", "Lucky Coin", 1, 255},     {"rena", "rn", "Rena", 1, 32},
+    {"signoflord", "sl", "Sign of Lord", 1, 32},
 }};
 
 int FindEntryIndexBySyncCode(const std::wstring& code)
@@ -135,6 +136,7 @@ bool mu::ui::window::CJewelBankWindow::Update()
     const int setPage = m_pendingSetPage;
     const bool cycleStep = m_pendingCycleStep;
     const bool refresh = m_pendingRefresh;
+    const bool toggleAuto = m_pendingToggleAuto;
     std::vector<PendingHit> hits;
     hits.swap(m_pendingHits);
 
@@ -144,6 +146,7 @@ bool mu::ui::window::CJewelBankWindow::Update()
     m_pendingSetPage = -1;
     m_pendingCycleStep = false;
     m_pendingRefresh = false;
+    m_pendingToggleAuto = false;
 
     if (IsVisible())
     {
@@ -170,6 +173,13 @@ bool mu::ui::window::CJewelBankWindow::Update()
         else if (refresh)
         {
             SendBankCommand(L"/jbank sync");
+            PlayBuffer(SOUND_CLICK01);
+        }
+        else if (toggleAuto)
+        {
+            m_autoDeposit = !m_autoDeposit;
+            m_dirty = true;
+            SendBankCommand(m_autoDeposit ? L"/jbank auto on" : L"/jbank auto off");
             PlayBuffer(SOUND_CLICK01);
         }
         else if (depositAll)
@@ -218,6 +228,7 @@ void mu::ui::window::CJewelBankWindow::ClosingProcess()
     m_pendingSetPage = -1;
     m_pendingCycleStep = false;
     m_pendingRefresh = false;
+    m_pendingToggleAuto = false;
 }
 
 void mu::ui::window::CJewelBankWindow::HandleSyncNotice(const wchar_t* noticeText)
@@ -374,6 +385,8 @@ void mu::ui::window::CJewelBankWindow::BindRmlModel(Rml::DataModelConstructor& c
     c.Bind("refresh_label", &model.refreshLabel);
     c.Bind("deposit_all_label", &model.depositAllLabel);
     c.Bind("page_toggle_label", &model.pageToggleLabel);
+    c.Bind("auto_deposit_label", &model.autoDepositLabel);
+    c.Bind("auto_deposit", &model.autoDeposit);
     c.Bind("shortcut_hint", &model.shortcutHint);
 
     c.Bind("zen_label", &model.zenLabel);
@@ -417,6 +430,8 @@ void mu::ui::window::CJewelBankWindow::BindRmlModel(Rml::DataModelConstructor& c
                         { m_pendingCycleStep = true; });
     c.BindEventCallback("jbank_refresh", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { m_pendingRefresh = true; });
+    c.BindEventCallback("jbank_toggle_auto", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { m_pendingToggleAuto = true; });
 
     wchar_t closeText[256] = {};
     mu_swprintf_s(closeText, I18N::Game::CloseS, L"J");
@@ -464,7 +479,7 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     }
 
     const std::string nextStepLabel = "x" + std::to_string(m_stepAmount);
-    if (!m_dirty && model.page == m_page && model.stepLabel == nextStepLabel)
+    if (!m_dirty && model.page == m_page && model.stepLabel == nextStepLabel && model.autoDeposit == m_autoDeposit)
     {
         return;
     }
@@ -475,6 +490,8 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     model.refreshLabel = "Sync";
     model.depositAllLabel = "Dep. All";
     model.pageToggleLabel = m_page == 0 ? "Page 2 >" : "< Page 1";
+    model.autoDeposit = m_autoDeposit;
+    model.autoDepositLabel = m_autoDeposit ? "Auto: ON" : "Auto: OFF";
     model.shortcutHint = "Hotkey: [J]";
 
     const int zenBal = m_balances[0];
@@ -512,6 +529,8 @@ void mu::ui::window::CJewelBankWindow::SyncContent()
     binder.MarkDirty("refresh_label");
     binder.MarkDirty("deposit_all_label");
     binder.MarkDirty("page_toggle_label");
+    binder.MarkDirty("auto_deposit_label");
+    binder.MarkDirty("auto_deposit");
     binder.MarkDirty("shortcut_hint");
     binder.MarkDirty("zen_label");
     binder.MarkDirty("zen_count_text");

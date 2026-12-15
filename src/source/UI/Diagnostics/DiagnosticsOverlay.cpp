@@ -3,7 +3,9 @@
 #include "UI/Diagnostics/DiagnosticsModel.h"
 
 #include "Core/Utilities/FrameProfiler.h"
+#include "Data/GameConfig/GameConfig.h"
 #include "Render/Renderer/MuRenderer.h"
+#include "Scenes/SceneCore.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -44,6 +46,30 @@ constexpr ExpWindowOption kExpWindows[] = {
     {"EXP/h", std::chrono::seconds(3600), 1.0},
 };
 constexpr int kExpWindowCount = static_cast<int>(sizeof(kExpWindows) / sizeof(kExpWindows[0]));
+
+constexpr int kQuickFpsCaps[] = {60, 120, 144, -1};
+constexpr int kQuickFpsCapCount = static_cast<int>(sizeof(kQuickFpsCaps) / sizeof(kQuickFpsCaps[0]));
+
+Rml::String FormatFpsCapText(int cap)
+{
+    if (cap <= 0)
+    {
+        return "UNL";
+    }
+    return Rml::String(std::to_string(cap));
+}
+
+int NextQuickFpsCap(int currentCap)
+{
+    for (int i = 0; i < kQuickFpsCapCount; ++i)
+    {
+        if (kQuickFpsCaps[i] == currentCap)
+        {
+            return kQuickFpsCaps[(i + 1) % kQuickFpsCapCount];
+        }
+    }
+    return 120;
+}
 
 std::deque<ExpSample> g_expSamples;
 int g_expWindowMode = 1; // Default: EXP/m
@@ -170,8 +196,24 @@ void RegisterModel(Rml::DataModelConstructor& constructor, DiagnosticsModel& mod
     constructor.Bind("passes_left", &model.passesLeft);
     constructor.Bind("passes_right", &model.passesRight);
     constructor.Bind("history", &model.history);
+    constructor.Bind("fps_cap_text", &model.fpsCapText);
     constructor.Bind("exp_window_label", &model.expWindowLabel);
     constructor.Bind("exp_rate_text", &model.expRateText);
+    constructor.BindEventCallback("diag_cycle_fps_cap",
+                                  [](Rml::DataModelHandle handle, Rml::Event&, const Rml::VariantList&)
+                                  {
+                                      auto& cfg = GameConfig::GetInstance();
+                                      const int nextCap = NextQuickFpsCap(cfg.GetFpsCap());
+                                      SetTargetFps(nextCap);
+                                      cfg.SetFpsCap(nextCap);
+                                      cfg.Save();
+                                      if (g_view)
+                                      {
+                                          g_view->GetModel().fpsCapText = FormatFpsCapText(nextCap);
+                                      }
+                                      handle.DirtyVariable("fps_cap_text");
+                                      g_expDirty = true;
+                                  });
     constructor.BindEventCallback("diag_cycle_exp_window",
                                   [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                                   {
@@ -329,6 +371,7 @@ void Update(const FrameSummary& summary)
     {
         UpdateSummary(model, summary);
         UpdateTimings(model);
+        model.fpsCapText = FormatFpsCapText(GameConfig::GetInstance().GetFpsCap());
         UpdateExpMeter(model, now);
         g_expDirty = false;
         if (summary.counters)
@@ -375,6 +418,7 @@ void Update(const FrameSummary& summary)
                                                  "passes_right",
                                                  "history",
                                                  "info",
+                                                 "fps_cap_text",
                                                  "exp_window_label",
                                                  "exp_rate_text"};
         for (const char* field : Fields)

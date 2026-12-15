@@ -18,7 +18,7 @@ class CJewelBankWindow : public CObject
 public:
     static constexpr float LayerDepth = UI::RmlBridge::ForegroundPanelLayerDepth;
     static constexpr int WindowHeight = UI::Scaling::DockLogicalBottom;
-    static constexpr int EntryCount = 19; // Zen + 10 Page 1 jewels + 8 Page 2 items
+    static constexpr int EntryCount = 21; // Zen + 10 Page 1 jewels + 10 Page 2 items (incl. Rena & Sign of Lord)
 
     CJewelBankWindow();
     ~CJewelBankWindow() override;
@@ -66,6 +66,7 @@ private:
     CManager* m_pNewUIMng = nullptr;
     int m_page = 0;
     int m_stepAmount = 1;
+    bool m_autoDeposit = false;
     bool m_dirty = true;
     std::array<int, EntryCount> m_balances{};
 
@@ -76,6 +77,7 @@ private:
     int m_pendingSetPage = -1;
     bool m_pendingCycleStep = false;
     bool m_pendingRefresh = false;
+    bool m_pendingToggleAuto = false;
 
     UI::RmlBridge::ThemedView<JewelBankRmlModel> m_RmlView{
         "jewel_bank",

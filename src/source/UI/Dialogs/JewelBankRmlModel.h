@@ -34,6 +34,8 @@ struct JewelBankRmlModel
     Rml::String refreshLabel;
     Rml::String depositAllLabel;
     Rml::String pageToggleLabel;
+    Rml::String autoDepositLabel;
+    bool autoDeposit = false;
     Rml::String shortcutHint;
 
     Rml::String zenLabel;

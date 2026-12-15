@@ -90,6 +90,11 @@
 		<span id="jb_shortcut_hint" class="sharp-text jb-hint"
 		      data-style-font-size="small_text_px + 'px'">{{shortcut_hint}}</span>
 
+		<div class="jb-pill" id="btn_auto" data-class-active="auto_deposit" data-event-click="jbank_toggle_auto">
+			<span class="sharp-text sharp-centre sharp-middle jb-ctrl-text jb-auto-text"
+			      data-style-font-size="small_text_px + 'px'">{{auto_deposit_label}}</span>
+		</div>
+
 		<div id="btn_exit" data-event-click="jbank_exit" data-attr-data-hint="exit_tooltip"></div>
 		<div id="frame_corner_close" data-event-click="jbank_exit"></div>
 	</div>

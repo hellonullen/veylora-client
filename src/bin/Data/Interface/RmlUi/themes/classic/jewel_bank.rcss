@@ -73,7 +73,7 @@
 	height: 25px;
 }
 .jb-zen-row { height: 26px; margin-bottom: 1px; }
-.jb-rows.page-two .jb-row { height: 28px; }
+.jb-rows.page-two .jb-row { height: 25px; }
 
 .jb-row-bg {
 	position: absolute;
@@ -105,7 +105,8 @@
 	cursor: pointer;
 	pointer-events: auto;
 }
-.jb-zen-row .jb-mini-btn, .jb-rows.page-two .jb-mini-btn { top: 5px; }
+.jb-zen-row .jb-mini-btn { top: 5px; }
+.jb-rows.page-two .jb-mini-btn { top: 4px; }
 
 .jb-plus {
 	right: 21px;
@@ -128,8 +129,8 @@
 .jb-p2-note {
 	position: relative;
 	width: 158px;
-	height: 20px;
-	margin-top: 12px;
+	height: 16px;
+	margin-top: 6px;
 }
 .jb-note-text { top: 0; color: rgb(150, 185, 225); }
 
@@ -150,7 +151,18 @@
 .jb-btn-label { color: #ffffff; font-weight: bold; }
 
 .jb-hint {
-	left: 56px;
+	left: 52px;
 	top: 398px;
 	color: rgb(175, 180, 192);
 }
+
+#btn_auto {
+	right: 16px;
+	top: 394px;
+	width: 60px;
+}
+#btn_auto.active {
+	background-color: rgba(24, 72, 42, 235);
+	border-color: rgb(110, 220, 145);
+}
+#btn_auto.active .jb-auto-text { color: rgb(180, 255, 200); font-weight: bold; }

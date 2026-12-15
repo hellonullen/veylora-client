@@ -8,7 +8,10 @@
     <div id="panel">
         <div id="summary" class="section" data-if="details || fps_only" data-class-fps-only="!details">
             <div class="section-back"></div>
-            <div class="title" data-if="!details">FPS {{fps | whole}}</div>
+            <div id="fps_row" class="fps-row" data-if="!details" data-event-click="diag_cycle_fps_cap">
+                <span class="fps-label">FPS ({{fps_cap_text}})</span>
+                <span class="fps-val">{{fps | whole}}</span>
+            </div>
             <div class="title" data-if="details">FPS {{fps | fixed}}</div>
             <div id="exp_meter" class="exp-meter" data-if="fps_only &amp;&amp; !details" data-event-click="diag_cycle_exp_window">
                 <span class="exp-label">{{exp_window_label}}</span>
