@@ -70,6 +70,8 @@
 					<div class="slot" data-window="inventory"
 					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest"></div>
 					<div class="slot" data-window="inventory_extension" data-closes="storage_extension my_quest character"></div>
+					<div class="slot" data-window="jewel_bank"
+					     data-closes="party guild_info command command_list gold_bowman gold_bowman_lena gens_ranking mu_helper mu_helper_detail mu_helper_skill_list my_quest character storage storage_extension npc_shop mix trade my_shop purchase_shop lucky_coin_registration lucky_coin_exchange lucky_item"></div>
 					<div class="slot" data-window="storage"></div>
 					<div class="slot" data-window="storage_extension"></div>
 					<div class="slot" data-window="npc_shop"></div>

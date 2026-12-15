@@ -1981,7 +1981,7 @@ void ReceiveTradeInventoryExtended(std::span<const BYTE> ReceiveBuffer)
         if (isMixResult)
             UI::Mix::InsertItem(itemindex, itemData);
         else
-            listed.push_back({ itemindex, itemData });
+            listed.push_back({itemindex, itemData});
 
         Offset += length;
     }
@@ -2153,7 +2153,7 @@ void ReceiveChatWhisperResult(const BYTE* ReceiveBuffer)
     case 0:
     {
         UI::Chat::PostChat(ChatWhisperID, I18N::Game::NoUsers, mu::ui::window::TYPE_ERROR_MESSAGE,
-                                mu::ui::window::TYPE_WHISPER_MESSAGE);
+                           mu::ui::window::TYPE_WHISPER_MESSAGE);
     }
     }
 }
@@ -2190,6 +2190,15 @@ void ReceiveNotice(const BYTE* ReceiveBuffer)
     wchar_t Text[256]{};
     CMultiLanguage::ConvertFromUtf8(Text, Data->Notice);
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x0D [ReceiveNotice(%ls)]", Text);
+
+    if (wcsncmp(Text, L"[JBANK_SYNC]", 12) == 0 || wcsncmp(Text, L"[JBANK_SYNCP]", 13) == 0)
+    {
+        if (auto* jewelBank = g_pJewelBankWindow)
+        {
+            jewelBank->HandleSyncNotice(Text);
+        }
+        return;
+    }
 
     // A system line also answers a refused item use. A filter hides the line, not that answer.
     if (Data->Result == 1 && CHARACTER_SCENE != SceneFlag)
@@ -6077,7 +6086,7 @@ BOOL ReceiveDieExpLarge(const BYTE* ReceiveBuffer, BOOL bEncrypted)
     case eExperienceType_MonsterLevelTooLowForMasterExperience:
         // TODO: You need to kill stronger monsters to gain master experience.
         UI::Chat::PostSystem(L"You need to kill stronger monsters to gain master experience.",
-                                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
         return TRUE;
     }
 
@@ -7428,13 +7437,20 @@ void ReceiveTradeResult(const BYTE* ReceiveBuffer)
     wchar_t partnerName[MAX_USERNAME_SIZE + 1]{};
     CMultiLanguage::ConvertFromUtf8(partnerName, Data->ID, MAX_USERNAME_SIZE);
     // The server sends TradePartnerLevel big-endian.
-    const UI::Trade::Partner partner{ partnerName, ntoh16(Data->Level), Data->GuildKey };
+    const UI::Trade::Partner partner{partnerName, ntoh16(Data->Level), Data->GuildKey};
     switch (Data->SubCode)
     {
-    case 0: UI::Trade::RequestAnswered(UI::Trade::RequestReply::Declined, partner); break;
-    case 1: UI::Trade::RequestAnswered(UI::Trade::RequestReply::Accepted, partner); break;
-    case 2: UI::Trade::RequestAnswered(UI::Trade::RequestReply::Unavailable, partner); break;
-    default: break;
+    case 0:
+        UI::Trade::RequestAnswered(UI::Trade::RequestReply::Declined, partner);
+        break;
+    case 1:
+        UI::Trade::RequestAnswered(UI::Trade::RequestReply::Accepted, partner);
+        break;
+    case 2:
+        UI::Trade::RequestAnswered(UI::Trade::RequestReply::Unavailable, partner);
+        break;
+    default:
+        break;
     }
     App::Control::Events::RecordTradeAnswer(Data->SubCode, Data->ID);
 }
@@ -7469,10 +7485,18 @@ void ReceiveTradeYourResult(const BYTE* ReceiveBuffer)
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
     switch (Data->Value)
     {
-    case 0: UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::Cleared); break;
-    case 1: UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::Confirmed); break;
-    case 2: UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::BothReset); break;
-    default: UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::Unchanged); break;
+    case 0:
+        UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::Cleared);
+        break;
+    case 1:
+        UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::Confirmed);
+        break;
+    case 2:
+        UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::BothReset);
+        break;
+    default:
+        UI::Trade::PartnerConfirmChanged(UI::Trade::PartnerConfirm::Unchanged);
+        break;
     }
     App::Control::Events::RecordTradePartnerConfirm(Data->Value);
 }
@@ -7492,11 +7516,21 @@ void ReceiveTradeExit(const BYTE* ReceiveBuffer)
     auto Data = (LPPHEADER_DEFAULT)ReceiveBuffer;
     switch (Data->Value)
     {
-    case 0: UI::Trade::Closed(UI::Trade::CloseReason::Cancelled); break;
-    case 2: UI::Trade::Closed(UI::Trade::CloseReason::InventoryFull); break;
-    case 3: UI::Trade::Closed(UI::Trade::CloseReason::RequestCancelled); break;
-    case 4: UI::Trade::Closed(UI::Trade::CloseReason::ReinforcedItem); break;
-    default: UI::Trade::Closed(UI::Trade::CloseReason::Completed); break;
+    case 0:
+        UI::Trade::Closed(UI::Trade::CloseReason::Cancelled);
+        break;
+    case 2:
+        UI::Trade::Closed(UI::Trade::CloseReason::InventoryFull);
+        break;
+    case 3:
+        UI::Trade::Closed(UI::Trade::CloseReason::RequestCancelled);
+        break;
+    case 4:
+        UI::Trade::Closed(UI::Trade::CloseReason::ReinforcedItem);
+        break;
+    default:
+        UI::Trade::Closed(UI::Trade::CloseReason::Completed);
+        break;
     }
     App::Control::Events::RecordTradeClosed(Data->Value);
 }
@@ -7530,13 +7564,26 @@ void ReceiveStorageStatus(const BYTE* ReceiveBuffer)
 
     switch (Data->Value)
     {
-    case 0: UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::Unlocked); break;
-    case 1: UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::Locked); break;
-    case 10: UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::WrongPassword); break;
-    case 11: UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::AlreadyLocked); break;
-    case 12: UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::PasswordAccepted); break;
-    case 13: UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::PasswordRejected); break;
-    default: break;
+    case 0:
+        UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::Unlocked);
+        break;
+    case 1:
+        UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::Locked);
+        break;
+    case 10:
+        UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::WrongPassword);
+        break;
+    case 11:
+        UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::AlreadyLocked);
+        break;
+    case 12:
+        UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::PasswordAccepted);
+        break;
+    case 13:
+        UI::Storage::VaultStatusChanged(UI::Storage::VaultStatus::PasswordRejected);
+        break;
+    default:
+        break;
     }
 }
 
@@ -7548,8 +7595,8 @@ void ReceiveParty(const BYTE* ReceiveBuffer)
     UI::Dialogs::ConfirmRequest cfg;
     cfg.cancellable = true;
     cfg.lines = {
-        { CharactersClient[FindCharacterIndex(PartyKey)].ID, false },
-        { I18N::Game::SomeoneRequestsYouToJoinTheirAParty, false },
+        {CharactersClient[FindCharacterIndex(PartyKey)].ID, false},
+        {I18N::Game::SomeoneRequestsYouToJoinTheirAParty, false},
     };
     cfg.onAccept = [] { SocketClient->ToGameServer()->SendPartyInviteResponse(true, PartyKey); };
     cfg.onCancel = [] { SocketClient->ToGameServer()->SendPartyInviteResponse(false, PartyKey); };
@@ -7583,7 +7630,7 @@ void ReceivePartyResult(const BYTE* ReceiveBuffer)
         break;
     case 6:
         UI::Chat::PostSystem(I18N::Game::YouCannotFormAPartyWithAMemberOfTheOpposingGens,
-                                 mu::ui::window::TYPE_ERROR_MESSAGE);
+                             mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 7:
         UI::Chat::PostSystem(I18N::Game::YouCannotFormAPartyWithinABattleZone, mu::ui::window::TYPE_ERROR_MESSAGE);
@@ -7727,8 +7774,8 @@ void ReceiveGuild(const BYTE* ReceiveBuffer)
     const int guildPlayerKey = GuildPlayerKey;
     UI::Dialogs::ConfirmRequest cfg;
     cfg.cancellable = true;
-    cfg.lines.push_back({ CharactersClient[FindCharacterIndex(guildPlayerKey)].ID, false });
-    cfg.lines.push_back({ I18N::Game::YouHaveReceivedAnOfferToJoinAGuild, false });
+    cfg.lines.push_back({CharactersClient[FindCharacterIndex(guildPlayerKey)].ID, false});
+    cfg.lines.push_back({I18N::Game::YouHaveReceivedAnOfferToJoinAGuild, false});
     cfg.onAccept = [guildPlayerKey]() { SocketClient->ToGameServer()->SendGuildJoinResponse(true, guildPlayerKey); };
     cfg.onCancel = [guildPlayerKey]() { SocketClient->ToGameServer()->SendGuildJoinResponse(false, guildPlayerKey); };
     UI::Dialogs::ShowConfirm(std::move(cfg));
@@ -7741,7 +7788,7 @@ void ReceiveGuildResult(const BYTE* ReceiveBuffer)
     {
     case 0:
         UI::Chat::PostSystem(I18N::Game::GuildMasterHasRefusedYourRequestToJoinTheGuild,
-                                 mu::ui::window::TYPE_ERROR_MESSAGE);
+                             mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 1:
         UI::Chat::PostSystem(I18N::Game::YouHaveJustJoinedTheGuild, mu::ui::window::TYPE_ERROR_MESSAGE);
@@ -7760,7 +7807,7 @@ void ReceiveGuildResult(const BYTE* ReceiveBuffer)
         break;
     case 6:
         UI::Chat::PostSystem(I18N::Game::TheGuildMasterIsTooBusyToApproveYourRequestToJoinTheGuild,
-                                 mu::ui::window::TYPE_ERROR_MESSAGE);
+                             mu::ui::window::TYPE_ERROR_MESSAGE);
         break;
     case 7:
         UI::Chat::PostSystem(I18N::Game::ChractersOverLevel6CanJoinAGuild, mu::ui::window::TYPE_ERROR_MESSAGE);
@@ -7935,20 +7982,28 @@ void ReceiveDeclareWar(const BYTE* ReceiveBuffer)
     if (Data->Type == 1)
     {
         cfg.lines = {
-            { szChallengeText, false },
-            { I18N::Game::YouHaveBeenChallengedToBattleSoccer, false },
+            {szChallengeText, false},
+            {I18N::Game::YouHaveBeenChallengedToBattleSoccer, false},
         };
         cfg.onAccept = [] { SocketClient->ToGameServer()->SendGuildWarResponse(true); };
-        cfg.onCancel = [] { SocketClient->ToGameServer()->SendGuildWarResponse(false); InitGuildWar(); };
+        cfg.onCancel = []
+        {
+            SocketClient->ToGameServer()->SendGuildWarResponse(false);
+            InitGuildWar();
+        };
     }
     else
     {
         cfg.lines = {
-            { szChallengeText, false },
-            { I18N::Game::ToAGuildWar, false },
+            {szChallengeText, false},
+            {I18N::Game::ToAGuildWar, false},
         };
         cfg.onAccept = [] { SocketClient->ToGameServer()->SendGuildWarResponse(true); };
-        cfg.onCancel = [] { SocketClient->ToGameServer()->SendGuildWarResponse(false); InitGuildWar(); };
+        cfg.onCancel = []
+        {
+            SocketClient->ToGameServer()->SendGuildWarResponse(false);
+            InitGuildWar();
+        };
     }
     UI::Dialogs::ShowConfirm(std::move(cfg));
 }
@@ -8519,9 +8574,8 @@ void Receive_Master_LevelGetSkill(const BYTE* ReceiveBuffer)
             }
         }
 
-        UI::Hud::UpgradeMasterSkill(
-            { Data->SkillIndex, static_cast<std::uint8_t>(Data->SkillLevel), Data->DisplayValue,
-              Data->DisplayValueOfNextLevel });
+        UI::Hud::UpgradeMasterSkill({Data->SkillIndex, static_cast<std::uint8_t>(Data->SkillLevel), Data->DisplayValue,
+                                     Data->DisplayValueOfNextLevel});
     }
     Master_Level_Data.nMLevelUpMPoint = Data->MasterLevelUpPoints;
 
@@ -8580,7 +8634,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         {
             UI::Dialogs::ConfirmRequest cfg;
             cfg.cancellable = true;
-            cfg.lines.push_back({ I18N::Game::WouldYouLikeToReceiveTheItem, false });
+            cfg.lines.push_back({I18N::Game::WouldYouLikeToReceiveTheItem, false});
             cfg.onAccept = [] { SocketClient->ToGameServer()->SendWhiteAngelItemRequest(); };
             UI::Dialogs::ShowConfirm(std::move(cfg));
             break;
@@ -8619,7 +8673,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         {
             UI::Dialogs::ConfirmRequest cfg;
             cfg.cancellable = true;
-            cfg.lines.push_back({ I18N::Game::WouldYouLikeToReceiveTheItem, false });
+            cfg.lines.push_back({I18N::Game::WouldYouLikeToReceiveTheItem, false});
             cfg.onAccept = [] { SocketClient->ToGameServer()->SendLeoHelperItemRequest(); };
             UI::Dialogs::ShowConfirm(std::move(cfg));
             break;
@@ -8638,7 +8692,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         {
             UI::Dialogs::ConfirmRequest cfg;
             cfg.cancellable = true;
-            cfg.lines.push_back({ I18N::Game::WelcomeToSantaSVillageHere, false });
+            cfg.lines.push_back({I18N::Game::WelcomeToSantaSVillageHere, false});
             cfg.onAccept = [] { SocketClient->ToGameServer()->SendSantaClausItemRequest(); };
             UI::Dialogs::ShowConfirm(std::move(cfg));
             break;
@@ -8647,7 +8701,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
         {
             UI::Dialogs::ConfirmRequest cfg;
             cfg.cancellable = true;
-            cfg.lines.push_back({ I18N::Game::WelcomeToSantaSVillagePleaseComeClaimYourGift, false });
+            cfg.lines.push_back({I18N::Game::WelcomeToSantaSVillagePleaseComeClaimYourGift, false});
             cfg.onAccept = [] { SocketClient->ToGameServer()->SendSantaClausItemRequest(); };
             UI::Dialogs::ShowConfirm(std::move(cfg));
             break;
@@ -8665,7 +8719,7 @@ void ReceiveServerCommand(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.cancellable = true;
-        cfg.lines.push_back({ I18N::Game::WouldYouLikeToReturnToDevias, false });
+        cfg.lines.push_back({I18N::Game::WouldYouLikeToReturnToDevias, false});
         cfg.onAccept = [] { SocketClient->ToGameServer()->SendMoveToDeviasBySnowmanRequest(); };
         UI::Dialogs::ShowConfirm(std::move(cfg));
         break;
@@ -8770,7 +8824,7 @@ void ReceiveGemMixResult(const BYTE* ReceiveBuffer)
     case 1:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::JewelCombinationSucceeded, true });
+        cfg.lines.push_back({I18N::Game::JewelCombinationSucceeded, true});
         cfg.onAccept = [] { COMGEM::Exit(); };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -8806,7 +8860,7 @@ void ReceiveGemUnMixResult(const BYTE* ReceiveBuffer)
     case 1:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::JewelDismantlingSucceeded, true });
+        cfg.lines.push_back({I18N::Game::JewelDismantlingSucceeded, true});
         cfg.onAccept = [] { COMGEM::Exit(); };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -9041,8 +9095,8 @@ void ReceiveEventZoneOpenTime(const BYTE* ReceiveBuffer)
             UI::Dialogs::ConfirmRequest cfg;
             cfg.cancellable = true;
             cfg.lines = {
-                { szOpenTime1, false },
-                { szOpenTime2, false },
+                {szOpenTime1, false},
+                {szOpenTime2, false},
             };
             cfg.onAccept = []
             {
@@ -9070,7 +9124,7 @@ void ReceiveEventZoneOpenTime(const BYTE* ReceiveBuffer)
 
             UI::Dialogs::ConfirmRequest cfg;
             cfg.cancellable = true;
-            cfg.lines.push_back({ szOpenTime, false });
+            cfg.lines.push_back({szOpenTime, false});
             cfg.onAccept = []
             {
                 if (ITEM* pItem = UI::Inventory::StandbyItem())
@@ -9239,8 +9293,8 @@ void ReceiveDuelRequest(const BYTE* ReceiveBuffer)
     cfg.cancellable = true;
     cfg.duelCaption = std::wstring(L"[") + g_DuelMgr.GetDuelPlayerID(DUEL_ENEMY) + L"]";
     cfg.lines = {
-        { I18N::Game::YouAreChallengedToADuel, false },
-        { I18N::Game::WouldYouLikeToAcceptTheChallenge, false },
+        {I18N::Game::YouAreChallengedToADuel, false},
+        {I18N::Game::WouldYouLikeToAcceptTheChallenge, false},
     };
     cfg.onAccept = [] { g_DuelMgr.SendDuelRequestAnswer(DUEL_ENEMY, TRUE); };
     cfg.onCancel = [] { g_DuelMgr.SendDuelRequestAnswer(DUEL_ENEMY, FALSE); };
@@ -9275,8 +9329,8 @@ void ReceiveDuelStart(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::ColosseumIsOccupied, false },
-            { I18N::Game::TryItAgainLater, false },
+            {I18N::Game::ColosseumIsOccupied, false},
+            {I18N::Game::TryItAgainLater, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -9388,8 +9442,8 @@ void ReceiveDuelWatchRequestReply(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::ColosseumIsOccupied, false },
-            { I18N::Game::TryItAgainLater, false },
+            {I18N::Game::ColosseumIsOccupied, false},
+            {I18N::Game::TryItAgainLater, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -9397,8 +9451,8 @@ void ReceiveDuelWatchRequestReply(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::NotAvailable, true },
-            { I18N::Game::TooManyPeopleInTheColossum, false },
+            {I18N::Game::NotAvailable, true},
+            {I18N::Game::TooManyPeopleInTheColossum, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -9679,7 +9733,7 @@ void ReceivePersonalShopItemList(std::span<const BYTE> ReceiveBuffer)
             const auto price = DecodeShopItemPrice(*pShopItem);
             if (price.Amount > 0)
             {
-                UI::Shop::AddBrowsedShopItem({ pShopItem->ItemSlot, itemData });
+                UI::Shop::AddBrowsedShopItem({pShopItem->ItemSlot, itemData});
                 AddPersonalItemPrice(pShopItem->ItemSlot, price, PSHOPWNDTYPE_PURCHASE);
             }
             else
@@ -9752,7 +9806,7 @@ void ReceiveRefreshItemList(std::span<const BYTE> ReceiveBuffer)
             int length = CalcItemLength(itemData);
             itemData = itemData.subspan(0, length);
 
-            items.push_back({ pShopItem->ItemSlot, itemData });
+            items.push_back({pShopItem->ItemSlot, itemData});
             AddPersonalItemPrice(pShopItem->ItemSlot, DecodeShopItemPrice(*pShopItem), PSHOPWNDTYPE_SALE);
 
             Offset += length;
@@ -9783,7 +9837,7 @@ void ReceiveRefreshItemList(std::span<const BYTE> ReceiveBuffer)
             int length = CalcItemLength(itemData);
             itemData = itemData.subspan(0, length);
 
-            items.push_back({ pShopItem->ItemSlot, itemData });
+            items.push_back({pShopItem->ItemSlot, itemData});
             AddPersonalItemPrice(pShopItem->ItemSlot, DecodeShopItemPrice(*pShopItem), PSHOPWNDTYPE_PURCHASE);
 
             Offset += length;
@@ -9971,7 +10025,7 @@ void ReceiveFriendList(const BYTE* ReceiveBuffer)
         CMultiLanguage::ConvertFromUtf8(szName, Data->Name, MAX_USERNAME_SIZE);
         szName[MAX_USERNAME_SIZE] = '\0';
         names.emplace_back(szName);
-        friends.push_back({ {}, Data->Server });
+        friends.push_back({{}, Data->Server});
         iMoveOffset += sizeof(FS_FRIEND_LIST_DATA);
     }
     for (size_t i = 0; i < friends.size(); ++i)
@@ -10150,7 +10204,7 @@ void ReceiveLetter(const BYTE* ReceiveBuffer)
     CMultiLanguage::ConvertFromUtf8(szSubject, Data->Subject, MAX_USERNAME_SIZE);
     szSubject[MAX_USERNAME_SIZE] = '\0';
 
-    const UI::Social::LetterSummary letter{ Data->Index, szName, szSubject, szDate, szTime };
+    const UI::Social::LetterSummary letter{Data->Index, szName, szSubject, szDate, szTime};
     switch (Data->Read)
     {
     case 0x02: // just arrived
@@ -10169,7 +10223,7 @@ void ReceiveLetter(const BYTE* ReceiveBuffer)
     if (UI::Social::LetterCount() >= g_iMaxLetterCount)
     {
         UI::Chat::PostSystem(I18N::Game::YourMailboxIsFullYouMustDeleteLettersToReceiveNewOnes,
-                                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
     }
 }
 
@@ -10239,13 +10293,21 @@ void ReceiveCreateChatRoomResult(const BYTE* ReceiveBuffer)
     case 0x01:
     {
         // Type: 0 the room this player asked for, 1 a friend's, 2 one this player was invited to.
-        const UI::Social::ChatRoomTicket ticket{ szIP, Data->RoomNumber, Data->Ticket };
+        const UI::Social::ChatRoomTicket ticket{szIP, Data->RoomNumber, Data->Ticket};
         switch (Data->Type)
         {
-        case 0: UI::Social::ChatRoomOpened(szName, UI::Social::ChatRoomArrival::Requested, ticket); break;
-        case 1: UI::Social::ChatRoomOpened(szName, UI::Social::ChatRoomArrival::FromFriend, ticket); break;
-        case 2: UI::Social::ChatRoomOpened(szName, UI::Social::ChatRoomArrival::Invited, ticket); break;
-        default: UI::Social::EndChatRoomRequest(szName); break;
+        case 0:
+            UI::Social::ChatRoomOpened(szName, UI::Social::ChatRoomArrival::Requested, ticket);
+            break;
+        case 1:
+            UI::Social::ChatRoomOpened(szName, UI::Social::ChatRoomArrival::FromFriend, ticket);
+            break;
+        case 2:
+            UI::Social::ChatRoomOpened(szName, UI::Social::ChatRoomArrival::Invited, ticket);
+            break;
+        default:
+            UI::Social::EndChatRoomRequest(szName);
+            break;
         }
         break;
     }
@@ -10407,7 +10469,8 @@ void ReceiveBuffState(const BYTE* ReceiveBuffer)
 
         if (bufftype == eBuff_HelpNpc)
         {
-            UI::Chat::PostSystem(I18N::Game::DamageAndDefenseIncreasedWithABlessing, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            UI::Chat::PostSystem(I18N::Game::DamageAndDefenseIncreasedWithABlessing,
+                                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
         }
     }
     else
@@ -10435,7 +10498,7 @@ void ReceiveServerImmigration(const BYTE* ReceiveBuffer)
     case 0:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::ThePasswordYouHaveEnteredIsIncorrect, false });
+        cfg.lines.push_back({I18N::Game::ThePasswordYouHaveEnteredIsIncorrect, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
         break;
     }
@@ -10725,7 +10788,7 @@ void ReceiveQuestByNPCEPList(const BYTE* ReceiveBuffer)
 {
     auto pData = (LPPMSG_NPCTALK_QUESTLIST)ReceiveBuffer;
     auto questIndices = reinterpret_cast<const std::uint32_t*>(ReceiveBuffer + sizeof(PMSG_NPCTALK_QUESTLIST));
-    UI::Npc::ShowQuestList({ questIndices, pData->m_wQuestCount });
+    UI::Npc::ShowQuestList({questIndices, pData->m_wQuestCount});
 }
 
 void ReceiveQuestQSSelSentence(const BYTE* ReceiveBuffer)
@@ -10811,15 +10874,32 @@ void ReceiveGensJoining(const BYTE* ReceiveBuffer)
     GensJoinResult result;
     switch (pData->m_byResult)
     {
-    case 0: result = GensJoinResult::Joined; break;
-    case 1: result = GensJoinResult::AlreadyMember; break;
-    case 2: result = GensJoinResult::LeftTooRecently; break;
-    case 3: result = GensJoinResult::LevelTooLow; break;
-    case 4: result = GensJoinResult::GuildMasterInOtherGens; break;
-    case 5: result = GensJoinResult::GuildMasterNotMember; break;
-    case 6: result = GensJoinResult::InParty; break;
-    case 7: result = GensJoinResult::AllianceMaster; break;
-    default: return;
+    case 0:
+        result = GensJoinResult::Joined;
+        break;
+    case 1:
+        result = GensJoinResult::AlreadyMember;
+        break;
+    case 2:
+        result = GensJoinResult::LeftTooRecently;
+        break;
+    case 3:
+        result = GensJoinResult::LevelTooLow;
+        break;
+    case 4:
+        result = GensJoinResult::GuildMasterInOtherGens;
+        break;
+    case 5:
+        result = GensJoinResult::GuildMasterNotMember;
+        break;
+    case 6:
+        result = GensJoinResult::InParty;
+        break;
+    case 7:
+        result = GensJoinResult::AllianceMaster;
+        break;
+    default:
+        return;
     }
     UI::Npc::GensJoinAnswered(result, pData->m_byInfluence);
 }
@@ -10831,11 +10911,20 @@ void ReceiveGensSecession(const BYTE* ReceiveBuffer)
     GensLeaveResult result;
     switch (pData->m_byResult)
     {
-    case 0: result = GensLeaveResult::Left; break;
-    case 1: result = GensLeaveResult::NotMember; break;
-    case 2: result = GensLeaveResult::GuildMasterCannotLeave; break;
-    case 3: result = GensLeaveResult::WrongNpc; break;
-    default: return;
+    case 0:
+        result = GensLeaveResult::Left;
+        break;
+    case 1:
+        result = GensLeaveResult::NotMember;
+        break;
+    case 2:
+        result = GensLeaveResult::GuildMasterCannotLeave;
+        break;
+    case 3:
+        result = GensLeaveResult::WrongNpc;
+        break;
+    default:
+        return;
     }
     UI::Npc::GensLeaveAnswered(result);
 }
@@ -10893,14 +10982,29 @@ void ReceiveReward(const BYTE* ReceiveBuffer)
     GensRewardResult result;
     switch (pData->m_byRewardResult)
     {
-    case 0: result = GensRewardResult::Granted; break;
-    case 1: result = GensRewardResult::OutsidePeriod; break;
-    case 2: result = GensRewardResult::NotEligible; break;
-    case 3: result = GensRewardResult::InventoryFull; break;
-    case 4: result = GensRewardResult::AlreadyClaimed; break;
-    case 5: result = GensRewardResult::WrongNpc; break;
-    case 6: result = GensRewardResult::NotMember; break;
-    default: return;
+    case 0:
+        result = GensRewardResult::Granted;
+        break;
+    case 1:
+        result = GensRewardResult::OutsidePeriod;
+        break;
+    case 2:
+        result = GensRewardResult::NotEligible;
+        break;
+    case 3:
+        result = GensRewardResult::InventoryFull;
+        break;
+    case 4:
+        result = GensRewardResult::AlreadyClaimed;
+        break;
+    case 5:
+        result = GensRewardResult::WrongNpc;
+        break;
+    case 6:
+        result = GensRewardResult::NotMember;
+        break;
+    default:
+        return;
     }
     UI::Npc::GensRewardAnswered(result);
 }
@@ -11395,7 +11499,7 @@ void ReceiveBCChangeTaxRate(const BYTE* ReceiveBuffer)
         if (Data->btTaxType == 3)
         {
             UI::Siege::SetHuntZoneEntranceFee((Data->btTaxRate1 << 24) | (Data->btTaxRate2 << 16) |
-                                         (Data->btTaxRate3 << 8) | (Data->btTaxRate4));
+                                              (Data->btTaxRate3 << 8) | (Data->btTaxRate4));
         }
         else
         {
@@ -11453,7 +11557,7 @@ void ReceiveHuntZoneEnter(const BYTE* ReceiveBuffer)
     case 0:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines = { { I18N::Game::RequestHasFailed, false } };
+        cfg.lines = {{I18N::Game::RequestHasFailed, false}};
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -11465,7 +11569,7 @@ void ReceiveHuntZoneEnter(const BYTE* ReceiveBuffer)
     case 2:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines = { { I18N::Game::NoAuthorization, false } };
+        cfg.lines = {{I18N::Game::NoAuthorization, false}};
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -11526,8 +11630,7 @@ void ReceiveBCDeclareGuildList(const BYTE* ReceiveBuffer)
 
             wchar_t guildName[MAX_GUILDNAME + 1]{};
             CMultiLanguage::ConvertFromUtf8(guildName, pData2->szGuildName, MAX_GUILDNAME);
-            guilds.push_back({guildName, static_cast<int>(dwMarkCount),
-                              pData2->btIsGiveUp != 0, pData2->btSeqNum});
+            guilds.push_back({guildName, static_cast<int>(dwMarkCount), pData2->btIsGiveUp != 0, pData2->btSeqNum});
 
             Offset += sizeof(PMSG_CSREGGUILDLIST);
         }
@@ -11556,8 +11659,7 @@ void ReceiveBCGuildList(const BYTE* ReceiveBuffer)
             wchar_t guildName[MAX_GUILDNAME + 1]{};
             CMultiLanguage::ConvertFromUtf8(guildName, pData2->szGuildName, MAX_GUILDNAME);
 
-            guilds.push_back({guildName, pData2->btCsJoinSide,
-                              pData2->btGuildInvolved, pData2->iGuildScore});
+            guilds.push_back({guildName, pData2->btCsJoinSide, pData2->btGuildInvolved, pData2->iGuildScore});
 
             Offset += sizeof(PMSG_CSATTKGUILDLIST);
         }
@@ -11701,15 +11803,13 @@ void ReceiveCrownRegist(const BYTE* ReceiveBuffer)
     switch (static_cast<CrownRegistrationState>(pData->m_byCrownState))
     {
     case CrownRegistrationState::Started:
-        UI::Siege::ShowCrownNotice(UI::Siege::CrownNotice::RegistrationStarted,
-                                    {}, {}, pData->m_dwCrownAccessTime);
+        UI::Siege::ShowCrownNotice(UI::Siege::CrownNotice::RegistrationStarted, {}, {}, pData->m_dwCrownAccessTime);
         break;
     case CrownRegistrationState::Succeeded:
         UI::Siege::ShowCrownNotice(UI::Siege::CrownNotice::RegistrationSucceeded);
         break;
     case CrownRegistrationState::Failed:
-        UI::Siege::ShowCrownNotice(UI::Siege::CrownNotice::RegistrationFailed,
-                                    {}, {}, pData->m_dwCrownAccessTime);
+        UI::Siege::ShowCrownNotice(UI::Siege::CrownNotice::RegistrationFailed, {}, {}, pData->m_dwCrownAccessTime);
         break;
     case CrownRegistrationState::OtherPlayer:
         UI::Siege::ShowCrownNotice(UI::Siege::CrownNotice::RegistrationByOther);
@@ -11920,13 +12020,13 @@ void ReceiveCastleHuntZoneInfo(const BYTE* ReceiveBuffer)
     if (pData->m_byResult == 0)
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::RequestHasFailed, false });
+        cfg.lines.push_back({I18N::Game::RequestHasFailed, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     else
     {
-        UI::Siege::OpenHuntZone(pData->m_byResult, pData->m_byEnable != 0, pData->m_iCurrPrice,
-                                pData->m_iUnitPrice, pData->m_iMaxPrice);
+        UI::Siege::OpenHuntZone(pData->m_byResult, pData->m_byEnable != 0, pData->m_iCurrPrice, pData->m_iUnitPrice,
+                                pData->m_iMaxPrice);
     }
 }
 
@@ -11937,7 +12037,7 @@ void ReceiveCastleHuntZoneResult(const BYTE* ReceiveBuffer)
     if (pData->m_byResult == 0)
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::RequestHasFailed, false });
+        cfg.lines.push_back({I18N::Game::RequestHasFailed, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
 }
@@ -11966,8 +12066,7 @@ void ReceiveCatapultFire(const BYTE* ReceiveBuffer)
     {
         int Key = ((int)(pData->m_byKeyH) << 8) + pData->m_byKeyL;
 
-        UI::Siege::CatapultFired(Key, pData->m_byResult, pData->m_byWeaponType, pData->m_byTargetX,
-                                 pData->m_byTargetY);
+        UI::Siege::CatapultFired(Key, pData->m_byResult, pData->m_byWeaponType, pData->m_byTargetX, pData->m_byTargetY);
     }
     else if (pData->m_byResult == 0)
     {
@@ -12155,8 +12254,8 @@ void ReceiveCrywolfAltarContract(const BYTE* ReceiveBuffer)
         {
             UI::Dialogs::ConfirmRequest cfg;
             cfg.lines = {
-                { I18N::Game::DisqualifiedForTheContractRequirement, false },
-                { I18N::Game::OnlyLevelAbove350IsAllowedToMakeAContract, false },
+                {I18N::Game::DisqualifiedForTheContractRequirement, false},
+                {I18N::Game::OnlyLevelAbove350IsAllowedToMakeAContract, false},
             };
             UI::Dialogs::ShowConfirm(std::move(cfg));
             //			M34CryWolf1st::Set_Message_Box(54,0,0);
@@ -12166,7 +12265,7 @@ void ReceiveCrywolfAltarContract(const BYTE* ReceiveBuffer)
         {
             //			M34CryWolf1st::Set_Message_Box(58,0,0);
             UI::Dialogs::ConfirmRequest cfg;
-            cfg.lines.push_back({ I18N::Game::PleaseTryAgainInAWhile, false });
+            cfg.lines.push_back({I18N::Game::PleaseTryAgainInAWhile, false});
             UI::Dialogs::ShowConfirm(std::move(cfg));
         }
     }
@@ -12181,8 +12280,8 @@ void ReceiveCrywolfAltarContract(const BYTE* ReceiveBuffer)
 
             UI::Dialogs::ConfirmRequest cfg;
             cfg.lines = {
-                { I18N::Game::YouHaveBeenRegisteredToBeAGuardianToProtectTheWolf, false },
-                { I18N::Game::YourRoleAsAGuardianWillBeCancelledWhenYouWarp, false },
+                {I18N::Game::YouHaveBeenRegisteredToBeAGuardianToProtectTheWolf, false},
+                {I18N::Game::YourRoleAsAGuardianWillBeCancelledWhenYouWarp, false},
             };
             // Matches the original's own wiring: this dialog's OK button was registered to
             // CCry_Wolf_Get_Temple::OkBtnDown, not its own handler -- preserved here verbatim.
@@ -12191,7 +12290,7 @@ void ReceiveCrywolfAltarContract(const BYTE* ReceiveBuffer)
                 if (GameLogic::Items::IsHornMountModel(Hero->Helper.Type))
                 {
                     UI::Dialogs::ConfirmRequest dontCfg;
-                    dontCfg.lines.push_back({ I18N::Game::ContractCanTBeMadeWhenYouAreOnAMount, false });
+                    dontCfg.lines.push_back({I18N::Game::ContractCanTBeMadeWhenYouAreOnAMount, false});
                     UI::Dialogs::ShowConfirm(std::move(dontCfg));
                 }
                 else
@@ -12269,8 +12368,8 @@ void ReceiveKanturu3rdStateInfo(const BYTE* ReceiveBuffer)
     auto pData = (LPPMSG_ANS_KANTURU_STATE_INFO)ReceiveBuffer;
 
     UI::Kanturu::ShowEntryInfo(static_cast<UI::Kanturu::Stage>(pData->btState),
-                               static_cast<UI::Kanturu::Detail>(pData->btDetailState),
-                               pData->btEnter == 1, pData->btUserCount, pData->iRemainTime);
+                               static_cast<UI::Kanturu::Detail>(pData->btDetailState), pData->btEnter == 1,
+                               pData->btUserCount, pData->iRemainTime);
 }
 
 void ReceiveKanturu3rdEnterBossMap(const BYTE* ReceiveBuffer)
@@ -12364,13 +12463,13 @@ void ReceiveCursedTempleInfo(const BYTE* ReceiveBuffer)
     for (int i = 0; i < data->btPartyCount; ++i)
     {
         auto member = (LPPMSG_CURSED_TAMPLE_PARTY_POS)(ReceiveBuffer + Offset);
-        party.push_back({ member->wPartyUserIndex, member->byMapNumber, member->btX, member->btY });
+        party.push_back({member->wPartyUserIndex, member->byMapNumber, member->btX, member->btY});
         Offset += sizeof(PMSG_CURSED_TAMPLE_PARTY_POS);
     }
 
-    UI::CursedTemple::UpdateMatchStatus({ data->wRemainSec, data->btUserIndex, data->btX, data->btY,
-                                          data->btAlliedPoint, data->btIllusionPoint,
-                                          static_cast<SEASON3A::eCursedTempleTeam>(data->btMyTeam), party });
+    UI::CursedTemple::UpdateMatchStatus({data->wRemainSec, data->btUserIndex, data->btX, data->btY, data->btAlliedPoint,
+                                         data->btIllusionPoint,
+                                         static_cast<SEASON3A::eCursedTempleTeam>(data->btMyTeam), party});
     g_CursedTemple->ReceiveCursedTempleInfo(ReceiveBuffer);
 }
 
@@ -12378,7 +12477,7 @@ void ReceiveCursedTempMagicResult(const BYTE* ReceiveBuffer)
 {
     auto data = (LPPMSG_CURSED_TEMPLE_USE_MAGIC_RESULT)ReceiveBuffer;
     const WORD skill = (static_cast<WORD>(data->MagicH) << 8) + data->MagicL;
-    UI::CursedTemple::ResolveSkill({ skill, data->wSourceObjIndex, data->wTargetObjIndex, data->MagicResult != 0 });
+    UI::CursedTemple::ResolveSkill({skill, data->wSourceObjIndex, data->wTargetObjIndex, data->MagicResult != 0});
 }
 
 void ReceiveCursedTempSkillEnd(const BYTE* ReceiveBuffer)
@@ -12394,9 +12493,7 @@ void ReceiveCursedTempSkillPoint(const BYTE* ReceiveBuffer)
     UI::CursedTemple::SetSkillPoints(data->btSkillPoint);
 }
 
-void ReceiveCursedTempleHolyItemRelics(const BYTE* ReceiveBuffer)
-{
-}
+void ReceiveCursedTempleHolyItemRelics(const BYTE* ReceiveBuffer) {}
 
 void ReceiveCursedTempleGameResult(std::span<const BYTE> receiveBuffer)
 {
@@ -12525,10 +12622,12 @@ bool ReceiveRegistLuckyCoin(const BYTE* ReceiveBuffer)
     {
     case LuckyCoinRegistrationResult::InsufficientItems:
     {
-        wchar_t szText[100] = { 0, };
+        wchar_t szText[100] = {
+            0,
+        };
         mu_swprintf(szText, I18N::Game::YouAreLackOfSItems, I18N::Game::OperationRegistration);
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ szText, false });
+        cfg.lines.push_back({szText, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -12540,7 +12639,7 @@ bool ReceiveRegistLuckyCoin(const BYTE* ReceiveBuffer)
     case LuckyCoinRegistrationResult::AlreadyApplied:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::YouCanOnlyApplyOncePerYourAccount, false });
+        cfg.lines.push_back({I18N::Game::YouCanOnlyApplyOncePerYourAccount, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -12561,10 +12660,12 @@ bool ReceiveRequestExChangeLuckyCoin(const BYTE* ReceiveBuffer)
     {
     case LuckyCoinExchangeResult::InsufficientItems:
     {
-        wchar_t szText[100] = { 0, };
+        wchar_t szText[100] = {
+            0,
+        };
         mu_swprintf(szText, I18N::Game::YouAreLackOfSItems, I18N::Game::Exchange1940);
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ szText, false });
+        cfg.lines.push_back({szText, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -12577,7 +12678,7 @@ bool ReceiveRequestExChangeLuckyCoin(const BYTE* ReceiveBuffer)
     case LuckyCoinExchangeResult::InventorySpaceNeeded:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::MoreThan2X4SpaceInInventoryIsNeeded, false });
+        cfg.lines.push_back({I18N::Game::MoreThan2X4SpaceInInventoryIsNeeded, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -12676,11 +12777,11 @@ bool ReceiveDoppelGangerState(const BYTE* ReceiveBuffer)
 
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::_3MonstersReachingTheMagicCircle, false },
-            { L" ", false },
-            { I18N::Game::TheCharacterDyingTheServerDisconnectingOrUsingTheWarpCommand, false },
-            { L" ", false },
-            { I18N::Game::WillResultInDoppelgangerDefenseFailure, false },
+            {I18N::Game::_3MonstersReachingTheMagicCircle, false},
+            {L" ", false},
+            {I18N::Game::TheCharacterDyingTheServerDisconnectingOrUsingTheWarpCommand, false},
+            {L" ", false},
+            {I18N::Game::WillResultInDoppelgangerDefenseFailure, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -12736,9 +12837,9 @@ bool ReceiveDoppelGangerResult(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::Congratulations, false },
-            { L" ", false },
-            { I18N::Game::YouVeSuccessfullyDefendedDoppelganger, false },
+            {I18N::Game::Congratulations, false},
+            {L" ", false},
+            {I18N::Game::YouVeSuccessfullyDefendedDoppelganger, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -12746,7 +12847,7 @@ bool ReceiveDoppelGangerResult(const BYTE* ReceiveBuffer)
     case DoppelResult::Failed:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::DoppelgangerDefenseFailed, false });
+        cfg.lines.push_back({I18N::Game::DoppelgangerDefenseFailed, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -12754,9 +12855,9 @@ bool ReceiveDoppelGangerResult(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::YouFailedToFendOffMonstersAnd, false },
-            { L" ", false },
-            { I18N::Game::AllowedThemToReachThePointLine, false },
+            {I18N::Game::YouFailedToFendOffMonstersAnd, false},
+            {L" ", false},
+            {I18N::Game::AllowedThemToReachThePointLine, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -12847,9 +12948,9 @@ bool ReceiveEnterEmpireGuardianEvent(const BYTE* ReceiveBuffer)
         mu_swprintf(szText, I18N::Game::EnterAfterDMinutes, (Data->RemainTick / 60000));
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::EntryTime2798, false },
-            { L" ", false },
-            { szText, false },
+            {I18N::Game::EntryTime2798, false},
+            {L" ", false},
+            {szText, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -12857,28 +12958,28 @@ bool ReceiveEnterEmpireGuardianEvent(const BYTE* ReceiveBuffer)
     case EmpireEntryResult::MissingQuestItem:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::QuestItemMissing, false });
+        cfg.lines.push_back({I18N::Game::QuestItemMissing, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
     case EmpireEntryResult::Full:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::CapacityExceeded, false });
+        cfg.lines.push_back({I18N::Game::CapacityExceeded, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
     case EmpireEntryResult::ZoneCooldown:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::ThereIsStillTimeRemainingInThisZone, false });
+        cfg.lines.push_back({I18N::Game::ThereIsStillTimeRemainingInThisZone, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
     case EmpireEntryResult::PartyRequired:
     {
         UI::Dialogs::ConfirmRequest cfg;
-        cfg.lines.push_back({ I18N::Game::YouCanOnlyEnterAsAMemberOfAParty, false });
+        cfg.lines.push_back({I18N::Game::YouCanOnlyEnterAsAMemberOfAParty, false});
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
     break;
@@ -12909,8 +13010,8 @@ bool ReceiveResultEmpireGuardian(const BYTE* ReceiveBuffer)
     {
         UI::Dialogs::ConfirmRequest cfg;
         cfg.lines = {
-            { I18N::Game::YouHaveFailedToConquerThe, false },
-            { I18N::Game::FortressOfEmpireGuardians, false },
+            {I18N::Game::YouHaveFailedToConquerThe, false},
+            {I18N::Game::FortressOfEmpireGuardians, false},
         };
         UI::Dialogs::ShowConfirm(std::move(cfg));
     }
@@ -13006,12 +13107,14 @@ bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
     break;
     case 1:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::YouDoNotHaveEnoughWCoinOrPoints);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
+                                                    I18N::Game::YouDoNotHaveEnoughWCoinOrPoints);
     }
     break;
     case 2:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::YouDoNotHaveEnoughSpaceInStorage);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
+                                                    I18N::Game::YouDoNotHaveEnoughSpaceInStorage);
     }
     break;
     case 3:
@@ -13021,12 +13124,14 @@ bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
     break;
     case 4:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemIsNotCurrentlyAvailable);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
+                                                    I18N::Game::ThisItemIsNotCurrentlyAvailable);
     }
     break;
     case 5:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed, I18N::Game::ThisItemIsNoLongerAvailable);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
+                                                    I18N::Game::ThisItemIsNoLongerAvailable);
     }
     break;
     case 6:
@@ -13041,14 +13146,14 @@ bool ReceiveIGS_BuyItem(const BYTE* pReceiveBuffer)
     break;
     case 8:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
-                            I18N::Game::YouVeExceededTheMaximumNumberOfTimesYouCanPurchaseEventItems);
+        mu::ui::window::CreateOkMessageBoxWithTitle(
+            I18N::Game::PurchaseFailed, I18N::Game::YouVeExceededTheMaximumNumberOfTimesYouCanPurchaseEventItems);
     }
     break;
     case 9:
     {
         mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::PurchaseFailed,
-                            I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
+                                                    I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
     }
     break;
     default:
@@ -13080,7 +13185,8 @@ bool ReceiveIGS_SendItemGift(const BYTE* pReceiveBuffer)
     break;
     case static_cast<BYTE>(-1):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ADatabaseErrorHasOccurred);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
+                                                    I18N::Game::ADatabaseErrorHasOccurred);
     }
     break;
     case 0:
@@ -13097,7 +13203,8 @@ bool ReceiveIGS_SendItemGift(const BYTE* pReceiveBuffer)
     break;
     case 2:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::TheRecipientSStorageIsFull);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
+                                                    I18N::Game::TheRecipientSStorageIsFull);
     }
     break;
     case 3:
@@ -13112,7 +13219,8 @@ bool ReceiveIGS_SendItemGift(const BYTE* pReceiveBuffer)
     break;
     case 5:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemIsNoLongerAvailable);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
+                                                    I18N::Game::ThisItemIsNoLongerAvailable);
     }
     break;
     case 6:
@@ -13122,23 +13230,26 @@ bool ReceiveIGS_SendItemGift(const BYTE* pReceiveBuffer)
     break;
     case 7:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisItemCannotBeSentAsAGift);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
+                                                    I18N::Game::ThisItemCannotBeSentAsAGift);
     }
     break;
     case 8:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::ThisEventItemCannotBeSentAsAGift);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
+                                                    I18N::Game::ThisEventItemCannotBeSentAsAGift);
     }
     break;
     case 9:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed, I18N::Game::YouVeExceededTheNumberOfEventItemGiftsAllowed);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
+                                                    I18N::Game::YouVeExceededTheNumberOfEventItemGiftsAllowed);
     }
     break;
     case 10:
     {
         mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::GiftDeliveryFailed,
-                            I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
+                                                    I18N::Game::YouHaveSelectedAnIncorrectWCoinTypePleaseSelectAgain);
     }
     break;
     case 20:
@@ -13182,9 +13293,9 @@ bool ReceiveIGS_StorageItemList(const BYTE* pReceiveBuffer)
         return false;
 #endif // KJH_MOD_SHOP_SCRIPT_DOWNLOAD
 
-    UI::Shop::AddCashShopStorageItem({ (int)Data->lStorageIndex, (int)Data->lItemSeq, (int)Data->lStorageGroupCode,
-                                       (int)Data->lProductSeq, (int)Data->lPriceSeq, (int)Data->dCashPoint,
-                                       (char)Data->chItemType });
+    UI::Shop::AddCashShopStorageItem({(int)Data->lStorageIndex, (int)Data->lItemSeq, (int)Data->lStorageGroupCode,
+                                      (int)Data->lProductSeq, (int)Data->lPriceSeq, (int)Data->dCashPoint,
+                                      (char)Data->chItemType});
     return true;
 }
 
@@ -13210,9 +13321,9 @@ bool ReceiveIGS_StorageGiftItemList(const BYTE* pReceiveBuffer)
     CMultiLanguage::ConvertFromUtf8(szID, Data->chSendUserName, MAX_USERNAME_SIZE);
     CMultiLanguage::ConvertFromUtf8(szMessage, Data->chMessage, MAX_GIFT_MESSAGE_SIZE);
 
-    UI::Shop::AddCashShopStorageItem({ (int)Data->lStorageIndex, (int)Data->lItemSeq, (int)Data->lStorageGroupCode,
-                                       (int)Data->lProductSeq, (int)Data->lPriceSeq, (int)Data->dCashPoint,
-                                       (char)Data->chItemType, true, szID, szMessage });
+    UI::Shop::AddCashShopStorageItem({(int)Data->lStorageIndex, (int)Data->lItemSeq, (int)Data->lStorageGroupCode,
+                                      (int)Data->lProductSeq, (int)Data->lPriceSeq, (int)Data->dCashPoint,
+                                      (char)Data->chItemType, true, szID, szMessage});
     return true;
 }
 
@@ -13248,7 +13359,8 @@ bool ReceiveIGS_UseStorageItem(const BYTE* pReceiveBuffer)
     {
     case static_cast<BYTE>(-2):
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::ADatabaseAccessErrorHasOccurred);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse,
+                                                    I18N::Game::ADatabaseAccessErrorHasOccurred);
     }
     break;
     case static_cast<BYTE>(-1):
@@ -13270,22 +13382,26 @@ bool ReceiveIGS_UseStorageItem(const BYTE* pReceiveBuffer)
     break;
     case 2:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::YouCanReceiveThisItemOnlyFromAPCCafe);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse,
+                                                    I18N::Game::YouCanReceiveThisItemOnlyFromAPCCafe);
     }
     break;
     case 3:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::AnActiveColorPlanExistsInTheSelectedPeriod);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse,
+                                                    I18N::Game::AnActiveColorPlanExistsInTheSelectedPeriod);
     }
     break;
     case 4:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::AnActivePersonalFixedPlanExistsInTheSelectedPeriod);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse,
+                                                    I18N::Game::AnActivePersonalFixedPlanExistsInTheSelectedPeriod);
     }
     break;
     case 21:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::NotEnoughSpacePleaseCheckFreeSpaceInYourInventory);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse,
+                                                    I18N::Game::NotEnoughSpacePleaseCheckFreeSpaceInYourInventory);
     }
     break;
     case 22:
@@ -13296,7 +13412,8 @@ bool ReceiveIGS_UseStorageItem(const BYTE* pReceiveBuffer)
 #ifdef LEM_FIX_SERVERMSG_SEALITEM
     case 24:
     {
-        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse, I18N::Game::ThisItemCannotBeUsedAlongWithAnItemThatSAlreadyInUse);
+        mu::ui::window::CreateOkMessageBoxWithTitle(I18N::Game::FailedToUse,
+                                                    I18N::Game::ThisItemCannotBeUsedAlongWithAnItemThatSAlreadyInUse);
     }
     break;
 #endif // LEM_FIX_SERVERMSG_SEALITEM
@@ -15364,7 +15481,7 @@ void InsertBuffLogicalEffect(eBuffState buff, OBJECT* o)
             if (buff == eBuff_BlessingOfXmax)
             {
                 UI::Chat::PostSystem(I18N::Game::TheAttackAndDefensePowerHaveIncreased,
-                                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                                     mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 CharacterMachine->CalculateDamage();
                 CharacterMachine->CalculateDefense();
             }

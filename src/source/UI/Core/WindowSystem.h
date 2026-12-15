@@ -67,7 +67,7 @@
 #include "UI/Combat/DuelWatchUserListWindow.h"
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "GameShop/InGameShop.h"
-#endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
+#endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "UI/Events/DoppelGangerWindow.h"
 #include "UI/Events/DoppelGangerFrame.h"
 #include "UI/Quests/QuestProgress.h"
@@ -86,241 +86,244 @@
 #include "UI/MuHelper/MuHelperDetailWindow.h"
 #include "UI/Dialogs/GenericConfirmDialog.h"
 #include "UI/Dialogs/GenericMenuDialog.h"
+#include "UI/Dialogs/JewelBankWindow.h"
 
 namespace mu::ui::window
 {
-    class CSystem
-    {
-        CManager* m_pNewUIMng;
-        CHotKey* m_pNewUIHotKey;
-        bool m_mouseInputCaptured = false;
+class CSystem
+{
+    CManager* m_pNewUIMng;
+    CHotKey* m_pNewUIHotKey;
+    bool m_mouseInputCaptured = false;
 
-    public:
-        ~CSystem();
+public:
+    ~CSystem();
 
-        bool Create();
-        void Release();
+    bool Create();
+    void Release();
 
-        bool LoadMainSceneInterface();
-        void UnloadMainSceneInterface();
+    bool LoadMainSceneInterface();
+    void UnloadMainSceneInterface();
 
-        bool IsVisible(DWORD dwKey);
-        void Show(DWORD dwKey);
-        void Hide(DWORD dwKey);
-        void Toggle(DWORD dwKey);	//. Show <-> Hide
-        void HideAll();
+    bool IsVisible(DWORD dwKey);
+    void Show(DWORD dwKey);
+    void Hide(DWORD dwKey);
+    void Toggle(DWORD dwKey); //. Show <-> Hide
+    void HideAll();
 
-        void Enable(DWORD dwKey);
-        void Disable(DWORD dwKey);
+    void Enable(DWORD dwKey);
+    void Disable(DWORD dwKey);
 
-        bool CheckMouseUse();
-        bool CheckKeyUse();
+    bool CheckMouseUse();
+    bool CheckKeyUse();
 
-        bool Update();
-        bool Render();
+    bool Update();
+    bool Render();
 
-        // Hides the MU Helper bar's and buff strip's RmlUi documents outside MAIN_SCENE; called
-        // every frame regardless of scene since Update()/Render() above don't run outside it.
-        void SyncMainSceneHudVisibility();
+    // Hides the MU Helper bar's and buff strip's RmlUi documents outside MAIN_SCENE; called
+    // every frame regardless of scene since Update()/Render() above don't run outside it.
+    void SyncMainSceneHudVisibility();
 
-        CManager* GetNewUIManager() const;
-        CHotKey* GetNewUIHotKey() const;
+    CManager* GetNewUIManager() const;
+    CHotKey* GetNewUIHotKey() const;
 
-        bool IsImpossibleSendMoveInterface();
-        void UpdateSendMoveInterface();
-        bool IsImpossibleTradeInterface();
-        bool IsImpossibleDuelInterface();
-        bool IsImpossibleHideInterface(DWORD dwKey);
+    bool IsImpossibleSendMoveInterface();
+    void UpdateSendMoveInterface();
+    bool IsImpossibleTradeInterface();
+    bool IsImpossibleDuelInterface();
+    bool IsImpossibleHideInterface(DWORD dwKey);
 
-        static CSystem* GetInstance();
+    static CSystem* GetInstance();
 
-    protected:
-        CSystem();		//. ban to create instance
+protected:
+    CSystem(); //. ban to create instance
 
-        void HideAllGroupA();
-        void HideAllGroupB();
-        void UpdateMuHelperBarVisibilityForLayoutChange(DWORD dwKey);
-        void SyncMuHelperBarVisibility();
-        // Whether the wide layouts open now leave the MU Helper bar no room; never under a theme that
-        // keeps it (UI::RmlBridge::ThemeKeepsHelperBar()).
-        bool ShouldHideMuHelperBar();
-        // Hides the MU Helper bar as the original did when a window opens into a wide layout, unless
-        // the active theme keeps it (UI::RmlBridge::ThemeKeepsHelperBar()).
-        void HideMuHelperBarForWideLayout();
+    void HideAllGroupA();
+    void HideAllGroupB();
+    void UpdateMuHelperBarVisibilityForLayoutChange(DWORD dwKey);
+    void SyncMuHelperBarVisibility();
+    // Whether the wide layouts open now leave the MU Helper bar no room; never under a theme that
+    // keeps it (UI::RmlBridge::ThemeKeepsHelperBar()).
+    bool ShouldHideMuHelperBar();
+    // Hides the MU Helper bar as the original did when a window opens into a wide layout, unless
+    // the active theme keeps it (UI::RmlBridge::ThemeKeepsHelperBar()).
+    void HideMuHelperBarForWideLayout();
 
-        /* Interface classes */
-    private:
-        CChatInputBox* m_pNewChatInputBox;
-        CChatLogWindow* m_pNewChatLogWindow;
-        CSystemLogWindow* m_pNewSystemLogWindow;
-        CSlideWindow* m_pNewSlideWindow;
-        CFriendWindow* m_pNewFriendWindow;
-        CMainFrameWindow* m_pNewMainFrameWindow;
-        CSkillList* m_pNewSkillList;
-        CItemMng* m_pNewItemMng;
-        CMyInventory* m_pNewMyInventory;
-        CInventoryExtension* m_pNewMyInventoryExt;
-        CNPCShop* m_pNewNPCShop;
-        CPetInfoWindow* m_pNewPetInfoWindow;
-        CMixInventory* m_pNewMixInventory;
-        CCastleWindow* m_pNewCastleWindow;
-        CGuardWindow* m_pNewGuardWindow;
-        CGatemanWindow* m_pNewGatemanWindow;
-        CGateSwitchWindow* m_pNewGateSwitchWindow;
-        CStorageInventory* m_pNewStorageInventory;
-        CStorageInventoryExt* m_pNewStorageInventoryExt;
-        CGuildMakeWindow* m_pNewGuildMakeWindow;
-        CGuildInfoWindow* m_pNewGuildInfoWindow;
-        CMyShopInventory* m_pNewMyShopInventory;
-        CPurchaseShopInventory* m_pNewPurchaseShopInventory;
-        CCharacterInfoWindow* m_pNewCharacterInfoWindow;
-        CMyQuestInfoWindow* m_pNewMyQuestInfoWindow;
-        CPartyInfoWindow* m_pNewPartyInfoWindow;
-        CPartyListWindow* m_pNewPartyListWindow;
-        CNPCQuest* m_pNewNPCQuest;
-        CEnterBloodCastle* m_pNewEnterBloodCastle;
-        CEnterDevilSquare* m_pNewEnterDevilSquare;
-        CBloodCastle* m_pNewBloodCastle;
-        CTrade* m_pNewTrade;
-        CKanturu2ndEnterNpc* m_pNewKanturu2ndEnterNpc;
-        CKanturuInfoWindow* m_pNewKanturuInfoWindow;
-        CCatapultWindow* m_pNewCatapultWindow;
-        CChaosCastleTime* m_pNewChaosCastleTime;
-        CBattleSoccerScore* m_pNewBattleSoccerScore;
-        CCommandWindow* m_pNewCommandWindow;
-        CMuHelperBar* m_pMuHelperBar;
-        CWindowMenu* m_pNewWindowMenu;
-        COptionWindow* m_pNewOptionWindow;
-        CHelpWindow* m_pNewHelpWindow;
-        CChatCommandWindow* m_pNewChatCommandWindow;
-        CItemExplanationWindow* m_pNewItemExplanationWindow;
-        CSetItemExplanation* m_pNewSetItemExplanation;
-        CQuickCommandWindow* m_pNewQuickCommandWindow;
-        CMoveCommandWindow* m_pNewMoveCommandWindow;
-        CDuelWindow* m_pNewDuelWindow;
-        CNameWindow* m_pNewNameWindow;
-        CSiegeWarfare* m_pNewSiegeWarfare;
-        CItemEnduranceInfo* m_pNewItemEnduranceInfo;
-        CBuffStrip* m_pBuffStrip;
-        CCursedTempleEnter* m_pNewCursedTempleEnterWindow;
-        CCursedTempleSystem* m_pNewCursedTempleWindow;
-        CCursedTempleResult* m_pNewCursedTempleResultWindow;
-        CCryWolf* m_pNewCryWolfInterface;
-        CMasterLevel* m_pNewMaster_Level_Interface;
-        CGoldBowmanWindow* m_pNewGoldBowman;
-        CGoldBowmanLena* m_pNewGoldBowmanLena;
-        CRegistrationLuckyCoin* m_pNewLuckyCoinRegistration;
-        CExchangeLuckyCoin* m_pNewExchangeLuckyCoinWindow;
-        CDuelWatchWindow* m_pNewDuelWatchWindow;
-        CDuelWatchMainFrameWindow* m_pNewDuelWatchMainFrameWindow;
-        CDuelWatchUserListWindow* m_pNewDuelWatchUserListWindow;
+    /* Interface classes */
+private:
+    CChatInputBox* m_pNewChatInputBox;
+    CChatLogWindow* m_pNewChatLogWindow;
+    CSystemLogWindow* m_pNewSystemLogWindow;
+    CSlideWindow* m_pNewSlideWindow;
+    CFriendWindow* m_pNewFriendWindow;
+    CMainFrameWindow* m_pNewMainFrameWindow;
+    CSkillList* m_pNewSkillList;
+    CItemMng* m_pNewItemMng;
+    CMyInventory* m_pNewMyInventory;
+    CInventoryExtension* m_pNewMyInventoryExt;
+    CNPCShop* m_pNewNPCShop;
+    CPetInfoWindow* m_pNewPetInfoWindow;
+    CMixInventory* m_pNewMixInventory;
+    CCastleWindow* m_pNewCastleWindow;
+    CGuardWindow* m_pNewGuardWindow;
+    CGatemanWindow* m_pNewGatemanWindow;
+    CGateSwitchWindow* m_pNewGateSwitchWindow;
+    CStorageInventory* m_pNewStorageInventory;
+    CStorageInventoryExt* m_pNewStorageInventoryExt;
+    CGuildMakeWindow* m_pNewGuildMakeWindow;
+    CGuildInfoWindow* m_pNewGuildInfoWindow;
+    CMyShopInventory* m_pNewMyShopInventory;
+    CPurchaseShopInventory* m_pNewPurchaseShopInventory;
+    CCharacterInfoWindow* m_pNewCharacterInfoWindow;
+    CMyQuestInfoWindow* m_pNewMyQuestInfoWindow;
+    CPartyInfoWindow* m_pNewPartyInfoWindow;
+    CPartyListWindow* m_pNewPartyListWindow;
+    CNPCQuest* m_pNewNPCQuest;
+    CEnterBloodCastle* m_pNewEnterBloodCastle;
+    CEnterDevilSquare* m_pNewEnterDevilSquare;
+    CBloodCastle* m_pNewBloodCastle;
+    CTrade* m_pNewTrade;
+    CKanturu2ndEnterNpc* m_pNewKanturu2ndEnterNpc;
+    CKanturuInfoWindow* m_pNewKanturuInfoWindow;
+    CCatapultWindow* m_pNewCatapultWindow;
+    CChaosCastleTime* m_pNewChaosCastleTime;
+    CBattleSoccerScore* m_pNewBattleSoccerScore;
+    CCommandWindow* m_pNewCommandWindow;
+    CMuHelperBar* m_pMuHelperBar;
+    CWindowMenu* m_pNewWindowMenu;
+    COptionWindow* m_pNewOptionWindow;
+    CHelpWindow* m_pNewHelpWindow;
+    CChatCommandWindow* m_pNewChatCommandWindow;
+    CJewelBankWindow* m_pNewJewelBankWindow;
+    CItemExplanationWindow* m_pNewItemExplanationWindow;
+    CSetItemExplanation* m_pNewSetItemExplanation;
+    CQuickCommandWindow* m_pNewQuickCommandWindow;
+    CMoveCommandWindow* m_pNewMoveCommandWindow;
+    CDuelWindow* m_pNewDuelWindow;
+    CNameWindow* m_pNewNameWindow;
+    CSiegeWarfare* m_pNewSiegeWarfare;
+    CItemEnduranceInfo* m_pNewItemEnduranceInfo;
+    CBuffStrip* m_pBuffStrip;
+    CCursedTempleEnter* m_pNewCursedTempleEnterWindow;
+    CCursedTempleSystem* m_pNewCursedTempleWindow;
+    CCursedTempleResult* m_pNewCursedTempleResultWindow;
+    CCryWolf* m_pNewCryWolfInterface;
+    CMasterLevel* m_pNewMaster_Level_Interface;
+    CGoldBowmanWindow* m_pNewGoldBowman;
+    CGoldBowmanLena* m_pNewGoldBowmanLena;
+    CRegistrationLuckyCoin* m_pNewLuckyCoinRegistration;
+    CExchangeLuckyCoin* m_pNewExchangeLuckyCoinWindow;
+    CDuelWatchWindow* m_pNewDuelWatchWindow;
+    CDuelWatchMainFrameWindow* m_pNewDuelWatchMainFrameWindow;
+    CDuelWatchUserListWindow* m_pNewDuelWatchUserListWindow;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
-        CInGameShop* m_pNewInGameShop;
-#endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
-        CDoppelGangerWindow* m_pNewDoppelGangerWindow;
-        CDoppelGangerFrame* m_pNewDoppelGangerFrame;
-        CNPCDialogue* m_pNewNPCDialogue;
-        CQuestProgress* m_pNewQuestProgress;
-        CQuestProgressByEtc* m_pNewQuestProgressByEtc;
-        CEmpireGuardianNPC* m_pNewEmpireGuardianNPC;
-        CEmpireGuardianTimer* m_pNewEmpireGuardianTimer;
-        CMiniMap* m_pNewMiniMap;
-        CGensRanking* m_pNewGensRanking;
-        CUnitedMarketPlaceWindow* m_pNewUnitedMarketPlaceWindow;
-        CLuckyItemWnd* m_pNewUILuckyItemWnd;
-        CMuHelperConfigWindow* m_pMuHelperConfig;
-        CMuHelperDetailWindow* m_pMuHelperDetail;
-        CMuHelperSkillPicker* m_pMuHelperSkillPicker;
-        CGenericConfirmDialog* m_pGenericConfirmDialog;
-        CGenericMenuDialog* m_pGenericMenuDialog;
+    CInGameShop* m_pNewInGameShop;
+#endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+    CDoppelGangerWindow* m_pNewDoppelGangerWindow;
+    CDoppelGangerFrame* m_pNewDoppelGangerFrame;
+    CNPCDialogue* m_pNewNPCDialogue;
+    CQuestProgress* m_pNewQuestProgress;
+    CQuestProgressByEtc* m_pNewQuestProgressByEtc;
+    CEmpireGuardianNPC* m_pNewEmpireGuardianNPC;
+    CEmpireGuardianTimer* m_pNewEmpireGuardianTimer;
+    CMiniMap* m_pNewMiniMap;
+    CGensRanking* m_pNewGensRanking;
+    CUnitedMarketPlaceWindow* m_pNewUnitedMarketPlaceWindow;
+    CLuckyItemWnd* m_pNewUILuckyItemWnd;
+    CMuHelperConfigWindow* m_pMuHelperConfig;
+    CMuHelperDetailWindow* m_pMuHelperDetail;
+    CMuHelperSkillPicker* m_pMuHelperSkillPicker;
+    CGenericConfirmDialog* m_pGenericConfirmDialog;
+    CGenericMenuDialog* m_pGenericMenuDialog;
 
-        bool CreateChatCommandWindow();
+    bool CreateChatCommandWindow();
 
-    public:
-        CChatInputBox* GetUI_NewChatInputBox() const;
-        CChatLogWindow* GetUI_NewChatLogWindow() const;
-        CSystemLogWindow* GetUI_NewSystemLogWindow() const;
-        CSlideWindow* GetUI_NewSlideWindow() const;
-        CGuildMakeWindow* GetUI_NewGuildMakeWindow() const;
-        CFriendWindow* GetUI_NewFriendWindow() const;
-        CMainFrameWindow* GetUI_NewMainFrameWindow() const;
-        CSkillList* GetUI_NewSkillList() const;
-        CItemMng* GetUI_NewItemMng() const;
-        CMyInventory* GetUI_NewMyInventory() const;
-        CInventoryExtension* GetUI_NewMyInventoryExt() const;
-        CNPCShop* GetUI_NewNpcShop() const;
-        CPetInfoWindow* GetUI_NewPetInfoWindow() const;
-        CMixInventory* GetUI_NewMixInventory() const;
-        CCastleWindow* GetUI_NewCastleWindow() const;
-        CGuardWindow* GetUI_NewGuardWindow() const;
-        CGatemanWindow* GetUI_NewGatemanWindow() const;
-        CGateSwitchWindow* GetUI_NewGateSwitchWindow() const;
-        CStorageInventory* GetUI_NewStorageInventory() const;
-        CStorageInventoryExt* GetUI_NewStorageInventoryExt() const;
-        CGuildInfoWindow* GetUI_NewGuildInfoWindow() const;
-        CMyShopInventory* GetUI_NewMyShopInventory() const;
-        CPurchaseShopInventory* GetUI_NewPurchaseShopInventory() const;
-        CCharacterInfoWindow* GetUI_NewCharacterInfoWindow() const;
-        CMyQuestInfoWindow* GetUI_NewMyQuestInfoWindow() const;
-        CPartyInfoWindow* GetUI_NewPartyInfoWindow() const;
-        CPartyListWindow* GetUI_NewPartyListWindow() const;
-        CNPCQuest* GetUI_NewNPCQuest() const;
-        CEnterBloodCastle* GetUI_NewEnterBloodCastle() const;
-        CEnterDevilSquare* GetUI_NewEnterDevilSquare() const;
-        CBloodCastle* GetUI_NewBloodCastle() const;
-        CTrade* GetUI_NewTrade() const;
-        CKanturu2ndEnterNpc* GetUI_NewKanturu2ndEnterNpc() const;
-        CKanturuInfoWindow* GetUI_NewKanturuInfoWindow() const;
-        CCatapultWindow* GetUI_NewCatapultWindow() const;
-        CChaosCastleTime* GetUI_NewChaosCastleTime() const;
-        CBattleSoccerScore* GetUI_NewBattleSoccerScore() const;
-        CCommandWindow* GetUI_NewCommandWindow() const;
-        CMuHelperBar* GetUI_MuHelperBar() const;
-        CWindowMenu* GetUI_NewWindowMenu() const;
-        COptionWindow* GetUI_NewOptionWindow() const;
-        CHelpWindow* GetUI_NewHelpWindow() const;
-        CChatCommandWindow* GetUI_NewChatCommandWindow() const;
-        CItemExplanationWindow* GetUI_NewItemExplanationWindow() const;
-        CSetItemExplanation* GetUI_NewSetItemExplanation() const;
-        CQuickCommandWindow* GetUI_NewQuickCommandWindow() const;
-        CMoveCommandWindow* GetUI_NewMoveCommandWindow() const;
-        CDuelWindow* GetUI_NewDuelWindow() const;
-        CSiegeWarfare* GetUI_NewSiegeWarfare() const;
-        CItemEnduranceInfo* GetUI_NewItemEnduranceInfo() const;
-        CNameWindow* GetUI_NewNameWindow() const;
-        CBuffStrip* GetUI_BuffStrip() const;
-        CCursedTempleEnter* GetUI_NewCursedTempleEnterWindow() const;
-        CCursedTempleSystem* GetUI_NewCursedTempleWindow() const;
-        CCursedTempleResult* GetUI_NewCursedTempleResultWindow() const;
-        CCryWolf* GetUI_NewCryWolfInterface() const;
-        CMasterLevel* GetUI_NewMasterLevelInterface() const;
-        CGoldBowmanWindow* GetUI_pNewGoldBowman() const;
-        CGoldBowmanLena* GetUI_pNewGoldBowmanLena() const;
-        CRegistrationLuckyCoin* GetUI_pNewLuckyCoinRegistration() const;
-        CExchangeLuckyCoin* GetUI_pNewExchangeLuckyCoin() const;
-        CDuelWatchWindow* GetUI_pNewDuelWatch() const;
-        CDuelWatchMainFrameWindow* GetUI_pNewDuelWatchMainFrame() const;
-        CDuelWatchUserListWindow* GetUI_pNewDuelWatchUserList() const;
+public:
+    CChatInputBox* GetUI_NewChatInputBox() const;
+    CChatLogWindow* GetUI_NewChatLogWindow() const;
+    CSystemLogWindow* GetUI_NewSystemLogWindow() const;
+    CSlideWindow* GetUI_NewSlideWindow() const;
+    CGuildMakeWindow* GetUI_NewGuildMakeWindow() const;
+    CFriendWindow* GetUI_NewFriendWindow() const;
+    CMainFrameWindow* GetUI_NewMainFrameWindow() const;
+    CSkillList* GetUI_NewSkillList() const;
+    CItemMng* GetUI_NewItemMng() const;
+    CMyInventory* GetUI_NewMyInventory() const;
+    CInventoryExtension* GetUI_NewMyInventoryExt() const;
+    CNPCShop* GetUI_NewNpcShop() const;
+    CPetInfoWindow* GetUI_NewPetInfoWindow() const;
+    CMixInventory* GetUI_NewMixInventory() const;
+    CCastleWindow* GetUI_NewCastleWindow() const;
+    CGuardWindow* GetUI_NewGuardWindow() const;
+    CGatemanWindow* GetUI_NewGatemanWindow() const;
+    CGateSwitchWindow* GetUI_NewGateSwitchWindow() const;
+    CStorageInventory* GetUI_NewStorageInventory() const;
+    CStorageInventoryExt* GetUI_NewStorageInventoryExt() const;
+    CGuildInfoWindow* GetUI_NewGuildInfoWindow() const;
+    CMyShopInventory* GetUI_NewMyShopInventory() const;
+    CPurchaseShopInventory* GetUI_NewPurchaseShopInventory() const;
+    CCharacterInfoWindow* GetUI_NewCharacterInfoWindow() const;
+    CMyQuestInfoWindow* GetUI_NewMyQuestInfoWindow() const;
+    CPartyInfoWindow* GetUI_NewPartyInfoWindow() const;
+    CPartyListWindow* GetUI_NewPartyListWindow() const;
+    CNPCQuest* GetUI_NewNPCQuest() const;
+    CEnterBloodCastle* GetUI_NewEnterBloodCastle() const;
+    CEnterDevilSquare* GetUI_NewEnterDevilSquare() const;
+    CBloodCastle* GetUI_NewBloodCastle() const;
+    CTrade* GetUI_NewTrade() const;
+    CKanturu2ndEnterNpc* GetUI_NewKanturu2ndEnterNpc() const;
+    CKanturuInfoWindow* GetUI_NewKanturuInfoWindow() const;
+    CCatapultWindow* GetUI_NewCatapultWindow() const;
+    CChaosCastleTime* GetUI_NewChaosCastleTime() const;
+    CBattleSoccerScore* GetUI_NewBattleSoccerScore() const;
+    CCommandWindow* GetUI_NewCommandWindow() const;
+    CMuHelperBar* GetUI_MuHelperBar() const;
+    CWindowMenu* GetUI_NewWindowMenu() const;
+    COptionWindow* GetUI_NewOptionWindow() const;
+    CHelpWindow* GetUI_NewHelpWindow() const;
+    CChatCommandWindow* GetUI_NewChatCommandWindow() const;
+    CJewelBankWindow* GetUI_NewJewelBankWindow() const;
+    CItemExplanationWindow* GetUI_NewItemExplanationWindow() const;
+    CSetItemExplanation* GetUI_NewSetItemExplanation() const;
+    CQuickCommandWindow* GetUI_NewQuickCommandWindow() const;
+    CMoveCommandWindow* GetUI_NewMoveCommandWindow() const;
+    CDuelWindow* GetUI_NewDuelWindow() const;
+    CSiegeWarfare* GetUI_NewSiegeWarfare() const;
+    CItemEnduranceInfo* GetUI_NewItemEnduranceInfo() const;
+    CNameWindow* GetUI_NewNameWindow() const;
+    CBuffStrip* GetUI_BuffStrip() const;
+    CCursedTempleEnter* GetUI_NewCursedTempleEnterWindow() const;
+    CCursedTempleSystem* GetUI_NewCursedTempleWindow() const;
+    CCursedTempleResult* GetUI_NewCursedTempleResultWindow() const;
+    CCryWolf* GetUI_NewCryWolfInterface() const;
+    CMasterLevel* GetUI_NewMasterLevelInterface() const;
+    CGoldBowmanWindow* GetUI_pNewGoldBowman() const;
+    CGoldBowmanLena* GetUI_pNewGoldBowmanLena() const;
+    CRegistrationLuckyCoin* GetUI_pNewLuckyCoinRegistration() const;
+    CExchangeLuckyCoin* GetUI_pNewExchangeLuckyCoin() const;
+    CDuelWatchWindow* GetUI_pNewDuelWatch() const;
+    CDuelWatchMainFrameWindow* GetUI_pNewDuelWatchMainFrame() const;
+    CDuelWatchUserListWindow* GetUI_pNewDuelWatchUserList() const;
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
-        CInGameShop* GetUI_pNewInGameShop() const;
-#endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
-        CDoppelGangerWindow* GetUI_pNewDoppelGangerWindow() const;
-        CDoppelGangerFrame* GetUI_pNewDoppelGangerFrame() const;
-        CNPCDialogue* GetUI_NewNPCDialogue() const;
-        CQuestProgress* GetUI_NewQuestProgress() const;
-        CQuestProgressByEtc* GetUI_NewQuestProgressByEtc() const;
-        CEmpireGuardianNPC* GetUI_pNewEmpireGuardianNPC() const;
-        CEmpireGuardianTimer* GetUI_pNewEmpireGuardianTimer() const;
-        CMiniMap* GetUI_pNewUIMiniMap() const;
-        CGensRanking* GetUI_NewGensRanking() const;
-        CUnitedMarketPlaceWindow* GetUI_pNewUnitedMarketPlaceWindow() const;
-        //CUnitedMarketPlaceWindow*	GetUI_pNewUnitedMarketPlaceFrame() const;
-        CLuckyItemWnd* Get_pNewUILuckyItemWnd() const;
-        CMuHelperConfigWindow* GetUI_MuHelperConfig() const;
-        CMuHelperDetailWindow* GetUI_MuHelperDetail() const;
-        CMuHelperSkillPicker* GetUI_MuHelperSkillPicker() const;
-    };
-}
+    CInGameShop* GetUI_pNewInGameShop() const;
+#endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
+    CDoppelGangerWindow* GetUI_pNewDoppelGangerWindow() const;
+    CDoppelGangerFrame* GetUI_pNewDoppelGangerFrame() const;
+    CNPCDialogue* GetUI_NewNPCDialogue() const;
+    CQuestProgress* GetUI_NewQuestProgress() const;
+    CQuestProgressByEtc* GetUI_NewQuestProgressByEtc() const;
+    CEmpireGuardianNPC* GetUI_pNewEmpireGuardianNPC() const;
+    CEmpireGuardianTimer* GetUI_pNewEmpireGuardianTimer() const;
+    CMiniMap* GetUI_pNewUIMiniMap() const;
+    CGensRanking* GetUI_NewGensRanking() const;
+    CUnitedMarketPlaceWindow* GetUI_pNewUnitedMarketPlaceWindow() const;
+    // CUnitedMarketPlaceWindow*	GetUI_pNewUnitedMarketPlaceFrame() const;
+    CLuckyItemWnd* Get_pNewUILuckyItemWnd() const;
+    CMuHelperConfigWindow* GetUI_MuHelperConfig() const;
+    CMuHelperDetailWindow* GetUI_MuHelperDetail() const;
+    CMuHelperSkillPicker* GetUI_MuHelperSkillPicker() const;
+};
+} // namespace mu::ui::window
 
 #define g_pNewUISystem mu::ui::window::CSystem::GetInstance()
 #define g_pNewUIMng mu::ui::window::CSystem::GetInstance()->GetNewUIManager()
@@ -336,7 +339,7 @@ namespace mu::ui::window
 #define g_pMyInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewMyInventory()
 #define g_pMyInventoryExt mu::ui::window::CSystem::GetInstance()->GetUI_NewMyInventoryExt()
 #define g_pNPCShop mu::ui::window::CSystem::GetInstance()->GetUI_NewNpcShop()
-#define g_pPetInfoWindow	mu::ui::window::CSystem::GetInstance()->GetUI_NewPetInfoWindow()
+#define g_pPetInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewPetInfoWindow()
 #define g_pMixInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewMixInventory()
 #define g_pCastleWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCastleWindow()
 #define g_pGuardWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewGuardWindow()
@@ -350,8 +353,8 @@ namespace mu::ui::window
 #define g_pPurchaseShopInventory mu::ui::window::CSystem::GetInstance()->GetUI_NewPurchaseShopInventory()
 #define g_pCharacterInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCharacterInfoWindow()
 #define g_pMyQuestInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewMyQuestInfoWindow()
-#define g_pPartyInfoWindow		mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyInfoWindow()
-#define g_pPartyListWindow		mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyListWindow()
+#define g_pPartyInfoWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyInfoWindow()
+#define g_pPartyListWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewPartyListWindow()
 #define g_pNPCQuest mu::ui::window::CSystem::GetInstance()->GetUI_NewNPCQuest()
 #define g_pEnterBloodCastle mu::ui::window::CSystem::GetInstance()->GetUI_NewEnterBloodCastle()
 #define g_pEnterDevilSquare mu::ui::window::CSystem::GetInstance()->GetUI_NewEnterDevilSquare()
@@ -363,6 +366,7 @@ namespace mu::ui::window
 #define g_pChaosCastleTime mu::ui::window::CSystem::GetInstance()->GetUI_NewChaosCastleTime()
 #define g_pBattleSoccerScore mu::ui::window::CSystem::GetInstance()->GetUI_NewBattleSoccerScore()
 #define g_pChatCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewChatCommandWindow()
+#define g_pJewelBankWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewJewelBankWindow()
 #define g_pCommandWindow mu::ui::window::CSystem::GetInstance()->GetUI_NewCommandWindow()
 #define g_pWindowMenu mu::ui::window::CSystem::GetInstance()->GetUI_NewWindowMenu()
 #define g_pOption mu::ui::window::CSystem::GetInstance()->GetUI_NewOptionWindow()
@@ -391,7 +395,7 @@ namespace mu::ui::window
 #define g_pDuelWatchUserList mu::ui::window::CSystem::GetInstance()->GetUI_pNewDuelWatchUserList()
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #define g_pInGameShop mu::ui::window::CSystem::GetInstance()->GetUI_pNewInGameShop()
-#endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
+#endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #define g_pDoppelGangerWindow mu::ui::window::CSystem::GetInstance()->GetUI_pNewDoppelGangerWindow()
 #define g_pDoppelGangerFrame mu::ui::window::CSystem::GetInstance()->GetUI_pNewDoppelGangerFrame()
 #define g_pNPCDialogue mu::ui::window::CSystem::GetInstance()->GetUI_NewNPCDialogue()
@@ -401,7 +405,7 @@ namespace mu::ui::window
 #define g_pEmpireGuardianTimer mu::ui::window::CSystem::GetInstance()->GetUI_pNewEmpireGuardianTimer()
 #define g_pNewUIMiniMap mu::ui::window::CSystem::GetInstance()->GetUI_pNewUIMiniMap()
 #define g_pNewUIGensRanking mu::ui::window::CSystem::GetInstance()->GetUI_NewGensRanking()
-#define g_pLuckyItemWnd	mu::ui::window::CSystem::GetInstance()->Get_pNewUILuckyItemWnd()
+#define g_pLuckyItemWnd mu::ui::window::CSystem::GetInstance()->Get_pNewUILuckyItemWnd()
 #define g_pMuHelperConfig mu::ui::window::CSystem::GetInstance()->GetUI_MuHelperConfig()
 #define g_pMuHelperDetail mu::ui::window::CSystem::GetInstance()->GetUI_MuHelperDetail()
 #define g_pMuHelperSkillPicker mu::ui::window::CSystem::GetInstance()->GetUI_MuHelperSkillPicker()

@@ -8,7 +8,7 @@
 #include "UI/Dialogs/CommonMessageBox.h"
 #include "UI/Dialogs/CustomMessageBox.h"
 #include "UI/Dialogs/GenericConfirmDialog.h" // g_pGenericConfirmDialog
-#include "UI/Dialogs/GenericMenuDialog.h" // g_pGenericMenuDialog
+#include "UI/Dialogs/GenericMenuDialog.h"    // g_pGenericMenuDialog
 #include "Audio/DSPlaySound.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "GameLogic/Events/w_CursedTemple.h"
@@ -31,9 +31,7 @@
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
-mu::ui::window::CHotKey::CHotKey() : m_pNewUIMng(NULL), m_bStateGameOver(false)
-{
-}
+mu::ui::window::CHotKey::CHotKey() : m_pNewUIMng(NULL), m_bStateGameOver(false) {}
 
 mu::ui::window::CHotKey::~CHotKey()
 {
@@ -69,10 +67,8 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
 
     if (SelectedCharacter >= 0)
     {
-        if (mu::ui::window::IsRepeat(VK_MENU) && mu::ui::window::IsRelease(VK_RBUTTON)
-            && gMapManager.InChaosCastle() == false
-            && gMapManager.IsCursedTemple() == false
-            )
+        if (mu::ui::window::IsRepeat(VK_MENU) && mu::ui::window::IsRelease(VK_RBUTTON) &&
+            gMapManager.InChaosCastle() == false && gMapManager.IsCursedTemple() == false)
         {
             CHARACTER* pCha = &CharactersClient[SelectedCharacter];
 
@@ -81,10 +77,9 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
                 return false;
             }
 
-            if ((pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_DEER)
-                || (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_SNOWMAN)
-                || (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_SSANTA)
-                )
+            if ((pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_DEER) ||
+                (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_SNOWMAN) ||
+                (pCha->Object.SubType == MODEL_XMAS_EVENT_CHA_SSANTA))
             {
                 return false;
             }
@@ -102,7 +97,8 @@ bool mu::ui::window::CHotKey::UpdateMouseEvent()
             }
             else
             {
-                g_pSystemLogBox->AddText(I18N::Game::ItCannotBeUsedDueToTheDistance, mu::ui::window::TYPE_ERROR_MESSAGE);
+                g_pSystemLogBox->AddText(I18N::Game::ItCannotBeUsedDueToTheDistance,
+                                         mu::ui::window::TYPE_ERROR_MESSAGE);
                 g_pQuickCommand->CloseQuickCommand();
             }
 
@@ -126,9 +122,8 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         // dialog should already have consumed the same Escape press and returned false before
         // this object's own UpdateKeyEvent() is even called this frame. Kept anyway as a cheap
         // defensive check in case that ordering is ever changed again.
-        if (g_MessageBox->IsEmpty()
-            && !mu::ui::window::g_pGenericConfirmDialog->IsVisible()
-            && !mu::ui::window::g_pGenericMenuDialog->IsVisible())
+        if (g_MessageBox->IsEmpty() && !mu::ui::window::g_pGenericConfirmDialog->IsVisible() &&
+            !mu::ui::window::g_pGenericMenuDialog->IsVisible())
         {
             mu::ui::window::ShowSystemMenuDialog();
             PlayBuffer(SOUND_CLICK01);
@@ -141,7 +136,8 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
         return false;
     }
 
-    if (mu::ui::window::IsPress(VK_TAB) == false && g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP) == true)
+    if (mu::ui::window::IsPress(VK_TAB) == false &&
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MINI_MAP) == true)
     {
         return false;
     }
@@ -191,9 +187,11 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
 
         if (iLevel < 6)
         {
-            if (g_pSystemLogBox->CheckChatRedundancy(I18N::Game::YouMustBeAtLeastLevel6ToUseTheMyFriendFunction) == FALSE)
+            if (g_pSystemLogBox->CheckChatRedundancy(I18N::Game::YouMustBeAtLeastLevel6ToUseTheMyFriendFunction) ==
+                FALSE)
             {
-                g_pSystemLogBox->AddText(I18N::Game::YouMustBeAtLeastLevel6ToUseTheMyFriendFunction, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                g_pSystemLogBox->AddText(I18N::Game::YouMustBeAtLeastLevel6ToUseTheMyFriendFunction,
+                                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
         }
         else
@@ -267,10 +265,18 @@ bool mu::ui::window::CHotKey::UpdateKeyEvent()
     }
     else if (mu::ui::window::IsPress('J') == true)
     {
-        // Only servers which offer their chat commands have something to show.
-        if (GameLogic::Commands::Catalog().IsAvailable())
+        if (mu::ui::window::IsRepeat(VK_SHIFT))
         {
-            g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_COMMAND_LIST);
+            // Shift+J keeps Chat Commands accessible while plain J toggles Jewels Bank + Inventory.
+            if (GameLogic::Commands::Catalog().IsAvailable())
+            {
+                g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_COMMAND_LIST);
+                PlayBuffer(SOUND_CLICK01);
+            }
+        }
+        else
+        {
+            g_pNewUISystem->Toggle(mu::ui::window::INTERFACE_JEWEL_BANK);
             PlayBuffer(SOUND_CLICK01);
         }
 
@@ -378,14 +384,13 @@ bool mu::ui::window::CHotKey::Render()
 
 bool mu::ui::window::CHotKey::CanUpdateKeyEventRelatedMyInventory()
 {
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MYSHOP_INVENTORY)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_PURCHASESHOP_INVENTORY)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
-        )
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MYSHOP_INVENTORY) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_PURCHASESHOP_INVENTORY) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
     {
         return true;
     }
@@ -451,30 +456,29 @@ bool mu::ui::window::CHotKey::CanUpdateKeyEvent()
 
 bool mu::ui::window::CHotKey::IsKeyTakingWindowVisible()
 {
-    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CATAPULT)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCQUEST)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_SENATUS)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GATEKEEPER)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GUARDSMAN)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GATESWITCH)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCGUILDMASTER)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_DEVILSQUARE)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CURSEDTEMPLE_NPC)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_DUELWATCH)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_DOPPELGANGER_NPC)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPC_DIALOGUE)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GOLD_BOWMAN)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GOLD_BOWMAN_LENA)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYCOIN_REGISTRATION)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EXCHANGE_LUCKYCOIN)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EMPIREGUARDIAN_NPC)
-        || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_UNITEDMARKETPLACE_NPC_JULIA)
-        )
+    if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_KANTURU2ND_ENTERNPC) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CATAPULT) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCQUEST) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_SENATUS) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GATEKEEPER) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GUARDSMAN) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GATESWITCH) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCGUILDMASTER) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_BLOODCASTLE) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_DEVILSQUARE) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_CURSEDTEMPLE_NPC) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MASTER_LEVEL) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_DUELWATCH) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_DOPPELGANGER_NPC) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPC_DIALOGUE) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_QUEST_PROGRESS_ETC) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GOLD_BOWMAN) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_GOLD_BOWMAN_LENA) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYCOIN_REGISTRATION) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EXCHANGE_LUCKYCOIN) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_EMPIREGUARDIAN_NPC) ||
+        g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_UNITEDMARKETPLACE_NPC_JULIA))
     {
         return true;
     }
@@ -504,12 +508,8 @@ bool mu::ui::window::CHotKey::IsStateGameOver()
 
 bool mu::ui::window::CHotKey::AutoGetItem()
 {
-    if (
-        CInventoryCtrl::GetPickedItem() == NULL
-        && mu::ui::window::IsPress(VK_SPACE)
-        && g_pChatInputBox->HaveFocus() == false
-        && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud())
-        )
+    if (CInventoryCtrl::GetPickedItem() == NULL && mu::ui::window::IsPress(VK_SPACE) &&
+        g_pChatInputBox->HaveFocus() == false && !(g_pMainFrame != nullptr && g_pMainFrame->IsMouseOverHud()))
     {
         for (int i = 0; i < MAX_ITEMS; ++i)
         {

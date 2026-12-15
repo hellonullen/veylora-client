@@ -51,3 +51,4 @@ Bu dosyalar `Main.exe` GitHub Actions (`no-data` artifact) dışında, doğrudan
 ## 4. Planlanan / Tamamlanan Sonraki Client İşlemleri (Not)
 - **[Tamamlandı] MU Helper Skill Slotu Koşulları (`AttackSkillRotation.cpp`):** Activation Skill 1 ve 2 (`slot == 1, 2`) yanındaki `Delay` veya `Con` kutucuğu işaretli olmadıkça otomatik rotasyona girmeyecek şekilde düzeltildi.
 
+- **`[J]` Jewels Bank System (`JewelBankWindow` / `jewel_bank.rml`)**: Added docked RmlUi Jewels Bank panel (`INTERFACE_JEWEL_BANK`) opening alongside Inventory on `[J]` (Chat Commands moved to `Shift+J`), displaying `Money (kk)` + Page 1 (10 jewels) and Page 2 (Imp, Guardian Angel, Box of Luck, Firecracker, Heart of Love, Silver/Gold Medal, Lucky Coin) with `[+]`/`[-]`/`Deposit All`/`x1/x10/x25` step controls synced silently via `[JBANK_SYNC]` notices in `WSclient.cpp`.
