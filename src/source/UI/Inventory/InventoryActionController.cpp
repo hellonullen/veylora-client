@@ -198,7 +198,23 @@ bool TryShiftRightClickPostItem(CInventoryCtrl* targetControl)
     std::wstring summary = GetItemDisplayName(pItem);
     if (pItem->OptionLevel > 0)
     {
-        summary += L" +" + std::to_wstring(pItem->OptionLevel * 4) + L"opt";
+        bool isLifeRegen = false;
+        for (int i = 0; i < pItem->SpecialNum; ++i)
+        {
+            if (pItem->Special[i] == AT_LIFE_REGENERATION)
+            {
+                isLifeRegen = true;
+                break;
+            }
+        }
+        if (isLifeRegen)
+        {
+            summary += L" +Rec" + std::to_wstring(pItem->OptionLevel) + L"%";
+        }
+        else
+        {
+            summary += L" +" + std::to_wstring(pItem->OptionLevel * 4) + L"opt";
+        }
     }
     if (pItem->ExcellentFlags > 0)
     {
