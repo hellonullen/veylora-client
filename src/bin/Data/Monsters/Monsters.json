@@ -344,7 +344,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.95,
-      "subType": 244,
+      "subType": 340,
       "equipment": {
         "weapons": [
           {
@@ -367,7 +367,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1.1,
-      "subType": 245,
+      "subType": 341,
       "lookLevel": 1,
       "equipment": {
         "weapons": [
@@ -388,7 +388,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1.2,
-      "subType": 246,
+      "subType": 342,
       "lookLevel": 1,
       "equipment": {
         "weapons": [
@@ -1054,7 +1054,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1.4,
-      "subType": 244,
+      "subType": 340,
       "lookLevel": 1,
       "equipment": {
         "weapons": [
@@ -1074,7 +1074,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.8,
-      "subType": 244,
+      "subType": 340,
       "equipment": {
         "weapons": [
           {
@@ -3064,7 +3064,7 @@
       "kind": "npc",
       "model": "player",
       "scale": 1,
-      "subType": 245,
+      "subType": 341,
       "lookLevel": 8,
       "numbers": [
         {"number": 236, "maps": [0]}
@@ -4587,7 +4587,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.95,
-      "subType": 247,
+      "subType": 343,
       "numbers": [
         {"number": 372}
       ]
@@ -4597,7 +4597,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.95,
-      "subType": 248,
+      "subType": 344,
       "numbers": [
         {"number": 373}
       ]
@@ -4607,7 +4607,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 0.85,
-      "subType": 198,
+      "subType": 294,
       "numbers": [
         {"number": 374}
       ]
@@ -4687,7 +4687,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1,
-      "subType": 194,
+      "subType": 290,
       "numbers": [
         {"number": 378}
       ]
@@ -4823,7 +4823,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1,
-      "subType": 256,
+      "subType": 352,
       "numbers": [
         {"number": 404}
       ]
@@ -4833,7 +4833,7 @@
       "kind": "monster",
       "model": "player",
       "scale": 1,
-      "subType": 257,
+      "subType": 353,
       "numbers": [
         {"number": 405}
       ]
@@ -6061,7 +6061,7 @@
       "name": {"en": "Transformed Panda", "es": "Panda transformado", "pt": "Panda transformado"},
       "kind": "monster",
       "model": "player",
-      "subType": 537,
+      "subType": 633,
       "numbers": [
         {"number": 503}
       ]
@@ -6905,7 +6905,7 @@
       "name": {"en": "Transformed Skeleton", "es": "Esqueleto transformado", "pt": "Esqueleto transformado"},
       "kind": "monster",
       "model": "player",
-      "subType": 555,
+      "subType": 651,
       "numbers": [
         {"number": 548}
       ]

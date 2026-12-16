@@ -277,11 +277,11 @@ bool CreateDeviasSnow(PARTICLE* o)
         return false;
 
     o->Type = BITMAP_LEAF1;
-    o->Scale = Random::RangeFloat(4.5f, 8.5f);
-    if (rand_fps_check(5))
+    o->Scale = Random::RangeFloat(5.5f, 10.f);
+    if (rand_fps_check(4))
     {
         o->Type = BITMAP_LEAF2;
-        o->Scale = Random::RangeFloat(9.f, 12.5f);
+        o->Scale = Random::RangeFloat(10.5f, 14.5f);
     }
     Vector(Hero->Object.Position[0] + Random::RangeFloat(-800, 799),
            Hero->Object.Position[1] + Random::RangeFloat(-500, 899),
@@ -461,7 +461,7 @@ bool MoveLeaves()
     }
     else if (gMapManager.WorldActive == WD_2DEVIAS)
     {
-        iMaxLeaves = MAX_LEAVES;
+        iMaxLeaves = MAX_LEAVES_DOUBLE;
     }
     if (RainCurrent > RainTarget)
         RainCurrent -= FPS_ANIMATION_FACTOR;
@@ -580,17 +580,12 @@ void RenderLeaves()
         out.SetState({.blend = Blend::AlphaTest});
     }
 
+    int iMaxLeaves = (gMapManager.WorldActive == WD_2DEVIAS) ? MAX_LEAVES_DOUBLE : MAX_LEAVES;
 #ifdef DEVIAS_XMAS_EVENT
-    int iMaxLeaves;
     if (World == WD_2DEVIAS)
         iMaxLeaves = MAX_LEAVES_DOUBLE;
-    else
-        iMaxLeaves = MAX_LEAVES;
-
-    for (int i = 0; i < iMaxLeaves; i++)
-#else  // DEVIAS_XMAS_EVENT
-    for (int i = 0; i < MAX_LEAVES; i++)
 #endif // DEVIAS_XMAS_EVENT
+    for (int i = 0; i < iMaxLeaves; i++)
     {
         const PARTICLE* o = &Leaves[i];
         if (o->Live && Bitmaps.FindTexture(o->Type))

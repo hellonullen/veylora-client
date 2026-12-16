@@ -84,9 +84,11 @@ void CMapManager::LoadMapModels()
 
         Vector(0.f, 0.f, 0.f, Ang);
         Vector(0.f, 0.f, 270.f, Pos);
-        Pos[0] = 191 * TERRAIN_SCALE; Pos[1] = 16 * TERRAIN_SCALE;
+        Pos[0] = 191 * TERRAIN_SCALE;
+        Pos[1] = 16 * TERRAIN_SCALE;
         CreateObject(MODEL_NPC_SERBIS_DONKEY, Pos, Ang);
-        Pos[0] = 191 * TERRAIN_SCALE; Pos[1] = 17 * TERRAIN_SCALE;
+        Pos[0] = 191 * TERRAIN_SCALE;
+        Pos[1] = 17 * TERRAIN_SCALE;
         CreateObject(MODEL_NPC_SERBIS_FLAG, Pos, Ang);
 
         gLoadData.AccessModel(MODEL_WARP, L"Data\\Npc\\", L"warp01");
@@ -116,7 +118,8 @@ void CMapManager::LoadMapModels()
         vec3_t Pos, Ang;
         Vector(0.f, 0.f, 10.f, Ang);
         Vector(0.f, 0.f, 0.f, Pos);
-        Pos[0] = 223 * TERRAIN_SCALE; Pos[1] = 30 * TERRAIN_SCALE;
+        Pos[0] = 223 * TERRAIN_SCALE;
+        Pos[1] = 30 * TERRAIN_SCALE;
         CreateObject(MODEL_WARP, Pos, Ang);
         break;
     case WD_5UNKNOWN:
@@ -448,21 +451,21 @@ void CMapManager::LoadMapModels()
         LoadBitmap(L"Effect\\torchfire.jpg", BITMAP_TORCH_FIRE, GL_LINEAR, GL_CLAMP_TO_EDGE);
         LoadBitmap(L"Effect\\clouds2.jpg", BITMAP_EVENT_CLOUD, GL_LINEAR, GL_CLAMP_TO_EDGE);
 
-        //EFFECT
+        // EFFECT
         gLoadData.AccessModel(MODEL_FALL_STONE_EFFECT, L"Data\\Object47\\", L"Stoneeffec");
         gLoadData.OpenTexture(MODEL_FALL_STONE_EFFECT, L"Object47\\");
-        //game system sound
+        // game system sound
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM1);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM2);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM3);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM4);
         LoadGameSound(SOUND_CURSEDTEMPLE_GAMESYSTEM5);
-        //moster 1 - 2 effect sound
+        // moster 1 - 2 effect sound
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER1_IDLE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER_MOVE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER1_DAMAGE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER1_DEATH);
-        //moster 3 effect sound
+        // moster 3 effect sound
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER2_IDLE);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER2_ATTACK);
         LoadGameSound(SOUND_CURSEDTEMPLE_MONSTER2_DAMAGE);
@@ -472,7 +475,7 @@ void CMapManager::LoadMapModels()
     case WD_41CHANGEUP3RD_1ST:
         LoadBitmap(L"Effect\\clouds.jpg", BITMAP_CLOUD, GL_LINEAR, GL_CLAMP_TO_EDGE);
         LoadBitmap(L"Effect\\firered.jpg", BITMAP_FIRE_RED, GL_LINEAR, GL_CLAMP_TO_EDGE);
-        LoadBitmap(L"Effect\\FireSnuff.jpg", BITMAP_FIRE_SNUFF, GL_LINEAR, GL_CLAMP_TO_EDGE);      //  불씨.
+        LoadBitmap(L"Effect\\FireSnuff.jpg", BITMAP_FIRE_SNUFF, GL_LINEAR, GL_CLAMP_TO_EDGE); //  불씨.
 
         LoadGameSound(SOUND_3RD_CHANGE_UP_BG_CAGE1);
         LoadGameSound(SOUND_3RD_CHANGE_UP_BG_CAGE2);
@@ -671,7 +674,8 @@ void CMapManager::LoadMapModels()
 
         Vector(0.f, 0.f, 0.f, Ang);
         Vector(0.f, 0.f, 0.f, Pos);
-        Pos[0] = 56 * TERRAIN_SCALE; Pos[1] = 230 * TERRAIN_SCALE;
+        Pos[0] = 56 * TERRAIN_SCALE;
+        Pos[1] = 230 * TERRAIN_SCALE;
         CreateObject(MODEL_DRAGON, Pos, Ang);
         break;
 
@@ -685,7 +689,7 @@ void CMapManager::LoadMapModels()
         LoadGameSound(SOUND_KARUTAN_INSECT_ENV);
         LoadGameSound(SOUND_KARUTAN_KARDAMAHAL_ENV);
         break;
-#endif	// ASG_ADD_KARUTAN_MONSTERS
+#endif // ASG_ADD_KARUTAN_MONSTERS
     }
 
     if (this->InChaosCastle() == true)
@@ -861,8 +865,7 @@ void CMapManager::LoadWorldObjects(int first, int last)
             Models[75].StreamMesh = 0;
             Models[79].StreamMesh = 0;
         }
-        if (this->WorldActive == WD_51HOME_6TH_CHAR
-            )
+        if (this->WorldActive == WD_51HOME_6TH_CHAR)
         {
             Models[MODEL_EAGLE].Actions[0].PlaySpeed = 0.5f;
             if (this->WorldActive == WD_51HOME_6TH_CHAR)
@@ -889,7 +892,7 @@ void CMapManager::LoadWorldObjects(int first, int last)
 
             Models[107].Actions[0].PlaySpeed = 5.f;
         }
-#endif	// ASG_ADD_MAP_KARUTAN
+#endif // ASG_ADD_MAP_KARUTAN
     }
 }
 
@@ -1056,35 +1059,35 @@ void CMapManager::LoadWorldTerrainFiles(WorldLoad& load)
     else
 
         if (this->WorldActive == WD_34CRYWOLF_1ST)
+    {
+        switch (CryWolfState)
         {
-            switch (CryWolfState)
-            {
-            case CRYWOLF_OCCUPATION_STATE_PEACE:
-                mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
-                break;
-            case CRYWOLF_OCCUPATION_STATE_OCCUPIED:
-                mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 1);
-                break;
-            case CRYWOLF_OCCUPATION_STATE_WAR:
-                mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 2);
-                break;
-            }
+        case CRYWOLF_OCCUPATION_STATE_PEACE:
+            mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
+            break;
+        case CRYWOLF_OCCUPATION_STATE_OCCUPIED:
+            mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 1);
+            break;
+        case CRYWOLF_OCCUPATION_STATE_WAR:
+            mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 2);
+            break;
         }
-        else if (this->WorldActive == WD_39KANTURU_3RD)
+    }
+    else if (this->WorldActive == WD_39KANTURU_3RD)
+    {
+        if (M39Kanturu3rd::IsSuccessBattle())
         {
-            if (M39Kanturu3rd::IsSuccessBattle())
-            {
-                mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 1);
-            }
-            else
-            {
-                mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
-            }
+            mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld * 10 + 1);
         }
         else
         {
             mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
         }
+    }
+    else
+    {
+        mu_swprintf(FileName, L"Data\\%ls\\EncTerrain%d.att", WorldName, iMapWorld);
+    }
     iResult = OpenTerrainAttribute(FileName);
     if (iMapWorld != iResult && -1 != iResult)
     {
@@ -1143,26 +1146,25 @@ void CMapManager::LoadWorldTerrain(WorldLoad& load)
             mu_swprintf(FileName, L"%ls\\TerrainLight.jpg", WorldName);
         }
     }
-    else
-        if (this->WorldActive == WD_34CRYWOLF_1ST)
+    else if (this->WorldActive == WD_34CRYWOLF_1ST)
+    {
+        switch (CryWolfState)
         {
-            switch (CryWolfState)
-            {
-            case CRYWOLF_OCCUPATION_STATE_PEACE:
-                mu_swprintf(FileName, L"%ls\\TerrainLight.jpg", WorldName);
-                break;
-            case CRYWOLF_OCCUPATION_STATE_OCCUPIED:
-                mu_swprintf(FileName, L"%ls\\TerrainLight1.jpg", WorldName);
-                break;
-            case CRYWOLF_OCCUPATION_STATE_WAR:
-                mu_swprintf(FileName, L"%ls\\TerrainLight2.jpg", WorldName);
-                break;
-            }
-        }
-        else
-        {
+        case CRYWOLF_OCCUPATION_STATE_PEACE:
             mu_swprintf(FileName, L"%ls\\TerrainLight.jpg", WorldName);
+            break;
+        case CRYWOLF_OCCUPATION_STATE_OCCUPIED:
+            mu_swprintf(FileName, L"%ls\\TerrainLight1.jpg", WorldName);
+            break;
+        case CRYWOLF_OCCUPATION_STATE_WAR:
+            mu_swprintf(FileName, L"%ls\\TerrainLight2.jpg", WorldName);
+            break;
         }
+    }
+    else
+    {
+        mu_swprintf(FileName, L"%ls\\TerrainLight.jpg", WorldName);
+    }
 
     OpenTerrainLight(FileName);
 }
@@ -1183,8 +1185,7 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         LoadBitmap(FileName, BITMAP_MAPTILE, GL_NEAREST, GL_REPEAT, false);
         mu_swprintf(FileName, L"%ls\\TileGrass02.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 1, GL_NEAREST, GL_REPEAT, false);
-        if (this->WorldActive == WD_51HOME_6TH_CHAR
-            )
+        if (this->WorldActive == WD_51HOME_6TH_CHAR)
         {
             mu_swprintf(FileName, L"%ls\\AlphaTileGround01.Tga", WorldName);
             LoadBitmap(FileName, BITMAP_MAPTILE + 2, GL_NEAREST, GL_REPEAT, false);
@@ -1255,12 +1256,12 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         }
         else
         {
-#endif	// ASG_ADD_MAP_KARUTAN
+#endif // ASG_ADD_MAP_KARUTAN
             mu_swprintf(FileName, L"%ls\\TileRock06.jpg", WorldName);
             LoadBitmap(FileName, BITMAP_MAPTILE + 12, GL_NEAREST, GL_REPEAT, false);
 #ifdef ASG_ADD_MAP_KARUTAN
         }
-#endif	// ASG_ADD_MAP_KARUTAN
+#endif // ASG_ADD_MAP_KARUTAN
         mu_swprintf(FileName, L"%ls\\TileRock07.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_MAPTILE + 13, GL_NEAREST, GL_REPEAT, false);
 
@@ -1300,10 +1301,9 @@ void CMapManager::LoadWorldTextures(WorldLoad& load)
         mu_swprintf(FileName, L"%ls\\TileGrass03.tga", WorldName);
         LoadBitmap(FileName, BITMAP_MAPGRASS + 2, GL_NEAREST, GL_REPEAT, false);
 
-        
         mu_swprintf(FileName, L"%ls\\leaf01.tga", WorldName);
         LoadBitmap(FileName, BITMAP_LEAF1, GL_NEAREST, GL_CLAMP_TO_EDGE, false);
-        mu_swprintf(FileName,(Map==0||Map==3||Map==63)? L"%ls\\leaf01.tga": L"%ls\\leaf01.jpg",WorldName);
+        mu_swprintf(FileName, (Map == 0 || Map == 3 || Map == 63) ? L"%ls\\leaf01.tga" : L"%ls\\leaf01.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_LEAF1, GL_NEAREST, GL_CLAMP_TO_EDGE, false);
         mu_swprintf(FileName, L"%ls\\leaf02.jpg", WorldName);
         LoadBitmap(FileName, BITMAP_LEAF2, GL_NEAREST, GL_CLAMP_TO_EDGE, false);
@@ -1379,10 +1379,12 @@ void CMapManager::DeleteObjects()
                 {
                     OBJECT* Temp = o->Prior;
                     DeleteObject(o, ob);
-                    if (Temp == NULL) break;
+                    if (Temp == NULL)
+                        break;
                     o = Temp;
                 }
-                else break;
+                else
+                    break;
             }
             ob->Head = NULL;
             ob->Tail = NULL;
@@ -1400,7 +1402,7 @@ void CMapManager::DeleteObjects()
         Boids[i].Live = false;
     for (int i = 0; i < MAX_FISHS; i++)
         Fishs[i].Live = false;
-    for (int i = 0; i < MAX_LEAVES; i++)
+    for (int i = 0; i < MAX_LEAVES_DOUBLE; i++)
         Leaves[i].Live = false;
     for (int i = 0; i < MAX_PARTICLES; i++)
         Particles[i].Live = false;
@@ -1456,8 +1458,7 @@ bool CMapManager::InHellas(int iMap)
         iMap = this->WorldActive;
     }
 
-    return ((iMap >= WD_24HELLAS && iMap <= WD_24HELLAS_END)
-        || (iMap == WD_24HELLAS_7));
+    return ((iMap >= WD_24HELLAS && iMap <= WD_24HELLAS_END) || (iMap == WD_24HELLAS_7));
 }
 
 bool CMapManager::InHiddenHellas(int iMap)
@@ -1501,7 +1502,8 @@ bool CMapManager::IsEmpireGuardian3()
 
 bool CMapManager::IsEmpireGuardian4()
 {
-    if (this->WorldActive == WD_72EMPIREGUARDIAN4 || this->WorldActive == WD_73NEW_LOGIN_SCENE || this->WorldActive == WD_74NEW_CHARACTER_SCENE)
+    if (this->WorldActive == WD_72EMPIREGUARDIAN4 || this->WorldActive == WD_73NEW_LOGIN_SCENE ||
+        this->WorldActive == WD_74NEW_CHARACTER_SCENE)
     {
         return true;
     }
@@ -1510,10 +1512,8 @@ bool CMapManager::IsEmpireGuardian4()
 
 bool CMapManager::IsEmpireGuardian()
 {
-    if (this->IsEmpireGuardian1() == false &&
-        this->IsEmpireGuardian2() == false &&
-        this->IsEmpireGuardian3() == false &&
-        this->IsEmpireGuardian4() == false)
+    if (this->IsEmpireGuardian1() == false && this->IsEmpireGuardian2() == false &&
+        this->IsEmpireGuardian3() == false && this->IsEmpireGuardian4() == false)
     {
         return false;
     }

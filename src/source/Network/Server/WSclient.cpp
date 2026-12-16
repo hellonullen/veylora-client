@@ -1104,6 +1104,7 @@ BOOL ReceiveLogOut(const BYTE* ReceiveBuffer, BOOL bEncrypted)
 
         MUHelper::g_MuHelper.EndSession();
         ReleaseMainData();
+        ClearCharacters(-1);
         CryWolfMVPInit();
         g_MixRecipeMgr.GetPreview().ForgetServer();
 
@@ -1303,6 +1304,17 @@ static void FinishJoinMapServer(CHARACTER* c, const PRECEIVE_JOIN_MAP_SERVER_EXT
     }
 
     matchEvent::CreateEventMatch(gMapManager.WorldActive);
+
+    // Clear any stale transformed/cloned slot holding HeroKey before recreating Hero at HeroIndex.
+    for (int i = 0; i < MAX_CHARACTERS_CLIENT; ++i)
+    {
+        CHARACTER* existing = &CharactersClient[i];
+        if (existing != c && existing->Object.Live && existing->Key == HeroKey)
+        {
+            ClearCharacters(HeroKey);
+            break;
+        }
+    }
 
     CreateCharacterPointer(c, MODEL_PLAYER, Data->PositionX, Data->PositionY, ((float)Data->Angle - 1.f) * 45.f);
     c->Key = HeroKey;
@@ -3013,6 +3025,13 @@ void ReceiveCreateTransformViewport(std::span<const BYTE> ReceiveBuffer)
         WORD Key = ((WORD)(Data2->KeyH) << 8) + Data2->KeyL;
         int CreateFlag = (Key >> 15);
         Key &= 0x7FFF;
+
+        // Guard against race if a transform packet for our own HeroKey arrives before FinishJoinMapServer creates Hero.
+        if (Key == HeroKey && (Hero == nullptr || !Hero->Object.Live || Hero->Key != HeroKey))
+        {
+            Offset += *EntryLength;
+            continue;
+        }
 
         wchar_t characterName[MAX_USERNAME_SIZE + 1]{};
         CMultiLanguage::ConvertFromUtf8(characterName, Data2->ID, MAX_USERNAME_SIZE);
