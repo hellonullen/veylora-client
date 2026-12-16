@@ -125,12 +125,11 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     }
     if (pJewel->Type == CustomJewelRPOption)
     {
-        return IsRingOrPendant(pItem->Type) && pItem->OptionLevel < 7;
+        return (IsRingOrPendant(pItem->Type) || GameLogic::Items::IsWingItem(pItem)) && pItem->OptionLevel < 7;
     }
     if (pJewel->Type == CustomJewelRPWExe)
     {
-        return pItem->AncientDiscriminator == 0 &&
-               (IsRingOrPendant(pItem->Type) || GameLogic::Items::IsWingItem(pItem));
+        return IsRingOrPendant(pItem->Type);
     }
     if (!IsJewelTarget(pItem))
     {
@@ -155,11 +154,11 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     }
     if (pJewel->Type == CustomJewelOption)
     {
-        return pItem->OptionLevel < 7;
+        return !GameLogic::Items::IsWingItem(pItem) && pItem->OptionLevel < 7;
     }
     if (pJewel->Type == CustomJewelReoption)
     {
-        return pItem->OptionLevel > 0;
+        return GameLogic::Items::IsWingItem(pItem) && pItem->OptionLevel > 0;
     }
     if (pJewel->Type == CustomJewelAncient)
     {
@@ -167,7 +166,7 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     }
     if (pJewel->Type == CustomJewelExe)
     {
-        return pItem->AncientDiscriminator == 0;
+        return !g_SocketItemMgr.IsSocketItem(pItem) && !GameLogic::Items::IsWingItem(pItem);
     }
     if (pJewel->Type == CustomJewelSocket)
     {
