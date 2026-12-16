@@ -20,7 +20,6 @@
 
 extern float g_fWindowMouseX;
 extern float g_fWindowMouseY;
-extern bool MouseLButton;
 extern unsigned int WindowWidth;
 extern unsigned int WindowHeight;
 
@@ -129,7 +128,8 @@ void ApplyCustomFpsHudPosition(const DiagnosticsModel& model)
     const auto now = std::chrono::steady_clock::now();
     if (g_dragActive)
     {
-        if (MouseLButton)
+        const bool leftMouseHeld = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        if (leftMouseHeld)
         {
             const float dx = g_fWindowMouseX - g_dragStartMouseX;
             const float dy = g_fWindowMouseY - g_dragStartMouseY;

@@ -12,7 +12,9 @@
 #include "UI/Inventory/UIJewelHarmony.h"
 #include "GameLogic/Items/CSItemOption.h"
 #include "World/MapInfra/MapManager.h"
+#include "Engine/Object/ZzzCharacter.h"
 #include "Network/Server/SocketSystem.h"
+#include "Network/Server/WSclient.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "Character/CharacterManager.h"
 #include "Audio/DSPlaySound.h"
@@ -27,6 +29,9 @@
 #include "GameLogic/Items/TradeRestrictions.h"
 #include "UI/Inventory/JewelDropRules.h"
 
+#include <algorithm>
+#include <string>
+
 namespace mu::ui::window
 {
 
@@ -37,6 +42,128 @@ bool IsFromInventorySystem(const CInventoryCtrl* targetControl, const CPickedIte
 {
     return pPickedItem->GetOwnerInventory() == targetControl ||
            (g_pMyInventoryExt != nullptr && g_pMyInventoryExt->GetOwnerOf(pPickedItem) != nullptr);
+}
+
+bool TryResolveJewelBankDeposit(const ITEM* pItem, const wchar_t*& outKey, int& outCount)
+{
+    if (pItem == nullptr)
+    {
+        return false;
+    }
+
+    switch (pItem->Type)
+    {
+    case ITEM_JEWEL_OF_CHAOS:
+        outKey = L"chaos";
+        outCount = 1;
+        return true;
+    case ITEM_JEWEL_OF_BLESS:
+        outKey = L"bless";
+        outCount = 1;
+        return true;
+    case ITEM_JEWEL_OF_SOUL:
+        outKey = L"soul";
+        outCount = 1;
+        return true;
+    case ITEM_JEWEL_OF_LIFE:
+        outKey = L"life";
+        outCount = 1;
+        return true;
+    case ITEM_JEWEL_OF_CREATION:
+        outKey = L"creation";
+        outCount = 1;
+        return true;
+    case ITEM_JEWEL_OF_GUARDIAN:
+        outKey = L"guardian";
+        outCount = 1;
+        return true;
+    case ITEM_GEMSTONE:
+        outKey = L"gemstone";
+        outCount = 1;
+        return true;
+    case ITEM_JEWEL_OF_HARMONY:
+        outKey = L"harmony";
+        outCount = 1;
+        return true;
+    case ITEM_LOWER_REFINE_STONE:
+        outKey = L"lowstone";
+        outCount = 1;
+        return true;
+    case ITEM_HIGHER_REFINE_STONE:
+        outKey = L"highstone";
+        outCount = 1;
+        return true;
+    case ITEM_PACKED_JEWEL_OF_BLESS:
+        outKey = L"bless";
+        break;
+    case ITEM_PACKED_JEWEL_OF_SOUL:
+        outKey = L"soul";
+        break;
+    case ITEM_PACKED_JEWEL_OF_LIFE:
+        outKey = L"life";
+        break;
+    case ITEM_PACKED_JEWEL_OF_CREATION:
+        outKey = L"creation";
+        break;
+    case ITEM_PACKED_JEWEL_OF_GUARDIAN:
+        outKey = L"guardian";
+        break;
+    case ITEM_PACKED_GEMSTONE:
+        outKey = L"gemstone";
+        break;
+    case ITEM_PACKED_JEWEL_OF_HARMONY:
+        outKey = L"harmony";
+        break;
+    case ITEM_PACKED_JEWEL_OF_CHAOS:
+        outKey = L"chaos";
+        break;
+    case ITEM_PACKED_LOWER_REFINE_STONE:
+        outKey = L"lowstone";
+        break;
+    case ITEM_PACKED_HIGHER_REFINE_STONE:
+        outKey = L"highstone";
+        break;
+    default:
+        return false;
+    }
+
+    outCount = (std::clamp<int>(pItem->Level, 0, 2) + 1) * 10;
+    return true;
+}
+
+bool TryCtrlRightClickJewelBank(CInventoryCtrl* targetControl)
+{
+    if (targetControl == nullptr || CInventoryCtrl::GetPickedItem() != nullptr ||
+        targetControl->GetStorageType() != STORAGE_TYPE::INVENTORY || !targetControl->ContainsPointer() ||
+        (GetAsyncKeyState(VK_CONTROL) & 0x8000) == 0)
+    {
+        return false;
+    }
+
+    if (g_pNewUISystem->IsVisible(INTERFACE_STORAGE) || g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) ||
+        g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY) || g_pNewUISystem->IsVisible(INTERFACE_TRADE) ||
+        g_pNewUISystem->IsVisible(INTERFACE_MYSHOP_INVENTORY))
+    {
+        return false;
+    }
+
+    ITEM* pItem = targetControl->FindItemAtPointer();
+    const wchar_t* key = nullptr;
+    int count = 0;
+    if (!TryResolveJewelBankDeposit(pItem, key, count) || Hero == nullptr || SocketClient == nullptr)
+    {
+        return false;
+    }
+
+    auto* gameServer = SocketClient->ToGameServer();
+    if (gameServer == nullptr)
+    {
+        return false;
+    }
+
+    const std::wstring cmd = L"/jdeposit " + std::wstring(key) + L" " + std::to_wstring(count);
+    gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(cmd.c_str()));
+    return true;
 }
 } // namespace
 
@@ -166,6 +293,11 @@ bool CInventoryActionController::HandleRightClick(CInventoryCtrl* targetControl)
 {
     m_pContext->ResetMouseRButton();
 
+    if (TryCtrlRightClickJewelBank(targetControl))
+    {
+        return true;
+    }
+
     if (g_pNewUISystem->IsVisible(INTERFACE_STORAGE))
     {
         return HandleStorageAutoMove(targetControl);
@@ -186,14 +318,10 @@ bool CInventoryActionController::HandleRightClick(CInventoryCtrl* targetControl)
         return g_pTrade->ProcessMyInvenItemAutoMove(targetControl);
     }
 
-    if (g_pNewUISystem->IsVisible(INTERFACE_INVENTORY)
-        && !g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP)
-        && !g_pNewUISystem->IsVisible(INTERFACE_TRADE)
-        && !g_pNewUISystem->IsVisible(INTERFACE_DEVILSQUARE)
-        && !g_pNewUISystem->IsVisible(INTERFACE_BLOODCASTLE)
-        && !g_pNewUISystem->IsVisible(INTERFACE_LUCKYITEMWND)
-        && !g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY)
-        && !g_pNewUISystem->IsVisible(INTERFACE_MYSHOP_INVENTORY))
+    if (g_pNewUISystem->IsVisible(INTERFACE_INVENTORY) && !g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) &&
+        !g_pNewUISystem->IsVisible(INTERFACE_TRADE) && !g_pNewUISystem->IsVisible(INTERFACE_DEVILSQUARE) &&
+        !g_pNewUISystem->IsVisible(INTERFACE_BLOODCASTLE) && !g_pNewUISystem->IsVisible(INTERFACE_LUCKYITEMWND) &&
+        !g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY) && !g_pNewUISystem->IsVisible(INTERFACE_MYSHOP_INVENTORY))
     {
         return HandleInventoryRightClickActions(targetControl);
     }
@@ -292,9 +420,9 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
             cfg.item3D = *pPreviewItem;
         }
         cfg.lines = {
-            { I18N::Game::AnExpensiveItem, true },
-            { I18N::Game::CheckTheItemPlease, true },
-            { I18N::Game::AreYouSureYouWantToSellIt, true },
+            {I18N::Game::AnExpensiveItem, true},
+            {I18N::Game::CheckTheItemPlease, true},
+            {I18N::Game::AreYouSureYouWantToSellIt, true},
         };
         cfg.onPrimary = []
         {
@@ -310,10 +438,7 @@ bool CInventoryActionController::HandleSellToNPC(CInventoryCtrl* targetControl) 
                 CInventoryCtrl::BackupPickedItem();
             }
         };
-        cfg.onCancel = []
-        {
-            CInventoryCtrl::BackupPickedItem();
-        };
+        cfg.onCancel = [] { CInventoryCtrl::BackupPickedItem(); };
         g_pGenericConfirmDialog->Show(std::move(cfg));
         return true;
     }
@@ -549,7 +674,7 @@ bool CInventoryActionController::ApplyJewel(CInventoryCtrl* targetControl, CPick
     {
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
-        cfg.lines.push_back({ I18N::Game::WouldYouLikeToRepairFenrirSHorn, true });
+        cfg.lines.push_back({I18N::Game::WouldYouLikeToRepairFenrirSHorn, true});
         cfg.onPrimary = [iSourceIndex, targetIndex]
         {
             SendRequestUse(iSourceIndex, targetIndex);
@@ -599,8 +724,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
 
     if (isApple || isPotion || (pItem->Type == ITEM_REMEDY_OF_LOVE && pItem->Level == 0) ||
         (pItem->Type >= ITEM_JACK_OLANTERN_BLESSINGS && pItem->Type <= ITEM_JACK_OLANTERN_DRINK) ||
-        (pItem->Type == ITEM_BOX_OF_LUCK && pItem->Level == 14) ||
-        GameLogic::Items::IsElitePotion(pItem) ||
+        (pItem->Type == ITEM_BOX_OF_LUCK && pItem->Level == 14) || GameLogic::Items::IsElitePotion(pItem) ||
         GameLogic::Items::IsBuffScroll(pItem) || pItem->Type == ITEM_INDULGENCE ||
         pItem->Type == ITEM_MEDIUM_ELITE_HEALING_POTION ||
         (pItem->Type >= ITEM_CHERRY_BLOSSOM_WINE && pItem->Type <= ITEM_CHERRY_BLOSSOM_FLOWER_PETAL) ||
@@ -664,7 +788,9 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         {
             g_pMyInventory->SetStandbyItemKey(pItem->Key);
 
-            wchar_t strName[50] = { 0, };
+            wchar_t strName[50] = {
+                0,
+            };
             if (pItem->Type == ITEM_RESET_FRUIT_STRENGTH)
                 mu_swprintf(strName, L"%ls", I18N::Game::STR);
             else if (pItem->Type == ITEM_RESET_FRUIT_QUICKNESS)
@@ -680,9 +806,9 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             cfg.showCancel = true;
             cfg.item3D = *pItem;
             cfg.lines = {
-                { strName, true },
-                { I18N::Game::ThisIsMoreThanTheValueOfYourResettablePoints, true },
-                { I18N::Game::WouldYouLikeToReset, true },
+                {strName, true},
+                {I18N::Game::ThisIsMoreThanTheValueOfYourResettablePoints, true},
+                {I18N::Game::WouldYouLikeToReset, true},
             };
             cfg.onPrimary = []
             {
@@ -708,7 +834,8 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         if (IsUnitedMarketPlace())
         {
             wchar_t szOutputText[512];
-            mu_swprintf(szOutputText, L"%ls %ls", I18N::Game::YouCannotEnterChaosCastle, I18N::Game::FromTheMarketInLorencia);
+            mu_swprintf(szOutputText, L"%ls %ls", I18N::Game::YouCannotEnterChaosCastle,
+                        I18N::Game::FromTheMarketInLorencia);
             CreateOkMessageBox(szOutputText);
             return true;
         }
@@ -863,22 +990,34 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
 
         g_pMyInventory->SetStandbyItemKey(pItem->Key);
 
-        wchar_t strName[50] = { 0, };
+        wchar_t strName[50] = {
+            0,
+        };
         switch (pItem->Level)
         {
-        case 0: mu_swprintf(strName, L"%ls", I18N::Game::ENG); break;
-        case 1: mu_swprintf(strName, L"%ls", I18N::Game::STA); break;
-        case 2: mu_swprintf(strName, L"%ls", I18N::Game::AGI); break;
-        case 3: mu_swprintf(strName, L"%ls", I18N::Game::STR); break;
-        case 4: mu_swprintf(strName, L"%ls", I18N::Game::Command); break;
+        case 0:
+            mu_swprintf(strName, L"%ls", I18N::Game::ENG);
+            break;
+        case 1:
+            mu_swprintf(strName, L"%ls", I18N::Game::STA);
+            break;
+        case 2:
+            mu_swprintf(strName, L"%ls", I18N::Game::AGI);
+            break;
+        case 3:
+            mu_swprintf(strName, L"%ls", I18N::Game::STR);
+            break;
+        case 4:
+            mu_swprintf(strName, L"%ls", I18N::Game::Command);
+            break;
         }
 
         GenericDialogConfig cfg;
         cfg.showCancel = true;
         cfg.item3D = *pItem;
         cfg.lines = {
-            { strName, true },
-            { I18N::Game::DoYouWantToUseTheFruit, true },
+            {strName, true},
+            {I18N::Game::DoYouWantToUseTheFruit, true},
         };
         cfg.onPrimary = [item3D = *cfg.item3D, itemName = std::wstring(strName)]
         {
@@ -888,14 +1027,16 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
             // looked up fresh in each callback (not captured here), same as native's own
             // AddBtnDown/MinusBtnDown -- the standby item key was already latched via
             // SetStandbyItemKey() above.
-            wchar_t strText[128] = { 0, };
+            wchar_t strText[128] = {
+                0,
+            };
             mu_swprintf(strText, I18N::Game::FruitCaption, itemName.c_str());
 
             GenericDialogConfig fruitCfg;
             fruitCfg.item3D = item3D;
             fruitCfg.lines = {
-                { strText, true },
-                { I18N::Game::Choose, true },
+                {strText, true},
+                {I18N::Game::Choose, true},
             };
             fruitCfg.primaryLabel = I18N::Game::Create;
             fruitCfg.onPrimary = []
@@ -947,7 +1088,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
                 g_pMyInventory->SetStandbyItemKey(pItem->Key);
                 mu::ui::window::GenericDialogConfig cfg;
                 cfg.showCancel = true;
-                cfg.lines.push_back({ I18N::Game::WouldYouLikeToSaveTheLocation, false });
+                cfg.lines.push_back({I18N::Game::WouldYouLikeToSaveTheLocation, false});
                 cfg.onPrimary = []
                 {
                     BYTE srcIndex = g_pMyInventory->GetStandbyItemIndex();
@@ -979,7 +1120,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
                     g_pMyInventory->SetStandbyItemKey(pItem->Key);
                     mu::ui::window::GenericDialogConfig cfg;
                     cfg.showCancel = true;
-                    cfg.lines.push_back({ I18N::Game::WouldYouLikeToSaveTheLocation, false });
+                    cfg.lines.push_back({I18N::Game::WouldYouLikeToSaveTheLocation, false});
                     cfg.onPrimary = []
                     {
                         g_PortalMgr.SavePortalPosition();
@@ -994,7 +1135,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
                 g_pMyInventory->SetStandbyItemKey(pItem->Key);
                 mu::ui::window::GenericDialogConfig cfg;
                 cfg.showCancel = true;
-                cfg.lines.push_back({ I18N::Game::WouldYouLikeToSaveTheLocation, false });
+                cfg.lines.push_back({I18N::Game::WouldYouLikeToSaveTheLocation, false});
                 cfg.onPrimary = []
                 {
                     BYTE srcIndex = g_pMyInventory->GetStandbyItemIndex();
@@ -1016,7 +1157,7 @@ bool CInventoryActionController::TryConsumeItem(CInventoryCtrl* targetControl, I
         g_pMyInventory->SetStandbyItemKey(pItem->Key);
         mu::ui::window::GenericDialogConfig cfg;
         cfg.showCancel = true;
-        cfg.lines.push_back({ I18N::Game::WouldYouLikeToMoveToTheSantaSVillage, false });
+        cfg.lines.push_back({I18N::Game::WouldYouLikeToMoveToTheSantaSVillage, false});
         cfg.onPrimary = []
         {
             if (ITEM* pStandbyItem = g_pMyInventory->GetStandbyItem())

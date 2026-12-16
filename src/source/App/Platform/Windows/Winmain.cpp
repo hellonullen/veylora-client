@@ -2576,7 +2576,7 @@ bool StartClient(char* szCmdLine)
 
     auto& timers = Core::Time::FrameTimerScheduler::Instance();
     timers.SetRepeating(HACK_TIMER, 20 * 1000, [] { CheckHack(); });
-    timers.SetRepeating(MUHELPER_TIMER, 250 /* ms */,
+    timers.SetRepeating(MUHELPER_TIMER, 50 /* ms */,
                         [] { MUHelper::CMuHelper::TimerProc(nullptr, 0, MUHELPER_TIMER, 0); });
 
     Random::SeedRand((unsigned)time(nullptr));
