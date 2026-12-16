@@ -7072,7 +7072,7 @@ void ReceiveRepair(const BYTE* ReceiveBuffer)
         CharacterMachine->Gold = Data->Gold;
         CharacterMachine->CalculateAll();
         if (GameLogic::Items::HeroPendingRepair().TakeZenAnswer())
-        PlayBuffer(SOUND_REPAIR);
+            PlayBuffer(SOUND_REPAIR);
     }
 
     g_ConsoleDebug->Write(MCD_RECEIVE, L"0x34 [ReceiveRepair(%d)]", Data->Gold);
@@ -7354,11 +7354,11 @@ void ReceiveDurability(const BYTE* ReceiveBuffer)
         }
     }
 
-        if (pItem)
-        {
+    if (pItem)
+    {
         // OpenMU answers a repair with the new durability alone, without the zen answer (0x34) (#1304).
         const bool raised = Data->KeyH > pItem->Durability;
-            pItem->Durability = Data->KeyH;
+        pItem->Durability = Data->KeyH;
         if (!Data->KeyL && raised &&
             GameLogic::Items::HeroPendingRepair().TakeDurabilityRaised(Data->Value, MAX_EQUIPMENT))
         {

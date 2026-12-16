@@ -359,8 +359,8 @@ TEST_CASE("A preview's update poses it before its effects read the pose, with no
 
 TEST_CASE("An Illusion Temple team skin hides wings and capes but keeps weapons and shields [data][characters]")
 {
-    for (const int skin : {static_cast<int>(MODEL_CURSEDTEMPLE_ALLIED_PLAYER),
-                           static_cast<int>(MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)})
+    for (const int skin :
+         {static_cast<int>(MODEL_CURSEDTEMPLE_ALLIED_PLAYER), static_cast<int>(MODEL_CURSEDTEMPLE_ILLUSION_PLAYER)})
     {
         CAPTURE(skin);
         const auto c = std::make_unique<CHARACTER>();

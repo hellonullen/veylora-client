@@ -15,6 +15,12 @@ Bu dosyalar bu private repoda (`hellonullen/veylora-client`, `main` dalı) commi
 | `src/source/GameLogic/Automation/AttackSkillRotation.cpp` (`IsAutomaticSlot`) | MU Helper Activation Skill 1 ve 2 (`slot == 1, 2`) yalnızca `Delay` veya `Con` tiklerinden biri işaretli ve tetiklendiğinde kullanılır; tik işaretli değilse otomatik rotasyona sokulmaz. |
 | `src/source/GameLogic/Items/MixMgr.cpp` (`EvaluateMixItems`) | 380 PvP (pembe opsiyon) Chaos Machine kontrolünü `RequireLevel >= 380` yanında `ItemAddOptioninfo` üzerinden de tanır; böylece eşyaların Level şartı kaldırılsa bile 380 PvP opsiyon basımı çalışır. |
 | `src/source/Core/Utilities/VeyloraGuard.{h,cpp}` + `LoginWin.cpp` / `ReconnectManager.cpp` / `Winmain.cpp` / `SceneManager.cpp` | Gömülü VeyloraGuard koruma modülü: donanım HWID parmak izi (Login Serial), 20 sn periyodik imzalı ChecksumResponse heartbeat, kritik `Data/` dosya bütünlük kontrolü, debugger/Cheat Engine/WPE/MU Proxy taraması ve `GetTickCount64` vs sistem saati hız hilesi tespiti. |
+| `src/source/App/Platform/Windows/Winmain.cpp` | `MUHELPER_TIMER` `250 ms → 50 ms` yapıldı (hit-stagger sonrası kesintisiz hızlı saldırı). |
+| `src/source/UI/Inventory/InventoryActionController.cpp` | Envanterde tekli veya paketli (`+10/+20/+30`) taşlara **`Ctrl + Sağ Tık`** yapıldığında otomatik `/jdeposit <key> <qty>` gönderir (`IsRepeat(VK_CONTROL)`). |
+| `src/source/UI/Diagnostics/DiagnosticsOverlay.{h,cpp}` & `GameConfig` | Sağ alt **FPS + EXP** HUD'u: tıklanabilir FPS limiti (`60/120/144/UNL`) + EXP penceresi (`EXP/s..EXP/h`), sol tıkla sürüklenebilir pozisyon (`IsRepeat(VK_LBUTTON) \|\| IsPress(VK_LBUTTON)`, `[UI] FpsHudPosX/Y`). |
+| `src/source/UI/Dialogs/JewelBankWindow.{h,cpp}`, `RmlStackingOrder.cpp`, `jewel_bank.{rml,rcss}` | **`[J]` Jewel Bank** RmlUi penceresi (Chat komutları `Shift+J`), Sayfa 1+2 + `Auto: ON/OFF` + `4.2f` katman derinliği (arkadaki yazılar taşmaz). |
+| `src/source/UI/HUD/MiniMap.{h,cpp}`, `MiniMapLayout.{h,cpp}`, `mini_map.{rml,rcss}` | **`Tab` Mini-Map** zoom (`%50..%200` / tekerlek) + haritaya tıklayarak otomatik yürüme (`WalkTo`). |
+| `src/source/UI/Character/NameWindow.cpp` & `src/source/UI/Combat/VeyloraMonsterStatsTable.h` | Canavar üzerine gelince **`[Lv.<N>] Ad`** ve canlı **`HP: cur / max (%)`** gösterimi. |
 | `scripts/ci_build_plan.py` | Private repo (`hellonullen/veylora-client`) üzerinde de `workflow_dispatch` ile Windows `Main.exe` release artifact'ının üretilmesini sağlar. |
 | `VEYLORA_CHANGES.md` | Tüm client ve `Data/` özelleştirmelerini takip eden bu doküman. |
 
@@ -44,7 +50,15 @@ Bu dosyalar `Main.exe` GitHub Actions (`no-data` artifact) dışında, doğrudan
    git merge upstream/main
    ```
 2. Eğer `HotKey.cpp`, `MuHelper.cpp` veya `ci_build_plan.py` içinde çakışma çıkarsa yukarıdaki özelleştirmelerimizi koruyarak çözün.
-3. GitHub Actions'tan (`workflow_dispatch`) yeni build alıp **yalnızca `Main.exe` dosyasını** çıkarın, `/home/veyloramu/htdocs/veyloramu.com/patch/Main.exe` üzerine kopyalayın (kesinlikle `Data/` klasörüne dokunmayın) ve `/games/mu-online/update-patch.sh` çalıştırın.
+3. GitHub Actions'tan (`workflow_dispatch` veya `main` push) yeni build alıp **yalnızca `Main.exe` (ve gerekirse `MUnique.Client.Library.dll`)** dosyalarını çıkarın, `/home/veyloramu/htdocs/veyloramu.com/patch/` üzerine kopyalayın (**ASLA `Data/` klasörünün üzerine topluca yazmayın** — `Group12_Wing.json` içindeki `200..216` özel kanatlarımız sadece patch CDN'dedir; upstream yeni bir `Maps.json` / `Sphere` eklerse sadece ilgili yeni satırları/dosyaları seçerek ekleyin) ve `/games/mu-online/update-patch.sh` çalıştırın.
+
+---
+
+## 3.1. CI & Geliştirme Kuralları (Zorunlu Kontrol Listesi)
+- **Format (`clang-format 21.1.8`):** Push öncesinde mutlaka `PATH="/usr/local/bin:$PATH" bash scripts/check_format.sh <base_sha>` çalıştırın; Quality Gates aksi halde Windows build'i iptal eder.
+- **Ham `GetAsyncKeyState` YASAĞI (`no_raw_getasynckeystate`):** CTest statik analizi `GetAsyncKeyState(...)` kullanımını reddeder. Klavye/fare durumu için mutlaka `mu::ui::window::IsRepeat(...)` / `IsPress(...)` kullanın.
+- **`cppcheck` & `no_legacy_text_measurement`:** Yeni kodlarda null kontrolü yapın, kullanılmayan değişken bırakmayın.
+- **Son Upstream Merge (`d1c320438`):** `Mutizens/MuMain` (`31f9f752e`) 64 commit'i `HoldForServer`, `RequestRepair`, `Maps.json`, `Sphere 4/5` ile birleştirildi. Yeni build çıkınca `Data/Maps/Maps.json`, `Data/Maps/Files/Shared.json` ve `Group12_Wing.json` içine yalnızca `Sphere (4)` (`73`) / `(5)` (`74`) kayıtları CDN'e eklenecek (17 özel kanat korunarak).
 
 ---
 
