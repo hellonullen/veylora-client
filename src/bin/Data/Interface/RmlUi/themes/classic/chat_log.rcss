@@ -124,11 +124,13 @@
 .chat-line--whisper { background-color: rgba(255, 200, 50, 150); color: rgb(0, 0, 0); }
 .chat-line--system  { background-color: rgba(0, 0, 0, 150);      color: rgb(100, 150, 255); }
 .chat-line--error   { background-color: rgba(0, 0, 0, 150);      color: rgb(255, 30, 0); }
-.chat-line--party   { background-color: rgba(0, 200, 255, 150);  color: rgb(0, 0, 0); }
-.chat-line--guild   { background-color: rgb(8, 72, 251);         color: rgb(0, 0, 0); }
-.chat-line--union   { background-color: rgba(200, 200, 0, 200);  color: rgb(0, 0, 0); }
-.chat-line--gens    { background-color: rgba(150, 200, 100, 200); color: rgb(0, 0, 0); }
-.chat-line--gm      { background-color: rgba(30, 30, 30, 200);   color: rgb(250, 200, 50); font-weight: bold; }
+.chat-line--party     { background-color: rgba(30, 144, 255, 190); color: rgb(255, 255, 255); }
+.chat-line--guild     { background-color: rgba(34, 180, 75, 190);  color: rgb(255, 255, 255); }
+.chat-line--union     { background-color: rgba(200, 200, 0, 200);  color: rgb(0, 0, 0); }
+.chat-line--gens      { background-color: rgba(150, 200, 100, 200); color: rgb(0, 0, 0); }
+.chat-line--gm        { background-color: rgba(30, 30, 30, 200);   color: rgb(250, 200, 50); font-weight: bold; }
+.chat-line--post      { background-color: rgba(0, 0, 0, 165);      color: rgb(255, 230, 60); }
+.chat-line--post-sell { background-color: rgba(0, 0, 0, 165);      color: rgb(255, 70, 70); }
 
 /* Native drops chat-line background alpha from 150 to 100 while the frame is shown, so the frame's
    own fill reads through it -- the one per-type colour that depends on frame state. */
@@ -173,7 +175,9 @@
 #panel.framed .chat-line:first-child { margin-top: auto; }
 #panel.framed .chat-line--chat,
 #panel.framed .chat-line--system,
-#panel.framed .chat-line--error { background-color: transparent; }
+#panel.framed .chat-line--error,
+#panel.framed .chat-line--post,
+#panel.framed .chat-line--post-sell { background-color: transparent; }
 
 #panel.framed #lines scrollbarvertical { width: 13dp; }
 #panel.framed #lines scrollbarvertical slidertrack { decorator: image(classic-nis-back fill); }

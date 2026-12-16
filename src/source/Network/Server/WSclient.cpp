@@ -2093,30 +2093,41 @@ void ReceiveChat(const BYTE* ReceiveBuffer)
         }
         else
         {
-            CHARACTER* pFindGm = nullptr;
-            for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
+            if (wcscmp(ID, L"[POST]") == 0)
             {
-                CHARACTER* c = &CharactersClient[i];
-                OBJECT* o = &c->Object;
-                if (o->Live && o->Kind == KIND_PLAYER && g_isCharacterBuff((&c->Object), eBuff_GMEffect) ||
-                    (c->CtlCode == CTLCODE_20OPERATOR) || (c->CtlCode == CTLCODE_08OPERATOR))
-                {
-                    if (wcscmp(c->ID, ID) == 0)
-                    {
-                        pFindGm = c;
-                        break;
-                    }
-                }
-            }
-            if (pFindGm)
-            {
-                UI::Chat::AssignChat(ID, Text);
-                UI::Chat::PostChat(ID, Text, mu::ui::window::TYPE_GM_MESSAGE);
+                const wchar_t* colon = wcsstr(Text, L": ");
+                const wchar_t* body = colon ? (colon + 2) : Text;
+                const bool isSellPost = (wcsncmp(body, L"Sell ", 5) == 0 || wcsncmp(body, L"sell ", 5) == 0);
+                UI::Chat::PostChat(
+                    ID, Text, isSellPost ? mu::ui::window::TYPE_POST_SELL_MESSAGE : mu::ui::window::TYPE_POST_MESSAGE);
             }
             else
             {
-                UI::Chat::AssignChat(ID, Text);
-                UI::Chat::PostChat(ID, Text, mu::ui::window::TYPE_CHAT_MESSAGE);
+                CHARACTER* pFindGm = nullptr;
+                for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
+                {
+                    CHARACTER* c = &CharactersClient[i];
+                    OBJECT* o = &c->Object;
+                    if (o->Live && o->Kind == KIND_PLAYER && g_isCharacterBuff((&c->Object), eBuff_GMEffect) ||
+                        (c->CtlCode == CTLCODE_20OPERATOR) || (c->CtlCode == CTLCODE_08OPERATOR))
+                    {
+                        if (wcscmp(c->ID, ID) == 0)
+                        {
+                            pFindGm = c;
+                            break;
+                        }
+                    }
+                }
+                if (pFindGm)
+                {
+                    UI::Chat::AssignChat(ID, Text);
+                    UI::Chat::PostChat(ID, Text, mu::ui::window::TYPE_GM_MESSAGE);
+                }
+                else
+                {
+                    UI::Chat::AssignChat(ID, Text);
+                    UI::Chat::PostChat(ID, Text, mu::ui::window::TYPE_CHAT_MESSAGE);
+                }
             }
         }
 

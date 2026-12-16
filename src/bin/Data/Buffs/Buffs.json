@@ -357,7 +357,7 @@
         {
           "attribute": "attackDamageIncrease",
           "add": {
-            "values": 0
+            "values": 0.05
           }
         }
       ],

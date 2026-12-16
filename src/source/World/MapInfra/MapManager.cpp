@@ -1,4 +1,4 @@
-﻿
+
 #include "stdafx.h"
 #include "Core/Platform/Quit.h"
 #include "World/MapInfra/MapManager.h"

@@ -28,8 +28,6 @@
 using namespace SEASON3B;
 using namespace mu::ui::window;
 
-
-
 mu::ui::window::CChatLogWindow::CChatLogWindow()
 {
     Init();
@@ -43,7 +41,8 @@ mu::ui::window::CChatLogWindow::~CChatLogWindow()
 void mu::ui::window::CChatLogWindow::Init()
 {
     m_pNewUIMng = nullptr;
-    m_WndSize.cx = WND_WIDTH; m_WndSize.cy = 0;
+    m_WndSize.cx = WND_WIDTH;
+    m_WndSize.cy = 0;
     m_nShowingLines = DefaultShowingLines;
     m_iCurrentRenderEndLine = -1;
     m_fBackAlpha = DefaultBackAlpha;
@@ -52,7 +51,6 @@ void mu::ui::window::CChatLogWindow::Init()
 
     m_CurrentRenderMsgType = TYPE_ALL_MESSAGE;
     m_bShowChatLog = true;
-
 }
 
 bool mu::ui::window::CChatLogWindow::Create(CManager* pNewUIMng, int nShowingLines /* = DefaultShowingLines */)
@@ -69,7 +67,8 @@ bool mu::ui::window::CChatLogWindow::Create(CManager* pNewUIMng, int nShowingLin
     // A theme slot moves the log; the resize bands measure from its bottom edge, at its scale.
     // Without a slot the log stands on the HUD.
     UI::RmlBridge::WorkspaceDocumentOptions options;
-    options.measure = [this] { return UI::Placement::PlacementParticipant::Size{WND_WIDTH, static_cast<float>(m_WndSize.cy)}; };
+    options.measure = [this]
+    { return UI::Placement::PlacementParticipant::Size{WND_WIDTH, static_cast<float>(m_WndSize.cy)}; };
     options.placed = [this](const UI::Placement::PlacementParticipant::Box* box)
     {
         const float hudScale = UI::Scaling::BottomHudScale(WindowWidth, WindowHeight);
@@ -80,7 +79,8 @@ bool mu::ui::window::CChatLogWindow::Create(CManager* pNewUIMng, int nShowingLin
         else
             m_PanelBottomPx = UI::Placement::SlotBox("main_hud", hud) ? hud.top : static_cast<float>(WindowHeight);
     };
-    UI::RmlBridge::RegisterWorkspaceDocument("chat_log", [this] { return m_RmlView.Document(); }, "panel", std::move(options));
+    UI::RmlBridge::RegisterWorkspaceDocument(
+        "chat_log", [this] { return m_RmlView.Document(); }, "panel", std::move(options));
     // No LoadImages() any more: every sprite this window used is referenced by chat_log.rcss and
     // loaded through RmlUi's own exclusive-slot path instead. CGuildInfoWindow/CGuardWindow alias
     // this class's IMAGE_LIST values but load their own copies, so nothing depended on it -- the
@@ -104,7 +104,8 @@ void mu::ui::window::CChatLogWindow::Release()
     Init();
 }
 
-void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType /*= TYPE_ALL_MESSAGE*/)
+void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType,
+                                             MESSAGE_TYPE ErrMsgType /*= TYPE_ALL_MESSAGE*/)
 {
     if (strID.empty() && strText.empty())
     {
@@ -143,7 +144,8 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
     }
 }
 
-void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType)
+void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, const type_string& strText,
+                                                    MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType)
 {
     m_bLinesDirty = true;
     type_vector_msgs* pvecMsgs = GetMsgs(MsgType);
@@ -156,7 +158,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
     int nScrollLines = 0;
     if (strText.size() >= 20)
     {
-        type_string	strText1, strText2;
+        type_string strText1, strText2;
         SeparateText(strID, strText, MsgType, strText1, strText2);
         if (!strText1.empty())
         {
@@ -261,8 +263,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             m_vecAllMsgs.push_back(pAllMsgText);
         }
 
-        if ((MsgType == TYPE_ERROR_MESSAGE)
-            && (ErrMsgType != TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ALL_MESSAGE))
+        if ((MsgType == TYPE_ERROR_MESSAGE) && (ErrMsgType != TYPE_ERROR_MESSAGE && ErrMsgType != TYPE_ALL_MESSAGE))
         {
             type_vector_msgs* pErrvecMsgs = GetMsgs(ErrMsgType);
             if (pErrvecMsgs == nullptr)
@@ -401,13 +402,15 @@ void mu::ui::window::CChatLogWindow::SetFilterText(const type_string& strFilterT
         ResetFilter();
     }
 
-    wchar_t szTemp[MAX_CHAT_BUFFER_SIZE + 1] = { 0, };
+    wchar_t szTemp[MAX_CHAT_BUFFER_SIZE + 1] = {
+        0,
+    };
     strFilterText.copy(szTemp, MAX_CHAT_BUFFER_SIZE);
     szTemp[MAX_CHAT_BUFFER_SIZE] = '\0';
 
     wchar_t* context = nullptr;
-	wchar_t* token = wcstok_s(szTemp, L" ", &context);
-	token = wcstok_s(nullptr, L" ", &context);
+    wchar_t* token = wcstok_s(szTemp, L" ", &context);
+    token = wcstok_s(nullptr, L" ", &context);
 
     if (token == nullptr)
     {
@@ -441,7 +444,7 @@ void mu::ui::window::CChatLogWindow::SetSizeAuto()
     SetNumberOfShowingLines(GetNumberOfShowingLines() + 3);
 }
 
-void mu::ui::window::CChatLogWindow::SetNumberOfShowingLines(int nShowingLines, OUT LPSIZE lpBoxSize/* = nullptr*/)
+void mu::ui::window::CChatLogWindow::SetNumberOfShowingLines(int nShowingLines, OUT LPSIZE lpBoxSize /* = nullptr*/)
 {
     m_nShowingLines = (int)(nShowingLines / 3) * 3;
     if (m_nShowingLines < 3)
@@ -460,7 +463,8 @@ void mu::ui::window::CChatLogWindow::SetNumberOfShowingLines(int nShowingLines, 
     if (lpBoxSize)
     {
         lpBoxSize->cx = WND_WIDTH;
-        lpBoxSize->cy = (SCROLL_MIDDLE_PART_HEIGHT * GetNumberOfShowingLines()) + (SCROLL_TOP_BOTTOM_PART_HEIGHT * 2) + (WND_TOP_BOTTOM_EDGE * 2);
+        lpBoxSize->cy = (SCROLL_MIDDLE_PART_HEIGHT * GetNumberOfShowingLines()) + (SCROLL_TOP_BOTTOM_PART_HEIGHT * 2) +
+                        (WND_TOP_BOTTOM_EDGE * 2);
     }
 }
 size_t mu::ui::window::CChatLogWindow::GetNumberOfShowingLines() const
@@ -550,7 +554,8 @@ void mu::ui::window::CChatLogWindow::ResizeToPointer(float pointerYPx)
             return;
         }
     }
-    if (inBand(0.f, bottom - (SCROLL_MIDDLE_PART_HEIGHT * 15 + RESIZING_BTN_HEIGHT + SCROLL_TOP_BOTTOM_PART_HEIGHT * 2)))
+    if (inBand(0.f,
+               bottom - (SCROLL_MIDDLE_PART_HEIGHT * 15 + RESIZING_BTN_HEIGHT + SCROLL_TOP_BOTTOM_PART_HEIGHT * 2)))
     {
         SetNumberOfShowingLines(15);
     }
@@ -568,26 +573,40 @@ bool mu::ui::window::CChatLogWindow::UpdateKeyEvent()
 
 namespace
 {
-    // Lowercase slug per message type -- the RCSS builds .chat-line--<slug> from it. Types native
-    // refuses to draw at all never reach the model; they become empty placeholder entries so a
-    // line's array index keeps matching its index in the message vector.
-    const char* MessageTypeSlug(mu::ui::window::MESSAGE_TYPE type)
+// Lowercase slug per message type -- the RCSS builds .chat-line--<slug> from it. Types native
+// refuses to draw at all never reach the model; they become empty placeholder entries so a
+// line's array index keeps matching its index in the message vector.
+const char* MessageTypeSlug(mu::ui::window::MESSAGE_TYPE type)
+{
+    switch (type)
     {
-        switch (type)
-        {
-        case mu::ui::window::TYPE_CHAT_MESSAGE:    return "chat";
-        case mu::ui::window::TYPE_WHISPER_MESSAGE: return "whisper";
-        case mu::ui::window::TYPE_SYSTEM_MESSAGE:  return "system";
-        case mu::ui::window::TYPE_ERROR_MESSAGE:   return "error";
-        case mu::ui::window::TYPE_PARTY_MESSAGE:   return "party";
-        case mu::ui::window::TYPE_GUILD_MESSAGE:   return "guild";
-        case mu::ui::window::TYPE_UNION_MESSAGE:   return "union";
-        case mu::ui::window::TYPE_GENS_MESSAGE:    return "gens";
-        case mu::ui::window::TYPE_GM_MESSAGE:      return "gm";
-        default:                                   return nullptr;
-        }
+    case mu::ui::window::TYPE_CHAT_MESSAGE:
+        return "chat";
+    case mu::ui::window::TYPE_WHISPER_MESSAGE:
+        return "whisper";
+    case mu::ui::window::TYPE_SYSTEM_MESSAGE:
+        return "system";
+    case mu::ui::window::TYPE_ERROR_MESSAGE:
+        return "error";
+    case mu::ui::window::TYPE_PARTY_MESSAGE:
+        return "party";
+    case mu::ui::window::TYPE_GUILD_MESSAGE:
+        return "guild";
+    case mu::ui::window::TYPE_UNION_MESSAGE:
+        return "union";
+    case mu::ui::window::TYPE_GENS_MESSAGE:
+        return "gens";
+    case mu::ui::window::TYPE_GM_MESSAGE:
+        return "gm";
+    case mu::ui::window::TYPE_POST_MESSAGE:
+        return "post";
+    case mu::ui::window::TYPE_POST_SELL_MESSAGE:
+        return "post-sell";
+    default:
+        return nullptr;
     }
 }
+} // namespace
 
 bool mu::ui::window::CChatLogWindow::Update()
 {
@@ -661,7 +680,8 @@ void mu::ui::window::CChatLogWindow::SyncDocVisibility(bool sceneAllowsShow)
 
 void mu::ui::window::CChatLogWindow::SyncRmlModel()
 {
-    if (!m_RmlView.Document()) return;
+    if (!m_RmlView.Document())
+        return;
 
     UI::RmlBridge::SyncDocumentVisibility(m_RmlView.Document(), IsVisible() && m_bShowChatLog && m_bSceneAllowsShow);
 
@@ -669,8 +689,7 @@ void mu::ui::window::CChatLogWindow::SyncRmlModel()
 
     // Native's own UpdateWndSize(): 15 per line, plus the 3+3 scroll caps and the 2+2 edges.
     const float clientHeight = SCROLL_MIDDLE_PART_HEIGHT * static_cast<float>(m_nShowingLines);
-    const float panelHeight = clientHeight + SCROLL_TOP_BOTTOM_PART_HEIGHT * 2.0f
-                            + WND_TOP_BOTTOM_EDGE * 2.0f;
+    const float panelHeight = clientHeight + SCROLL_TOP_BOTTOM_PART_HEIGHT * 2.0f + WND_TOP_BOTTOM_EDGE * 2.0f;
     if (model.clientHeight != clientHeight)
     {
         model.clientHeight = clientHeight;
@@ -790,9 +809,8 @@ void mu::ui::window::CChatLogWindow::RebuildLineModel()
         ChatLogLineEntry entry;
         entry.kind = slug;
         entry.hasId = !pMsgText->GetID().empty();
-        const type_string composed = entry.hasId
-            ? pMsgText->GetID() + L" : " + pMsgText->GetText()
-            : pMsgText->GetText();
+        const type_string composed =
+            entry.hasId ? pMsgText->GetID() + L" : " + pMsgText->GetText() : pMsgText->GetText();
         entry.text = StringUtils::WideToNarrow(composed.c_str());
         model.lines.push_back(std::move(entry));
     }
@@ -937,16 +955,15 @@ float mu::ui::window::CChatLogWindow::GetKeyEventOrder()
 }
 
 void mu::ui::window::CChatLogWindow::SeparateText(IN const type_string& strID, IN const type_string& strText,
-                                                 MESSAGE_TYPE MsgType, OUT type_string& strText1,
-                                                 OUT type_string& strText2)
+                                                  MESSAGE_TYPE MsgType, OUT type_string& strText1,
+                                                  OUT type_string& strText2)
 {
     g_pRenderText->SetFont(MsgType == TYPE_GM_MESSAGE ? g_hFontBold : g_hFont);
     int max_first_line_size = CLIENT_WIDTH;
     if (!strID.empty())
     {
         const type_string strIDPart = strID + L" : ";
-        max_first_line_size -= g_pRenderText->MeasureText(
-            strIDPart.c_str(), static_cast<int>(strIDPart.length())).cx;
+        max_first_line_size -= g_pRenderText->MeasureText(strIDPart.c_str(), static_cast<int>(strIDPart.length())).cx;
     }
 
     int required_size = g_pRenderText->MeasureText(strText.c_str(), static_cast<int>(strText.length())).cx;
@@ -994,7 +1011,8 @@ bool mu::ui::window::CChatLogWindow::CheckFilterText(const type_string& strTestT
 void mu::ui::window::CChatLogWindow::UpdateWndSize()
 {
     m_WndSize.cx = WND_WIDTH;
-    m_WndSize.cy = (SCROLL_MIDDLE_PART_HEIGHT * GetNumberOfShowingLines()) + (SCROLL_TOP_BOTTOM_PART_HEIGHT * 2) + (WND_TOP_BOTTOM_EDGE * 2);
+    m_WndSize.cy = (SCROLL_MIDDLE_PART_HEIGHT * GetNumberOfShowingLines()) + (SCROLL_TOP_BOTTOM_PART_HEIGHT * 2) +
+                   (WND_TOP_BOTTOM_EDGE * 2);
 }
 
 void mu::ui::window::CChatLogWindow::UpdateScrollPos()
@@ -1057,6 +1075,9 @@ mu::ui::window::CChatLogWindow::type_vector_msgs* mu::ui::window::CChatLogWindow
         return &m_vecGensMsgs;
     case TYPE_GM_MESSAGE:
         return &m_vecGMMsgs;
+    case TYPE_POST_MESSAGE:
+    case TYPE_POST_SELL_MESSAGE:
+        return &m_VecChatMsgs;
     // The other values, listed without a default: a value added later fails the build here.
     case NUMBER_OF_TYPES:
     case TYPE_UNKNOWN:
@@ -1116,13 +1137,13 @@ mu::ui::window::CSystemLogWindow::~CSystemLogWindow()
 void mu::ui::window::CSystemLogWindow::Init()
 {
     m_pNewUIMng = nullptr;
-    m_WndSize.cx = WND_WIDTH; m_WndSize.cy = 0;
+    m_WndSize.cx = WND_WIDTH;
+    m_WndSize.cy = 0;
     m_nShowingLines = 6;
     m_iCurrentRenderEndLine = -1;
     m_fBackAlpha = 0.6f;
     m_bShowMessages = true;
 }
-
 
 bool mu::ui::window::CSystemLogWindow::Create(CManager* pNewUIMng)
 {
@@ -1135,7 +1156,8 @@ bool mu::ui::window::CSystemLogWindow::Create(CManager* pNewUIMng)
     m_pNewUIMng->AddUIObj(mu::ui::window::INTERFACE_SYSTEMLOGWINDOW, this);
     UI::RmlBridge::WorkspaceDocumentOptions options;
     options.placedWhileHidden = true;
-    UI::RmlBridge::RegisterWorkspaceDocument("system_log", [this] { return m_RmlView.Document(); }, "panel", std::move(options));
+    UI::RmlBridge::RegisterWorkspaceDocument(
+        "system_log", [this] { return m_RmlView.Document(); }, "panel", std::move(options));
     return true;
 }
 
@@ -1269,7 +1291,8 @@ void mu::ui::window::CSystemLogWindow::SyncDocVisibility(bool sceneAllowsShow)
 
 void mu::ui::window::CSystemLogWindow::SyncRmlModel()
 {
-    if (!m_RmlView.Document()) return;
+    if (!m_RmlView.Document())
+        return;
     TrackPanelSize();
 
     // m_bShowMessages is the input box's own "system messages" toggle; IsVisible() is the window's.
@@ -1277,8 +1300,7 @@ void mu::ui::window::CSystemLogWindow::SyncRmlModel()
 
     SystemLogRmlModel& model = m_RmlView.GetModel();
 
-    SyncField(m_RmlView.Binder(), &SystemLogRmlModel::backAlpha, "back_alpha",
-              std::clamp(m_fBackAlpha, 0.0f, 1.0f));
+    SyncField(m_RmlView.Binder(), &SystemLogRmlModel::backAlpha, "back_alpha", std::clamp(m_fBackAlpha, 0.0f, 1.0f));
 
     SyncNativeGeometry();
 
@@ -1373,11 +1395,13 @@ void mu::ui::window::CSystemLogWindow::ClearAll()
     m_iCurrentRenderEndLine = -1;
 }
 
-bool mu::ui::window::CSystemLogWindow::CheckChatRedundancy(const type_string& strText, int iSearchLine/* = 1*/)
+bool mu::ui::window::CSystemLogWindow::CheckChatRedundancy(const type_string& strText, int iSearchLine /* = 1*/)
 {
-    if (m_vecAllMsgs.empty()) return false;
+    if (m_vecAllMsgs.empty())
+        return false;
     auto vri_msgs = m_vecAllMsgs.rbegin();
     for (int i = 0; (i < iSearchLine) || (vri_msgs != m_vecAllMsgs.rend()); vri_msgs++, i++)
-        if (0 == (*vri_msgs)->GetText().compare(strText)) return true;
+        if (0 == (*vri_msgs)->GetText().compare(strText))
+            return true;
     return false;
 }
