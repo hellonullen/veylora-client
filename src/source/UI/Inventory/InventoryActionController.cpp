@@ -135,7 +135,7 @@ bool TryCtrlRightClickJewelBank(CInventoryCtrl* targetControl)
 {
     if (targetControl == nullptr || CInventoryCtrl::GetPickedItem() != nullptr ||
         targetControl->GetStorageType() != STORAGE_TYPE::INVENTORY || !targetControl->ContainsPointer() ||
-        (GetAsyncKeyState(VK_CONTROL) & 0x8000) == 0)
+        !IsRepeat(VK_CONTROL))
     {
         return false;
     }

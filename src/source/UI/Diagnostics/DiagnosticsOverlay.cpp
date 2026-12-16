@@ -6,6 +6,7 @@
 #include "Data/GameConfig/GameConfig.h"
 #include "Render/Renderer/MuRenderer.h"
 #include "Scenes/SceneCore.h"
+#include "UI/Core/WindowCommon.h"
 #include "UI/Placement/WindowPlacement.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
 #include "UI/RmlBridge/RmlThemedView.h"
@@ -128,7 +129,7 @@ void ApplyCustomFpsHudPosition(const DiagnosticsModel& model)
     const auto now = std::chrono::steady_clock::now();
     if (g_dragActive)
     {
-        const bool leftMouseHeld = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
+        const bool leftMouseHeld = mu::ui::window::IsRepeat(VK_LBUTTON) || mu::ui::window::IsPress(VK_LBUTTON);
         if (leftMouseHeld)
         {
             const float dx = g_fWindowMouseX - g_dragStartMouseX;
