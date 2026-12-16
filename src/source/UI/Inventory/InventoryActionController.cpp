@@ -167,6 +167,40 @@ bool TryCtrlRightClickJewelBank(CInventoryCtrl* targetControl)
     return true;
 }
 
+std::wstring EncodePostItemTag(const ITEM* pItem)
+{
+    if (pItem == nullptr || pItem->Type < 0)
+    {
+        return {};
+    }
+
+    const unsigned int flags = (pItem->HasSkill ? 1u : 0u) | (pItem->HasLuck ? 2u : 0u) |
+                               (pItem->option_380 ? 4u : 0u) | (pItem->SocketCount > 0 ? 8u : 0u);
+    const unsigned int ancientByte = (static_cast<unsigned int>(pItem->AncientDiscriminator) & 0x03u) |
+                                     ((static_cast<unsigned int>(pItem->AncientBonusOption) & 0x03u) << 2u);
+
+    wchar_t buf[32]{};
+    std::swprintf(buf, std::size(buf), L"#I%04X%01X%01X%01X%02X%01X", static_cast<unsigned int>(pItem->Type) & 0xFFFFu,
+                  static_cast<unsigned int>(pItem->Level) & 0x0Fu,
+                  static_cast<unsigned int>(pItem->OptionLevel) & 0x0Fu, flags & 0x0Fu,
+                  static_cast<unsigned int>(pItem->ExcellentFlags) & 0xFFu, ancientByte & 0x0Fu);
+
+    std::wstring tag(buf);
+    if (pItem->SocketCount > 0)
+    {
+        const int sockCount = std::min<int>(pItem->SocketCount, MAX_SOCKETS);
+        wchar_t sbuf[16]{};
+        std::swprintf(sbuf, std::size(sbuf), L"%01X", static_cast<unsigned int>(sockCount));
+        tag += sbuf;
+        for (int i = 0; i < sockCount; ++i)
+        {
+            std::swprintf(sbuf, std::size(sbuf), L"%02X", static_cast<unsigned int>(pItem->bySocketOption[i]) & 0xFFu);
+            tag += sbuf;
+        }
+    }
+    return tag;
+}
+
 bool TryShiftRightClickPostItem(CInventoryCtrl* targetControl)
 {
     if (targetControl == nullptr || CInventoryCtrl::GetPickedItem() != nullptr ||
@@ -229,7 +263,17 @@ bool TryShiftRightClickPostItem(CInventoryCtrl* targetControl)
         summary += L" [" + std::to_wstring(pItem->SocketCount) + L"S]";
     }
 
-    const std::wstring cmd = L"/post Sell " + summary;
+    const std::wstring tag = EncodePostItemTag(pItem);
+    // Keep total message well inside MAX_CHAT_SIZE (90) after server prepends "CharName: " (~12 chars).
+    constexpr size_t kMaxPostPayloadLen = 68;
+    const size_t prefixLen = 11; // L"/post Sell "
+    const size_t suffixLen = tag.empty() ? 0 : (1 + tag.size());
+    if (prefixLen + summary.size() + suffixLen > kMaxPostPayloadLen && kMaxPostPayloadLen > prefixLen + suffixLen)
+    {
+        summary.resize(kMaxPostPayloadLen - prefixLen - suffixLen);
+    }
+
+    const std::wstring cmd = tag.empty() ? (L"/post Sell " + summary) : (L"/post Sell " + summary + L" " + tag);
     gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(cmd.c_str()));
     return true;
 }

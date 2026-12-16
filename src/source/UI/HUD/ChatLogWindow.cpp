@@ -11,6 +11,10 @@
 #include "UI/Social/SocialWindowBase.h"
 #include "Engine/Object/ZzzInterface.h"
 #include "Engine/Object/ZzzOpenData.h"
+#include "Engine/Object/ZzzInfomation.h"
+#include "Engine/Object/ZzzInventory.h"
+#include "Network/Server/SocketSystem.h"
+#include <algorithm>
 
 // RmlUi migration -- see ChatLogRmlModel (ChatLogWindow.h).
 #include "Render/RmlUi/RmlUiRuntime.h"
@@ -105,7 +109,8 @@ void mu::ui::window::CChatLogWindow::Release()
 }
 
 void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const type_string& strText, MESSAGE_TYPE MsgType,
-                                             MESSAGE_TYPE ErrMsgType /*= TYPE_ALL_MESSAGE*/)
+                                             MESSAGE_TYPE ErrMsgType /*= TYPE_ALL_MESSAGE*/,
+                                             const type_string& strItemTag /*= L""*/)
 {
     if (strID.empty() && strText.empty())
     {
@@ -124,17 +129,17 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
 
     if (m_vecFilters.empty())
     {
-        ProcessAddText(strID, strText, MsgType, ErrMsgType);
+        ProcessAddText(strID, strText, MsgType, ErrMsgType, strItemTag);
     }
     else
     {
         if (MsgType != TYPE_CHAT_MESSAGE)
         {
-            ProcessAddText(strID, strText, MsgType, ErrMsgType);
+            ProcessAddText(strID, strText, MsgType, ErrMsgType, strItemTag);
         }
         else if (CheckFilterText(strID) || CheckFilterText(strText))
         {
-            ProcessAddText(strID, strText, MsgType, ErrMsgType);
+            ProcessAddText(strID, strText, MsgType, ErrMsgType, strItemTag);
 
             if (g_pOption->IsWhisperSound())
             {
@@ -145,7 +150,8 @@ void mu::ui::window::CChatLogWindow::AddText(const type_string& strID, const typ
 }
 
 void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, const type_string& strText,
-                                                    MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType)
+                                                    MESSAGE_TYPE MsgType, MESSAGE_TYPE ErrMsgType,
+                                                    const type_string& strItemTag)
 {
     m_bLinesDirty = true;
     type_vector_msgs* pvecMsgs = GetMsgs(MsgType);
@@ -163,7 +169,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         if (!strText1.empty())
         {
             const auto pMsgText = new CMessageText;
-            if (!pMsgText->Create(strID, strText, MsgType))
+            if (!pMsgText->Create(strID, strText, MsgType, strItemTag))
                 delete pMsgText;
             else
             {
@@ -171,7 +177,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             }
 
             const auto pAllMsgText = new CMessageText;
-            if (!pAllMsgText->Create(strID, strText1, MsgType))
+            if (!pAllMsgText->Create(strID, strText1, MsgType, strItemTag))
             {
                 delete pAllMsgText;
             }
@@ -190,7 +196,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
                 }
 
                 const auto pErrMsgText = new CMessageText;
-                if (!pErrMsgText->Create(strID, strText1, MsgType))
+                if (!pErrMsgText->Create(strID, strText1, MsgType, strItemTag))
                     delete pErrMsgText;
                 else
                 {
@@ -206,7 +212,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         if (!strText2.empty())
         {
             const auto pMsgText = new CMessageText;
-            if (!pMsgText->Create(L"", strText2, MsgType))
+            if (!pMsgText->Create(L"", strText2, MsgType, strItemTag))
                 delete pMsgText;
             else
             {
@@ -214,7 +220,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             }
 
             const auto pAllMsgText = new CMessageText;
-            if (!pAllMsgText->Create(L"", strText2, MsgType))
+            if (!pAllMsgText->Create(L"", strText2, MsgType, strItemTag))
                 delete pAllMsgText;
             else
             {
@@ -231,7 +237,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
                 }
 
                 const auto pErrMsgText = new CMessageText;
-                if (!pErrMsgText->Create(L"", strText2, MsgType))
+                if (!pErrMsgText->Create(L"", strText2, MsgType, strItemTag))
                     delete pErrMsgText;
                 else
                 {
@@ -248,7 +254,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
     else
     {
         const auto pMsgText = new CMessageText;
-        if (!pMsgText->Create(strID, strText, MsgType))
+        if (!pMsgText->Create(strID, strText, MsgType, strItemTag))
             delete pMsgText;
         else
         {
@@ -256,7 +262,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
         }
 
         const auto pAllMsgText = new CMessageText;
-        if (!pAllMsgText->Create(strID, strText, MsgType))
+        if (!pAllMsgText->Create(strID, strText, MsgType, strItemTag))
             delete pAllMsgText;
         else
         {
@@ -273,7 +279,7 @@ void mu::ui::window::CChatLogWindow::ProcessAddText(const type_string& strID, co
             }
 
             const auto pErrMsgText = new CMessageText;
-            if (!pErrMsgText->Create(strID, strText, MsgType))
+            if (!pErrMsgText->Create(strID, strText, MsgType, strItemTag))
                 delete pErrMsgText;
             else
             {
@@ -606,6 +612,130 @@ const char* MessageTypeSlug(mu::ui::window::MESSAGE_TYPE type)
         return nullptr;
     }
 }
+
+bool TryParseHexNibble(wchar_t ch, unsigned int& outVal)
+{
+    if (ch >= L'0' && ch <= L'9')
+    {
+        outVal = static_cast<unsigned int>(ch - L'0');
+        return true;
+    }
+    if (ch >= L'A' && ch <= L'F')
+    {
+        outVal = static_cast<unsigned int>(10 + (ch - L'A'));
+        return true;
+    }
+    if (ch >= L'a' && ch <= L'f')
+    {
+        outVal = static_cast<unsigned int>(10 + (ch - L'a'));
+        return true;
+    }
+    return false;
+}
+
+bool TryParseHexSlice(const std::wstring& s, size_t offset, size_t digits, unsigned int& outVal)
+{
+    if (offset + digits > s.size())
+    {
+        return false;
+    }
+    unsigned int val = 0;
+    for (size_t i = 0; i < digits; ++i)
+    {
+        unsigned int nibble = 0;
+        if (!TryParseHexNibble(s[offset + i], nibble))
+        {
+            return false;
+        }
+        val = (val << 4) | nibble;
+    }
+    outVal = val;
+    return true;
+}
+
+bool TryDecodePostItemTag(const std::wstring& tag, ITEM& outItem)
+{
+    if (tag.size() < 12 || tag[0] != L'#' || tag[1] != L'I')
+    {
+        return false;
+    }
+
+    unsigned int itemType = 0;
+    unsigned int level = 0;
+    unsigned int optionLevel = 0;
+    unsigned int flags = 0;
+    unsigned int excellentFlags = 0;
+    unsigned int ancientByte = 0;
+    if (!TryParseHexSlice(tag, 2, 4, itemType) || !TryParseHexSlice(tag, 6, 1, level) ||
+        !TryParseHexSlice(tag, 7, 1, optionLevel) || !TryParseHexSlice(tag, 8, 1, flags) ||
+        !TryParseHexSlice(tag, 9, 2, excellentFlags) || !TryParseHexSlice(tag, 11, 1, ancientByte))
+    {
+        return false;
+    }
+
+    if (itemType >= MAX_ITEM)
+    {
+        return false;
+    }
+
+    outItem = {};
+    outItem.Type = static_cast<short>(itemType);
+    outItem.Level = static_cast<BYTE>(level & 0x0Fu);
+    outItem.OptionLevel = static_cast<BYTE>(optionLevel & 0x0Fu);
+    outItem.HasSkill = (flags & 1u) != 0u;
+    outItem.HasLuck = (flags & 2u) != 0u;
+    outItem.option_380 = (flags & 4u) != 0u;
+    outItem.ExcellentFlags = static_cast<BYTE>(excellentFlags & 0xFFu);
+    outItem.AncientDiscriminator = static_cast<BYTE>(ancientByte & 0x03u);
+    outItem.AncientBonusOption = static_cast<BYTE>((ancientByte >> 2u) & 0x03u);
+    outItem.Durability = ItemAttribute[outItem.Type].Durability;
+
+    outItem.SocketSeedSetOption = SOCKET_EMPTY;
+    outItem.SocketCount = 0;
+    for (int i = 0; i < MAX_SOCKETS; ++i)
+    {
+        outItem.bySocketOption[i] = 0xFF;
+        outItem.SocketSeedID[i] = SOCKET_EMPTY;
+        outItem.SocketSphereLv[i] = 0;
+    }
+
+    if ((flags & 8u) != 0u && tag.size() >= 13)
+    {
+        unsigned int rawCount = 0;
+        if (TryParseHexSlice(tag, 12, 1, rawCount))
+        {
+            const int sockCount = std::min<int>(static_cast<int>(rawCount), MAX_SOCKETS);
+            for (int i = 0; i < sockCount; ++i)
+            {
+                unsigned int sockVal = 0;
+                if (!TryParseHexSlice(tag, 13 + static_cast<size_t>(i) * 2, 2, sockVal))
+                {
+                    break;
+                }
+                const auto opt = static_cast<BYTE>(sockVal & 0xFFu);
+                outItem.bySocketOption[i] = opt;
+                if (opt == 0xFF)
+                {
+                    continue;
+                }
+                outItem.SocketCount++;
+                if (opt == SOCKET_EMPTY)
+                {
+                    outItem.SocketSeedID[i] = SOCKET_EMPTY;
+                    outItem.SocketSphereLv[i] = 0;
+                }
+                else
+                {
+                    outItem.SocketSeedID[i] = opt % SEASON4A::MAX_SOCKET_OPTION;
+                    outItem.SocketSphereLv[i] = (opt / SEASON4A::MAX_SOCKET_OPTION) + 1;
+                }
+            }
+        }
+    }
+
+    SetItemAttributes(&outItem);
+    return true;
+}
 } // namespace
 
 bool mu::ui::window::CChatLogWindow::Update()
@@ -618,8 +748,26 @@ bool mu::ui::window::CChatLogWindow::Update()
 
 bool mu::ui::window::CChatLogWindow::Render()
 {
-    // Nothing native left to draw -- RmlUi owns the fill, every message line and the scrollbar.
-    // Kept because CObject requires the override.
+    if (IsVisible() && m_bShowChatLog)
+    {
+        const int pointed = m_RmlView.GetModel().pointedIndex;
+        if (pointed >= 0)
+        {
+            type_vector_msgs* pvecMsgs = GetMsgs(GetCurrentMsgType());
+            if (pvecMsgs != nullptr && pointed < static_cast<int>(pvecMsgs->size()))
+            {
+                const CMessageText* pMsgText = (*pvecMsgs)[pointed];
+                if (pMsgText != nullptr && !pMsgText->GetItemTag().empty())
+                {
+                    ITEM hoveredItem{};
+                    if (TryDecodePostItemTag(pMsgText->GetItemTag(), hoveredItem))
+                    {
+                        ::RenderItemInfoAtPx(g_fWindowMouseX, g_fWindowMouseY, &hoveredItem, false, 0, false);
+                    }
+                }
+            }
+        }
+    }
     return true;
 }
 
@@ -808,9 +956,9 @@ void mu::ui::window::CChatLogWindow::RebuildLineModel()
 
         ChatLogLineEntry entry;
         entry.kind = slug;
-        entry.hasId = !pMsgText->GetID().empty();
+        entry.hasId = !pMsgText->GetID().empty() || !pMsgText->GetItemTag().empty();
         const type_string composed =
-            entry.hasId ? pMsgText->GetID() + L" : " + pMsgText->GetText() : pMsgText->GetText();
+            !pMsgText->GetID().empty() ? pMsgText->GetID() + L" : " + pMsgText->GetText() : pMsgText->GetText();
         entry.text = StringUtils::WideToNarrow(composed.c_str());
         model.lines.push_back(std::move(entry));
     }
@@ -885,9 +1033,25 @@ void mu::ui::window::CChatLogWindow::UpdatePointedLine()
         type_vector_msgs* pvecMsgs = GetMsgs(GetCurrentMsgType());
         if (pvecMsgs != nullptr && pointed < (int)pvecMsgs->size())
         {
-            const type_string& strID = (*pvecMsgs)[pointed]->GetID();
-            if (!strID.empty() && g_pChatInputBox)
-                g_pChatInputBox->SetWhsprID(strID.c_str());
+            const CMessageText* pMsg = (*pvecMsgs)[pointed];
+            type_string whisperId = pMsg->GetID();
+            if (whisperId.empty() &&
+                (pMsg->GetType() == TYPE_POST_MESSAGE || pMsg->GetType() == TYPE_POST_SELL_MESSAGE))
+            {
+                const type_string& txt = pMsg->GetText();
+                size_t start = (txt.rfind(L"[POST] ", 0) == 0) ? 7 : 0;
+                while (start < txt.size() && (txt[start] == L':' || txt[start] == L' '))
+                    ++start;
+                const size_t colon = txt.find(L':', start);
+                if (colon != type_string::npos && colon > start)
+                {
+                    whisperId = txt.substr(start, colon - start);
+                    while (!whisperId.empty() && whisperId.back() == L' ')
+                        whisperId.pop_back();
+                }
+            }
+            if (!whisperId.empty() && g_pChatInputBox)
+                g_pChatInputBox->SetWhsprID(whisperId.c_str());
         }
     }
 }

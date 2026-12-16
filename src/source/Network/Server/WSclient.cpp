@@ -2095,11 +2095,23 @@ void ReceiveChat(const BYTE* ReceiveBuffer)
         {
             if (wcscmp(ID, L"[POST]") == 0)
             {
+                std::wstring itemTag;
+                std::wstring textStr(Text);
+                const size_t tagPos = textStr.rfind(L" #I");
+                if (tagPos != std::wstring::npos)
+                {
+                    itemTag = textStr.substr(tagPos + 1);
+                    textStr.erase(tagPos);
+                    const size_t copyLen = std::min<size_t>(textStr.size(), MAX_CHAT_SIZE);
+                    wmemcpy(Text, textStr.c_str(), copyLen);
+                    Text[copyLen] = L'\0';
+                }
                 const wchar_t* colon = wcsstr(Text, L": ");
                 const wchar_t* body = colon ? (colon + 2) : Text;
                 const bool isSellPost = (wcsncmp(body, L"Sell ", 5) == 0 || wcsncmp(body, L"sell ", 5) == 0);
                 UI::Chat::PostChat(
-                    ID, Text, isSellPost ? mu::ui::window::TYPE_POST_SELL_MESSAGE : mu::ui::window::TYPE_POST_MESSAGE);
+                    ID, Text, isSellPost ? mu::ui::window::TYPE_POST_SELL_MESSAGE : mu::ui::window::TYPE_POST_MESSAGE,
+                    mu::ui::window::TYPE_ALL_MESSAGE, itemTag);
             }
             else
             {
