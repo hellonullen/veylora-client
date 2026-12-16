@@ -14,17 +14,40 @@ namespace
 // The lucky item potions, dropped like a jewel: +160 needs durability left on a lucky item, +161 no refinement.
 constexpr int LuckyItemDurabilityPotion = ITEM_POTION + 160;
 constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
+// Veylora Custom Jewels (Group 14, Numbers 220..229)
+constexpr int CustomJewelLuck = ITEM_POTION + 220;
+constexpr int CustomJewelOption = ITEM_POTION + 221;
+constexpr int CustomJewelReoption = ITEM_POTION + 222;
+constexpr int CustomJewelAncient = ITEM_POTION + 223;
+constexpr int CustomJewelExe = ITEM_POTION + 224;
+constexpr int CustomJewelSocket = ITEM_POTION + 225;
+constexpr int CustomJewelWings = ITEM_POTION + 227;
+constexpr int CustomJewelRPOption = ITEM_POTION + 228;
+constexpr int CustomJewelRPWExe = ITEM_POTION + 229;
+
 // Bless and Soul raise an item's level only below these.
 constexpr int BlessMaxTargetLevel = 6;
 constexpr int SoulMaxTargetLevel = 9;
 constexpr int FenrirFullDurability = 255;
+
+bool IsCustomUpgradeJewel(const ITEM* pJewel)
+{
+    return (pJewel->Type >= CustomJewelLuck && pJewel->Type <= CustomJewelSocket) ||
+           (pJewel->Type >= CustomJewelWings && pJewel->Type <= CustomJewelRPWExe);
+}
+
+bool IsRingOrPendant(int type)
+{
+    return type == ITEM_HELPER + 8 || type == ITEM_HELPER + 9 || type == ITEM_HELPER + 12 || type == ITEM_HELPER + 13 ||
+           (type >= ITEM_HELPER + 21 && type <= ITEM_HELPER + 28);
+}
 
 bool IsJewelType(const ITEM* pJewel)
 {
     return pJewel->Type == ITEM_JEWEL_OF_BLESS || pJewel->Type == ITEM_JEWEL_OF_SOUL ||
            pJewel->Type == ITEM_JEWEL_OF_LIFE || pJewel->Type == ITEM_JEWEL_OF_HARMONY ||
            GameLogic::Items::IsRefineStone(pJewel) || pJewel->Type == LuckyItemDurabilityPotion ||
-           pJewel->Type == LuckyItemRefinePotion;
+           pJewel->Type == LuckyItemRefinePotion || IsCustomUpgradeJewel(pJewel);
 }
 
 bool HarmonyAppliesTo(const ITEM* pItem)
@@ -96,6 +119,19 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     {
         return false;
     }
+    if (pJewel->Type == CustomJewelWings)
+    {
+        return GameLogic::Items::IsWingItem(pItem);
+    }
+    if (pJewel->Type == CustomJewelRPOption)
+    {
+        return IsRingOrPendant(pItem->Type) && pItem->OptionLevel < 7;
+    }
+    if (pJewel->Type == CustomJewelRPWExe)
+    {
+        return pItem->AncientDiscriminator == 0 &&
+               (IsRingOrPendant(pItem->Type) || GameLogic::Items::IsWingItem(pItem));
+    }
     if (!IsJewelTarget(pItem))
     {
         return false;
@@ -112,6 +148,30 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     if (GameLogic::Items::IsRefineStone(pJewel))
     {
         return RefineStoneAppliesTo(pItem);
+    }
+    if (pJewel->Type == CustomJewelLuck)
+    {
+        return !pItem->HasLuck;
+    }
+    if (pJewel->Type == CustomJewelOption)
+    {
+        return pItem->OptionLevel < 7;
+    }
+    if (pJewel->Type == CustomJewelReoption)
+    {
+        return pItem->OptionLevel > 0;
+    }
+    if (pJewel->Type == CustomJewelAncient)
+    {
+        return pItem->AncientDiscriminator == 0 && pItem->ExcellentFlags == 0;
+    }
+    if (pJewel->Type == CustomJewelExe)
+    {
+        return pItem->AncientDiscriminator == 0;
+    }
+    if (pJewel->Type == CustomJewelSocket)
+    {
+        return g_SocketItemMgr.IsSocketItem(pItem) && pItem->SocketCount < 5;
     }
     return true;
 }

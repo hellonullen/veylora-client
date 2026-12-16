@@ -166,6 +166,57 @@ bool TryCtrlRightClickJewelBank(CInventoryCtrl* targetControl)
     gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(cmd.c_str()));
     return true;
 }
+
+bool TryShiftRightClickPostItem(CInventoryCtrl* targetControl)
+{
+    if (targetControl == nullptr || CInventoryCtrl::GetPickedItem() != nullptr ||
+        targetControl->GetStorageType() != STORAGE_TYPE::INVENTORY || !targetControl->ContainsPointer() ||
+        !IsRepeat(VK_SHIFT))
+    {
+        return false;
+    }
+
+    if (g_pNewUISystem->IsVisible(INTERFACE_STORAGE) || g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) ||
+        g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY) || g_pNewUISystem->IsVisible(INTERFACE_TRADE) ||
+        g_pNewUISystem->IsVisible(INTERFACE_MYSHOP_INVENTORY))
+    {
+        return false;
+    }
+
+    ITEM* pItem = targetControl->FindItemAtPointer();
+    if (pItem == nullptr || pItem->Type < 0 || Hero == nullptr || SocketClient == nullptr)
+    {
+        return false;
+    }
+
+    auto* gameServer = SocketClient->ToGameServer();
+    if (gameServer == nullptr)
+    {
+        return false;
+    }
+
+    std::wstring summary = GetItemDisplayName(pItem);
+    if (pItem->OptionLevel > 0)
+    {
+        summary += L" +" + std::to_wstring(pItem->OptionLevel * 4) + L"opt";
+    }
+    if (pItem->ExcellentFlags > 0)
+    {
+        summary += L" Exc";
+    }
+    if (pItem->AncientDiscriminator > 0)
+    {
+        summary += L" Anc";
+    }
+    if (pItem->SocketCount > 0)
+    {
+        summary += L" [" + std::to_wstring(pItem->SocketCount) + L"S]";
+    }
+
+    const std::wstring cmd = L"/post Sell " + summary;
+    gameServer->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(cmd.c_str()));
+    return true;
+}
 } // namespace
 
 CInventoryActionController::CInventoryActionController() : m_pContext(nullptr) {}
@@ -295,6 +346,11 @@ bool CInventoryActionController::HandleRightClick(CInventoryCtrl* targetControl)
     m_pContext->ResetMouseRButton();
 
     if (TryCtrlRightClickJewelBank(targetControl))
+    {
+        return true;
+    }
+
+    if (TryShiftRightClickPostItem(targetControl))
     {
         return true;
     }

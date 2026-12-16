@@ -36,7 +36,6 @@
 #include "Audio/DSPlaySound.h"
 #include "I18N/All.h"
 
-
 #include "GameLogic/Events/MatchEvent.h"
 #include "GameLogic/Items/PersonalShopTitleImp.h"
 #include "Data/GameData/MapData/WarpDatabase.h"
@@ -52,7 +51,7 @@
 #include "GameLogic/NPCs/npcBreeder.h"
 #include "GameLogic/Pets/GIPetManager.h"
 #include "Character/CSParts.h"
-#include "UI/HUD/UIMapName.h"	// rozy
+#include "UI/HUD/UIMapName.h" // rozy
 #include "GameLogic/Events/Cinematic/CDirection.h"
 #include "World/MapInfra/MapManager.h"
 #include "GameLogic/Events/Event.h"
@@ -74,7 +73,6 @@
 #include "Character/CharacterManager.h"
 #include "MUHelper/MuHelper.h"
 
-
 #include "Camera/CameraProjection.h"
 #include "Scenes/SceneCommon.h"
 #include "Render/Text/CUIRenderText.h"
@@ -92,7 +90,7 @@
 
 extern int g_iChatInputType;
 extern DWORD g_dwMouseUseUIID;
-extern CUIMapName* g_pUIMapName;	// rozy
+extern CUIMapName* g_pUIMapName; // rozy
 extern std::vector<int> g_noQuestTitleClasses;
 extern BOOL g_bWhileMovingZone;
 extern DWORD g_dwLatestZoneMoving;
@@ -104,12 +102,7 @@ extern void SetPlayerBow(CHARACTER* c);
 
 #ifdef _PVP_ADD_MOVE_SCROLL
 extern CMurdererMove g_MurdererMove;
-#endif	// _PVP_ADD_MOVE_SCROLL
-
-
-
-
-
+#endif // _PVP_ADD_MOVE_SCROLL
 
 extern vec3_t MousePosition, MouseTarget;
 extern bool SelectFlag;
@@ -121,35 +114,35 @@ MovementSkill g_MovementSkill;
 
 DWORD g_dwLatestMagicTick;
 
-const   float   AutoMouseLimitTime = (1.f * 60.f * 60.f);
-int   LoadingWorld = 0;
-int   ItemHelp = 0;
-int   MouseUpdateTime = 0;
-int   MouseUpdateTimeMax = 6;
+const float AutoMouseLimitTime = (1.f * 60.f * 60.f);
+int LoadingWorld = 0;
+int ItemHelp = 0;
+int MouseUpdateTime = 0;
+int MouseUpdateTimeMax = 6;
 // Latched when a click opens an NPC conversation while the button is still held.
 // The world click handler ignores the held button until it is physically released, so the
 // same click can't fall through to ground movement and instantly close the NPC window.
 // A fresh press (e.g. deliberately clicking the ground to walk away) still works normally.
 static bool s_bIgnoreHeldClickAfterNpcTalk = false;
-bool  WhisperEnable = true;
-bool  ChatWindowEnable = true;
-int   InputFrame = 0;
-int   EditFlag = EDIT_NONE;
-wchar_t  ColorTable[][10] = { L"White", L"Black", L"Red", L"Yellow", L"Green", L"Cyan", L"Blue", L"Magenta" };
+bool WhisperEnable = true;
+bool ChatWindowEnable = true;
+int InputFrame = 0;
+int EditFlag = EDIT_NONE;
+wchar_t ColorTable[][10] = {L"White", L"Black", L"Red", L"Yellow", L"Green", L"Cyan", L"Blue", L"Magenta"};
 
-int   SelectModel = 0;
-int   SelectMapping = 0;
-int   SelectColor = 0;
-int   SelectWall = 0;
+int SelectModel = 0;
+int SelectMapping = 0;
+int SelectColor = 0;
+int SelectWall = 0;
 float SelectMappingAngle = 0.f;
-bool  DebugEnable = true;
-int   SelectedItem = -1;
-int   SelectedNpc = -1;
-int   SelectedCharacter = -1;
-int   SelectedOperate = -1;
-int   Attacking = -1;
+bool DebugEnable = true;
+int SelectedItem = -1;
+int SelectedNpc = -1;
+int SelectedCharacter = -1;
+int SelectedOperate = -1;
+int Attacking = -1;
 
-int   g_iFollowCharacter = -1;
+int g_iFollowCharacter = -1;
 
 bool g_bAutoGetItem = false;
 
@@ -161,29 +154,29 @@ float RButtonPopTime = 0.f;
 float RButtonPressTime = 0.f;
 
 //
-int   BrushSize = 0;
-int   HeroTile;
-int   TargetNpc = -1;
-int   TargetType;
+int BrushSize = 0;
+int HeroTile;
+int TargetNpc = -1;
+int TargetType;
 int TargetX;
 int TargetY;
 float TargetAngle;
 OBJECT* TradeNpc = NULL;
 
-bool  DontMove = false;
-bool  ServerHide = true;
-bool  SkillEnable;
-bool  MouseOnWindow;
-int   KeyState[256];
+bool DontMove = false;
+bool ServerHide = true;
+bool SkillEnable;
+bool MouseOnWindow;
+int KeyState[256];
 
-int    TerrainWallType[TERRAIN_SIZE * TERRAIN_SIZE];
-float  TerrainWallAngle[TERRAIN_SIZE * TERRAIN_SIZE];
+int TerrainWallType[TERRAIN_SIZE * TERRAIN_SIZE];
+float TerrainWallAngle[TERRAIN_SIZE * TERRAIN_SIZE];
 OBJECT* PickObject = NULL;
 vec3_t PickObjectAngle;
-float  PickObjectHeight;
-bool   PickObjectLockHeight = false;
-bool   EnableRandomObject = false;
-float  WallAngle;
+float PickObjectHeight;
+bool PickObjectLockHeight = false;
+bool EnableRandomObject = false;
+float WallAngle;
 
 bool LockInputStatus = false;
 
@@ -193,22 +186,22 @@ bool GoldInputEnable = false;
 bool InputEnable = true;
 bool g_bScratchTicket = false;
 
-int  InputGold = 0;
-int  InputNumber = 2;
-int  InputTextWidth = 110;
-int  InputIndex = 0;
-int  InputResidentNumber = 6;
-int  InputTextMax[12] = { MAX_USERNAME_SIZE,MAX_USERNAME_SIZE,MAX_USERNAME_SIZE,30,30,10,14,20,40 };
+int InputGold = 0;
+int InputNumber = 2;
+int InputTextWidth = 110;
+int InputIndex = 0;
+int InputResidentNumber = 6;
+int InputTextMax[12] = {MAX_USERNAME_SIZE, MAX_USERNAME_SIZE, MAX_USERNAME_SIZE, 30, 30, 10, 14, 20, 40};
 wchar_t InputText[12][256];
 wchar_t InputTextIME[12][4];
 char InputTextHide[12];
-int  InputLength[12];
+int InputLength[12];
 wchar_t MacroText[10][256];
 
 constexpr uint64_t MacroCooldownMs = 4000; // 4 Seconds
-uint64_t  LastMacroTime = 0;
+uint64_t LastMacroTime = 0;
 
-int  WhisperIDCurrent = 2;
+int WhisperIDCurrent = 2;
 char WhisperID[MAX_WHISPER_ID][256];
 DWORD g_dwOneToOneTick = 0;
 
@@ -235,9 +228,11 @@ void PrintPKLog(CHARACTER* pCha)
         {
             g_ErrorReport.Write(L"!!!!!!!!!!!!!!!!! PK !!!!!!!!!!!!!!!\n");
             g_ErrorReport.WriteCurrentTime();
-            g_ErrorReport.Write(L" ID(%ls) PK(%d) GuildName(%ls)\n", pCha->ID, pCha->PK, GuildMark[pCha->GuildMarkIndex].GuildName);
+            g_ErrorReport.Write(L" ID(%ls) PK(%d) GuildName(%ls)\n", pCha->ID, pCha->PK,
+                                GuildMark[pCha->GuildMarkIndex].GuildName);
 #ifdef CONSOLE_DEBUG
-            g_ConsoleDebug->Write(MCD_ERROR, L"[!!! PK !!! : ID(%ls) PK(%d) GuildName(%ls)\n]", pCha->ID, pCha->PK, GuildMark[pCha->GuildMarkIndex].GuildName);
+            g_ConsoleDebug->Write(MCD_ERROR, L"[!!! PK !!! : ID(%ls) PK(%d) GuildName(%ls)\n]", pCha->ID, pCha->PK,
+                                  GuildMark[pCha->GuildMarkIndex].GuildName);
 #endif // CONSOLE_DEBUG
 
             sKey = pCha->Key;
@@ -257,7 +252,8 @@ bool PressKey(int Key)
             return true;
         }
     }
-    else KeyState[Key] = false;
+    else
+        KeyState[Key] = false;
     return false;
 }
 
@@ -267,13 +263,13 @@ void ClearInput(BOOL bClearWhisperTarget)
     InputResidentNumber = -1;
     for (int i = 0; i < 10; i++)
     {
-        if (i == 1 && bClearWhisperTarget == FALSE) continue;
+        if (i == 1 && bClearWhisperTarget == FALSE)
+            continue;
         for (int j = 0; j < 256; j++)
             InputText[i][j] = 0;
         InputLength[i] = 0;
         InputTextHide[i] = 0;
     }
-
 }
 
 void RenderInputText(int x, int y, int Index, int Gold)
@@ -341,7 +337,7 @@ void RenderInputText(int x, int y, int Index, int Gold)
     }
 }
 
-extern int  AlphaBlendType;
+extern int AlphaBlendType;
 
 void RenderTipText(int sx, int sy, const wchar_t* Text)
 {
@@ -356,10 +352,12 @@ void RenderTipText(int sx, int sy, const wchar_t* Text)
     const float textHeight = static_cast<float>(TextSize.cy);
     RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) - 3, textWidth + 4, 1.f, borderColor);
     RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) - 3, 1.f, textHeight + 4, borderColor);
-    RenderColorQuadARGB(static_cast<float>(sx) + textWidth + 1, static_cast<float>(sy) - 3, 1.f, textHeight + 4, borderColor);
-    RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) + textHeight, textWidth + 4, 1.f, borderColor);
+    RenderColorQuadARGB(static_cast<float>(sx) + textWidth + 1, static_cast<float>(sy) - 3, 1.f, textHeight + 4,
+                        borderColor);
+    RenderColorQuadARGB(static_cast<float>(sx) - 2, static_cast<float>(sy) + textHeight, textWidth + 4, 1.f,
+                        borderColor);
     RenderColorQuadARGB(static_cast<float>(sx) - 1, static_cast<float>(sy) - 2, textWidth + 2, textHeight + 2,
-        backgroundColor);
+                        backgroundColor);
     mu::GetRenderer().SetTexture2D(true);
     g_pRenderText->SetTextColor(255, 255, 255, 255);
     g_pRenderText->SetBgColor(0);
@@ -390,9 +388,8 @@ void RenderTipText(int sx, int sy, const wchar_t* Text)
     }
 }
 
-
 BYTE DebugText[10][256];
-int  DebugTextLength[10];
+int DebugTextLength[10];
 char DebugTextCount = 0;
 
 int RenderDebugText(int y)
@@ -401,16 +398,17 @@ int RenderDebugText(int y)
     int Width = 16;
     for (int i = 0; i < std::min<int>(DebugTextCount, 10); i++)
     {
-        int  Type = 0;
-        int  Count = 0;
-        int  x = 0;
+        int Type = 0;
+        int Count = 0;
+        int x = 0;
         bool Hex = true;
-        int  SizeByte = 1;
+        int SizeByte = 1;
         for (int j = 0; j < DebugTextLength[i]; j++)
         {
             if (j == 0)
             {
-                if (DebugText[i][j] == 0xc2) SizeByte = 2;
+                if (DebugText[i][j] == 0xc2)
+                    SizeByte = 2;
             }
             if (j == 2)
             {
@@ -500,7 +498,8 @@ int SearchArrowCount()
 
 bool CheckTile(CHARACTER* c, OBJECT* o, float Range)
 {
-    if (!c || !o) return false;
+    if (!c || !o)
+        return false;
 
     float dx = o->Position[0] - (TargetX * TERRAIN_SCALE + TERRAIN_SCALE * 0.5f);
     float dy = o->Position[1] - (TargetY * TERRAIN_SCALE + TERRAIN_SCALE * 0.5f);
@@ -519,18 +518,43 @@ bool CheckWall(int sx1, int sy1, int sx2, int sy2)
     int nx1, ny1, d1, d2, len1, len2;
     int px1 = sx2 - sx1;
     int py1 = sy2 - sy1;
-    if (px1 < 0) { px1 = -px1; nx1 = -1; }
-    else nx1 = 1;
-    if (py1 < 0) { py1 = -py1; ny1 = -TERRAIN_SIZE; }
-    else ny1 = TERRAIN_SIZE;
-    if (px1 > py1) { len1 = px1; len2 = py1; d1 = ny1; d2 = nx1; }
-    else { len1 = py1; len2 = px1; d1 = nx1; d2 = ny1; }
+    if (px1 < 0)
+    {
+        px1 = -px1;
+        nx1 = -1;
+    }
+    else
+        nx1 = 1;
+    if (py1 < 0)
+    {
+        py1 = -py1;
+        ny1 = -TERRAIN_SIZE;
+    }
+    else
+        ny1 = TERRAIN_SIZE;
+    if (px1 > py1)
+    {
+        len1 = px1;
+        len2 = py1;
+        d1 = ny1;
+        d2 = nx1;
+    }
+    else
+    {
+        len1 = py1;
+        len2 = px1;
+        d1 = nx1;
+        d2 = ny1;
+    }
 
     int error = 0, count = 0;
-    do {
+    do
+    {
         int _type = (SelectedCharacter >= 0 ? CharactersClient[SelectedCharacter].Object.Type : 0);
-        if ((_type != MODEL_EVIL_GATE && _type != MODEL_LION_GATE && _type != MODEL_STAR_GATE && _type != MODEL_RUSH_GATE)
-            && (TerrainWall[Index] >= TW_NOMOVE && (TerrainWall[Index] & TW_ACTION) != TW_ACTION && (TerrainWall[Index] & TW_HEIGHT) != TW_HEIGHT && (TerrainWall[Index] & TW_CAMERA_UP) != TW_CAMERA_UP))
+        if ((_type != MODEL_EVIL_GATE && _type != MODEL_LION_GATE && _type != MODEL_STAR_GATE &&
+             _type != MODEL_RUSH_GATE) &&
+            (TerrainWall[Index] >= TW_NOMOVE && (TerrainWall[Index] & TW_ACTION) != TW_ACTION &&
+             (TerrainWall[Index] & TW_HEIGHT) != TW_HEIGHT && (TerrainWall[Index] & TW_CAMERA_UP) != TW_CAMERA_UP))
         {
             return false;
         }
@@ -558,11 +582,14 @@ bool CheckAttack_Fenrir(CHARACTER* c)
     }
     else if (::IsStrifeMap(gMapManager.WorldActive) && c != Hero && c->m_byGensInfluence != Hero->m_byGensInfluence)
     {
-        if (((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) || (g_pPartyManager->IsPartyMember(SelectedCharacter))) && (Core::Input::IsKeyDown(VK_CONTROL)))
+        if (((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0) ||
+             (g_pPartyManager->IsPartyMember(SelectedCharacter))) &&
+            (Core::Input::IsKeyDown(VK_CONTROL)))
         {
             return true;
         }
-        else if ((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) != 0) && !g_pPartyManager->IsPartyMember(SelectedCharacter))
+        else if ((wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) != 0) &&
+                 !g_pPartyManager->IsPartyMember(SelectedCharacter))
         {
             return true;
         }
@@ -584,12 +611,9 @@ bool CheckAttack_Fenrir(CHARACTER* c)
     {
         if (battleCastle::IsBattleCastleStart())
         {
-            if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK
-                || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2
-                || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3
-                || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2
-                || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3
-                ) &&
+            if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK ||
+                 Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
+                 Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3) &&
                 (c->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || c->EtcPart == PARTS_DEFENSE_TEAM_MARK))
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
@@ -601,10 +625,10 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                     return false;
                 }
             }
-            else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK)
-                && (c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->EtcPart == PARTS_ATTACK_TEAM_MARK
-                    || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3
-                    || c->EtcPart == PARTS_ATTACK_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_TEAM_MARK3))
+            else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK) &&
+                     (c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->EtcPart == PARTS_ATTACK_TEAM_MARK ||
+                      c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
+                      c->EtcPart == PARTS_ATTACK_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_TEAM_MARK3))
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -615,14 +639,14 @@ bool CheckAttack_Fenrir(CHARACTER* c)
                     return false;
                 }
             }
-            else if (g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack1)
-                || g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack2)
-                || g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack3))
+            else if (g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack1) ||
+                     g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack2) ||
+                     g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack3))
             {
                 OBJECT* o = &c->Object;
-                if (!g_isCharacterBuff(o, eBuff_CastleRegimentAttack1)
-                    && !g_isCharacterBuff(o, eBuff_CastleRegimentAttack2)
-                    && !g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
+                if (!g_isCharacterBuff(o, eBuff_CastleRegimentAttack1) &&
+                    !g_isCharacterBuff(o, eBuff_CastleRegimentAttack2) &&
+                    !g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
                 {
                     if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                     {
@@ -652,15 +676,15 @@ bool CheckAttack_Fenrir(CHARACTER* c)
             }
         }
 
-        if (c->GuildRelationShip == GR_RIVAL || c->GuildRelationShip == GR_RIVALUNION)		//박종훈 표시
+        if (c->GuildRelationShip == GR_RIVAL || c->GuildRelationShip == GR_RIVALUNION) // 박종훈 표시
         {
             return true;
         }
 
-        if (EnableGuildWar && c->PK >= PVP_MURDERER2 && c->GuildMarkIndex != -1
-            && wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0)
+        if (EnableGuildWar && c->PK >= PVP_MURDERER2 && c->GuildMarkIndex != -1 &&
+            wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0)
         {
-            return  false;
+            return false;
         }
 
         else if (g_DuelMgr.IsDuelEnabled())
@@ -783,7 +807,7 @@ bool CheckAttack()
         {
             if (c->GuildTeam == 2 && c != Hero)
                 return true;
-            else/* if(c->GuildRelationShip == GR_NONE)*/
+            else /* if(c->GuildRelationShip == GR_NONE)*/
                 return false;
         }
         else if (g_pPartyManager->IsPartyMember(SelectedCharacter))
@@ -822,10 +846,10 @@ bool CheckAttack()
     {
         if (battleCastle::IsBattleCastleStart())
         {
-            if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK
-                || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3
-                || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3)
-                && (c->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || c->EtcPart == PARTS_DEFENSE_TEAM_MARK))
+            if ((Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK ||
+                 Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
+                 Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3) &&
+                (c->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || c->EtcPart == PARTS_DEFENSE_TEAM_MARK))
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -836,10 +860,10 @@ bool CheckAttack()
                     return false;
                 }
             }
-            else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK)
-                && (c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->EtcPart == PARTS_ATTACK_TEAM_MARK
-                    || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3
-                    || c->EtcPart == PARTS_ATTACK_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_TEAM_MARK3))
+            else if ((Hero->EtcPart == PARTS_DEFENSE_KING_TEAM_MARK || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK) &&
+                     (c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK || c->EtcPart == PARTS_ATTACK_TEAM_MARK ||
+                      c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_KING_TEAM_MARK3 ||
+                      c->EtcPart == PARTS_ATTACK_TEAM_MARK2 || c->EtcPart == PARTS_ATTACK_TEAM_MARK3))
             {
                 if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                 {
@@ -850,15 +874,15 @@ bool CheckAttack()
                     return false;
                 }
             }
-            else if (g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack1)
-                || g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack2)
-                || g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack3))
+            else if (g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack1) ||
+                     g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack2) ||
+                     g_isCharacterBuff((&Hero->Object), eBuff_CastleRegimentAttack3))
             {
                 OBJECT* o = &c->Object;
 
-                if (!g_isCharacterBuff(o, eBuff_CastleRegimentAttack1)
-                    && !g_isCharacterBuff(o, eBuff_CastleRegimentAttack2)
-                    && !g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
+                if (!g_isCharacterBuff(o, eBuff_CastleRegimentAttack1) &&
+                    !g_isCharacterBuff(o, eBuff_CastleRegimentAttack2) &&
+                    !g_isCharacterBuff(o, eBuff_CastleRegimentAttack3))
                 {
                     if (!g_isCharacterBuff((&c->Object), eBuff_Cloaking))
                     {
@@ -893,10 +917,10 @@ bool CheckAttack()
             return true;
         }
 
-        if (EnableGuildWar && c->PK >= PVP_MURDERER2 && c->GuildMarkIndex != -1
-            && wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0)
+        if (EnableGuildWar && c->PK >= PVP_MURDERER2 && c->GuildMarkIndex != -1 &&
+            wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[c->GuildMarkIndex].GuildName) == 0)
         {
-            return  false;
+            return false;
         }
         else if (g_DuelMgr.IsDuelEnabled())
         {
@@ -945,7 +969,7 @@ bool CheckAttack()
     return false;
 }
 
-int	getTargetCharacterKey(CHARACTER* c, int selected)
+int getTargetCharacterKey(CHARACTER* c, int selected)
 {
     if (mu::ui::window::CInventoryCtrl::GetPickedItem())
     {
@@ -969,9 +993,10 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         return sc->Key;
     }
 
-    if (EnableGuildWar && sc->PK >= PVP_MURDERER2 && sc->GuildMarkIndex != -1 && wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[sc->GuildMarkIndex].GuildName) == 0)
+    if (EnableGuildWar && sc->PK >= PVP_MURDERER2 && sc->GuildMarkIndex != -1 &&
+        wcscmp(GuildMark[Hero->GuildMarkIndex].GuildName, GuildMark[sc->GuildMarkIndex].GuildName) == 0)
     {
-        return  -1;
+        return -1;
     }
 
     if (g_DuelMgr.IsDuelEnabled())
@@ -999,7 +1024,8 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         return -1;
     }
 
-    if (::IsStrifeMap(gMapManager.WorldActive) && sc != Hero && sc->m_byGensInfluence != Hero->m_byGensInfluence && !Core::Input::IsKeyDown(VK_MENU))
+    if (::IsStrifeMap(gMapManager.WorldActive) && sc != Hero && sc->m_byGensInfluence != Hero->m_byGensInfluence &&
+        !Core::Input::IsKeyDown(VK_MENU))
     {
         if (sc->GuildRelationShip == GR_NONE && !g_pPartyManager->IsPartyMember(SelectedCharacter))
         {
@@ -1018,7 +1044,8 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
         }
     }
 
-    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) || (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
+    if ((sc->PK >= PVP_MURDERER2 && sc->Object.Kind == KIND_PLAYER) ||
+        (Core::Input::IsKeyDown(VK_CONTROL) && sc != Hero))
     {
         return sc->Key;
     }
@@ -1036,7 +1063,8 @@ int	getTargetCharacterKey(CHARACTER* c, int selected)
     return sc->Key;
 }
 
-void SendCharacterMove(unsigned short Key, float Angle, unsigned char PathNum, unsigned char* PathX, unsigned char* PathY, unsigned char TargetX, unsigned char TargetY)
+void SendCharacterMove(unsigned short Key, float Angle, unsigned char PathNum, unsigned char* PathX,
+                       unsigned char* PathY, unsigned char TargetX, unsigned char TargetY)
 {
     if (PathNum < 1)
         return;
@@ -1130,10 +1158,12 @@ extern int CurrentSkill;
 inline WORD g_byLastSkillSerialNumber = 0;
 inline BYTE MakeSkillSerialNumber(BYTE* pSerialNumber)
 {
-    if (pSerialNumber == NULL) return 0;
+    if (pSerialNumber == NULL)
+        return 0;
 
     ++g_byLastSkillSerialNumber;
-    if (g_byLastSkillSerialNumber > 50) g_byLastSkillSerialNumber = 1;
+    if (g_byLastSkillSerialNumber > 50)
+        g_byLastSkillSerialNumber = 1;
 
     *pSerialNumber = g_byLastSkillSerialNumber;
     return g_byLastSkillSerialNumber;
@@ -1152,10 +1182,14 @@ BYTE GetDestValue(int xPos, int yPos, int xDst, int yDst)
 {
     int DestX = xDst - xPos;
     int DestY = yDst - yPos;
-    if (DestX < -8) DestX = -8;
-    if (DestX > 7) DestX = 7;
-    if (DestY < -8) DestY = -8;
-    if (DestY > 7) DestY = 7;
+    if (DestX < -8)
+        DestX = -8;
+    if (DestX > 7)
+        DestX = 7;
+    if (DestY < -8)
+        DestY = -8;
+    if (DestY > 7)
+        DestY = 7;
     assert(-8 <= DestX && DestX <= 7);
     assert(-8 <= DestY && DestY <= 7);
     BYTE byValue1 = ((BYTE)(DestX + 8)) << 4;
@@ -1174,7 +1208,8 @@ void ReloadArrow()
 
         bool Success = false;
 
-        if (gCharacterManager.GetBaseClass(CharacterAttribute->Class) == CLASS_ELF && mu::ui::window::CInventoryCtrl::GetPickedItem() == NULL)
+        if (gCharacterManager.GetBaseClass(CharacterAttribute->Class) == CLASS_ELF &&
+            mu::ui::window::CInventoryCtrl::GetPickedItem() == NULL)
         {
             rp = &CharacterMachine->Equipment[EQUIPMENT_WEAPON_RIGHT];
             lp = &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT];
@@ -1189,23 +1224,24 @@ void ReloadArrow()
                 mu::ui::window::CInventoryCtrl::CreatePickedItem(g_pMyInventory->GetInventoryCtrl(), pItem);
                 if (pItem)
                 {
-                    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY, EQUIPMENT_WEAPON_RIGHT);
+                    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY,
+                                             EQUIPMENT_WEAPON_RIGHT);
                 }
                 g_pMyInventory->DeleteItem(Index);
                 g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
-            else
-                if ((gCharacterManager.GetEquipedBowType(rp) == BOWTYPE_CROSSBOW) && (lp->Type == -1))
+            else if ((gCharacterManager.GetEquipedBowType(rp) == BOWTYPE_CROSSBOW) && (lp->Type == -1))
+            {
+                ITEM* pItem = g_pMyInventory->FindItem(Index);
+                mu::ui::window::CInventoryCtrl::CreatePickedItem(g_pMyInventory->GetInventoryCtrl(), pItem);
+                if (pItem)
                 {
-                    ITEM* pItem = g_pMyInventory->FindItem(Index);
-                    mu::ui::window::CInventoryCtrl::CreatePickedItem(g_pMyInventory->GetInventoryCtrl(), pItem);
-                    if (pItem)
-                    {
-                        SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY, EQUIPMENT_WEAPON_LEFT);
-                    }
-                    g_pMyInventory->DeleteItem(Index);
-                    g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, Index, pItem, STORAGE_TYPE::INVENTORY,
+                                             EQUIPMENT_WEAPON_LEFT);
                 }
+                g_pMyInventory->DeleteItem(Index);
+                g_pSystemLogBox->AddText(I18N::Game::ArrowsReloaded, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+            }
         }
     }
     else
@@ -1500,7 +1536,9 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
     break;
     case MOVEMENT_SKILL:
     {
-        auto iSkill = static_cast<ActionSkillType>((g_MovementSkill.m_bMagic) ? (CharacterAttribute->Skill[g_MovementSkill.m_iSkill]) : g_MovementSkill.m_iSkill);
+        auto iSkill = static_cast<ActionSkillType>((g_MovementSkill.m_bMagic)
+                                                       ? (CharacterAttribute->Skill[g_MovementSkill.m_iSkill])
+                                                       : g_MovementSkill.m_iSkill);
 
         float Distance = gSkillManager.GetSkillDistance(iSkill, c);
         switch (iSkill)
@@ -1532,7 +1570,8 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_RUSH:
         case AT_SKILL_SPACE_SPLIT:
         case AT_SKILL_SPIRAL_SLASH:
-            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT && CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
+                CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
@@ -1563,14 +1602,14 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_FIREBALL:
         case AT_SKILL_JAVELIN:
         case AT_SKILL_DEATH_CANNON:
-            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT && CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
+                CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
                 if (CheckTile(c, o, Distance) && !c->SafeZone)
                 {
-                    bool Wall = CheckWall((c->PositionX),
-                        (c->PositionY), TargetX, TargetY);
+                    bool Wall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
                     if (Wall)
                     {
                         GameLogic::Combat::UseSkillWizard(c, o);
@@ -1588,14 +1627,14 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_DEEPIMPACT:
         case AT_SKILL_ICE_ARROW:
         case AT_SKILL_ICE_ARROW_STR:
-            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT && CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
+                CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
                 if (CheckTile(c, o, Distance) && !c->SafeZone)
                 {
-                    bool Wall = CheckWall((c->PositionX),
-                        (c->PositionY), TargetX, TargetY);
+                    bool Wall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
                     if (Wall)
                     {
                         GameLogic::Combat::UseSkillElf(c, o);
@@ -1618,14 +1657,14 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_DEFENSE:
         case AT_SKILL_DEFENSE_STR:
         case AT_SKILL_DEFENSE_MASTERY:
-            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT && CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
+                CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
                 if (CheckTile(c, o, Distance) && !c->SafeZone)
                 {
-                    bool Wall = CheckWall((c->PositionX),
-                        (c->PositionY), TargetX, TargetY);
+                    bool Wall = CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY);
                     if (Wall)
                     {
                         GameLogic::Combat::UseSkillElf(c, o);
@@ -1664,13 +1703,16 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
         case AT_SKILL_OCCUPY:
         case AT_SKILL_PHOENIX_SHOT:
         {
-            g_ConsoleDebug->Write(MCD_RECEIVE, L"Action ID : %d, %d | %d %d | %d %d", iSkill, Distance, CharactersClient[g_MovementSkill.m_iTarget].Dead, g_MovementSkill.m_iTarget,
-                CheckTile(c, o, Distance * 1.2f), !c->SafeZone);
-            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT && CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
+            g_ConsoleDebug->Write(MCD_RECEIVE, L"Action ID : %d, %d | %d %d | %d %d", iSkill, Distance,
+                                  CharactersClient[g_MovementSkill.m_iTarget].Dead, g_MovementSkill.m_iTarget,
+                                  CheckTile(c, o, Distance * 1.2f), !c->SafeZone);
+            if (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
+                CharactersClient[g_MovementSkill.m_iTarget].Dead == 0)
             {
                 TargetX = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[0] / TERRAIN_SCALE);
                 TargetY = (int)(CharactersClient[g_MovementSkill.m_iTarget].Object.Position[1] / TERRAIN_SCALE);
-                if (CheckTile(c, o, Distance * 1.2f) && !c->SafeZone) {
+                if (CheckTile(c, o, Distance * 1.2f) && !c->SafeZone)
+                {
                     GameLogic::Combat::UseSkillRagefighter(c, o);
                     g_ConsoleDebug->Write(MCD_RECEIVE, L"Success attack ID : %d, %d", iSkill, Distance);
                 }
@@ -1719,27 +1761,27 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             SocketClient->ToGameServer()->SendPickupItemRequest(ItemKey);
         }
         break;
-	case MOVEMENT_TALK :
-		{
-			MouseUpdateTimeMax = 12;
+    case MOVEMENT_TALK:
+    {
+        MouseUpdateTimeMax = 12;
 
-			const bool isCryWolfElf = M34CryWolf1st::Get_State_Only_Elf() && M34CryWolf1st::IsCyrWolf1st();
-			if (!isCryWolfElf)
-			{
-				SetPlayerStop(c);
-				c->Movement = false;
-			}
-
-			if (TargetNpc == -1)
-				break;
-
-            // A rule that stops before the talk keeps the NPC as the target.
-            if (!GameLogic::Npcs::Talk(CharactersClient[TargetNpc], GameTalkWorld()))
-                break;
-
-            TargetNpc = -1;
-            break;
+        const bool isCryWolfElf = M34CryWolf1st::Get_State_Only_Elf() && M34CryWolf1st::IsCyrWolf1st();
+        if (!isCryWolfElf)
+        {
+            SetPlayerStop(c);
+            c->Movement = false;
         }
+
+        if (TargetNpc == -1)
+            break;
+
+        // A rule that stops before the talk keeps the NPC as the target.
+        if (!GameLogic::Npcs::Talk(CharactersClient[TargetNpc], GameTalkWorld()))
+            break;
+
+        TargetNpc = -1;
+        break;
+    }
     case MOVEMENT_OPERATE:
         if (std::max<int>(abs((Hero->PositionX) - TargetX), abs((Hero->PositionY) - TargetY)) <= 1)
         {
@@ -1750,10 +1792,20 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             {
                 switch (TargetType)
                 {
-                case MODEL_POSE_BOX:Pose = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case MODEL_TREE01 + 6:Sit = true; break;
-                case MODEL_FURNITURE01 + 5:Sit = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case MODEL_FURNITURE01 + 6:Sit = true; break;
+                case MODEL_POSE_BOX:
+                    Pose = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case MODEL_TREE01 + 6:
+                    Sit = true;
+                    break;
+                case MODEL_FURNITURE01 + 5:
+                    Sit = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case MODEL_FURNITURE01 + 6:
+                    Sit = true;
+                    break;
                     break;
                 }
             }
@@ -1761,43 +1813,77 @@ void Action(CHARACTER* c, OBJECT* o, bool Now)
             {
                 switch (TargetType)
                 {
-                case 60:Pose = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case 59:Sit = true; break;
+                case 60:
+                    Pose = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case 59:
+                    Sit = true;
+                    break;
                 }
             }
             else if (gMapManager.WorldActive == WD_2DEVIAS)
             {
                 switch (TargetType)
                 {
-                case 91:Pose = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case 22:Sit = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case 25:Sit = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case 40:Sit = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case 45:Sit = true; break;
-                case 55:Sit = true; Hero->Object.Angle[2] = TargetAngle; break;
-                case 73:Sit = true; break;
+                case 91:
+                    Pose = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case 22:
+                    Sit = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case 25:
+                    Sit = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case 40:
+                    Sit = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case 45:
+                    Sit = true;
+                    break;
+                case 55:
+                    Sit = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
+                case 73:
+                    Sit = true;
+                    break;
                 }
             }
             else if (gMapManager.WorldActive == WD_3NORIA)
             {
                 switch (TargetType)
                 {
-                case 8:Sit = true; break;
-                case 38:Healing = true; Hero->Object.Angle[2] = TargetAngle; break;
+                case 8:
+                    Sit = true;
+                    break;
+                case 38:
+                    Healing = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
                 }
             }
             else if (gMapManager.WorldActive == WD_7ATLANSE)
             {
                 switch (TargetType)
                 {
-                case 39:Pose = true; Hero->Object.Angle[2] = TargetAngle; break;
+                case 39:
+                    Pose = true;
+                    Hero->Object.Angle[2] = TargetAngle;
+                    break;
                 }
             }
             else if (gMapManager.WorldActive == WD_8TARKAN)
             {
                 switch (TargetType)
                 {
-                case 78:Sit = true; break;
+                case 78:
+                    Sit = true;
+                    break;
                 }
             }
             else if (gMapManager.InBattleCastle())
@@ -1952,13 +2038,13 @@ void SendMove(CHARACTER* c, OBJECT* o)
 #ifdef WINDOWMODE
         if (g_bUseWindowMode == FALSE)
         {
-#endif	// WINDOWMODE
+#endif // WINDOWMODE
             int x = REFERENCE_WIDTH * MouseX / 260;
             SetCursorPos((x)*WindowWidth / REFERENCE_WIDTH, (MouseY)*WindowHeight / REFERENCE_HEIGHT);
 #ifdef WINDOWMODE
         }
-#endif	// WINDOWMODE
-#endif	// FOR_WORK
+#endif // WINDOWMODE
+#endif // FOR_WORK
         MouseUpdateTimeMax = 6;
         MouseLButton = false;
     }
@@ -1978,32 +2064,33 @@ bool s_turningToCursor = false;
 bool CheckMacroLimit(wchar_t* Text)
 {
     wchar_t string[256];
-    int  length;
+    int length;
 
     memcpy(string, Text + 3, sizeof(char) * (256 - 2));
     length = wcslen(I18N::Game::Exchange);
-    if (wcscmp(string, I18N::Game::Exchange) == 0 || wcscmp(string, I18N::Game::Trade259) == 0 || wcsicmp(string, L"/trade") == 0)
+    if (wcscmp(string, I18N::Game::Exchange) == 0 || wcscmp(string, I18N::Game::Trade259) == 0 ||
+        wcsicmp(string, L"/trade") == 0)
     {
-        return  true;
+        return true;
     }
     if (wcscmp(string, I18N::Game::Party256) == 0 || wcsicmp(string, L"/party") == 0 || wcsicmp(string, L"/pt") == 0)
     {
-        return  true;
+        return true;
     }
     if (wcscmp(string, I18N::Game::Guild254) == 0 || wcsicmp(string, L"/guild") == 0)
     {
-        return  true;
+        return true;
     }
     if (wcscmp(string, I18N::Game::Battle) == 0 || wcsicmp(string, L"/GuildWar") == 0)
     {
-        return  true;
+        return true;
     }
     if (wcscmp(string, I18N::Game::BattleSoccer) == 0 || wcsicmp(string, L"/BattleSoccer") == 0)
     {
-        return  true;
+        return true;
     }
 
-    return  false;
+    return false;
 }
 
 bool CanUseChatEmote()
@@ -2068,7 +2155,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 
         if (!g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE))
         {
-            if (wcscmp(Name, I18N::Game::Exchange) == 0 || wcscmp(Name, I18N::Game::Trade259) == 0 || wcsicmp(Text, L"/trade") == 0)
+            if (wcscmp(Name, I18N::Game::Exchange) == 0 || wcscmp(Name, I18N::Game::Trade259) == 0 ||
+                wcsicmp(Text, L"/trade") == 0)
             {
                 if (gMapManager.InChaosCastle() == true)
                 {
@@ -2087,7 +2175,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
 
                 if (level < TRADELIMITLEVEL)
                 {
-                    g_pSystemLogBox->AddText(I18N::Game::YouCanUseTheTradeCommandAtCharacterLevel6, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                    g_pSystemLogBox->AddText(I18N::Game::YouCanUseTheTradeCommandAtCharacterLevel6,
+                                             mu::ui::window::TYPE_SYSTEM_MESSAGE);
                     return true;
                 }
 
@@ -2101,12 +2190,12 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     CHARACTER* c = &CharactersClient[SelectedCharacter];
                     OBJECT* o = &c->Object;
                     if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                        abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                        abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                        abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                     {
                         if (IsShopInViewport(c))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow,
+                                                     mu::ui::window::TYPE_ERROR_MESSAGE);
                             return true;
                         }
 
@@ -2116,32 +2205,35 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                         g_pSystemLogBox->AddText(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                     }
                 }
-                else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
-                {
-                    CHARACTER* c = &CharactersClient[i];
-                    OBJECT* o = &c->Object;
-
-                    if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                        abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                        abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                else
+                    for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                     {
-                        if (IsShopInViewport(c))
-                        {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow, mu::ui::window::TYPE_SYSTEM_MESSAGE);
-                            return true;
-                        }
+                        CHARACTER* c = &CharactersClient[i];
+                        OBJECT* o = &c->Object;
 
-                        BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                        BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                        if (abs(Dir1 - Dir2) == 4) {
-                            SocketClient->ToGameServer()->SendTradeRequest(c->Key);
-                            wchar_t message[100]{};
-                            mu_swprintf(message, I18N::Game::YouHaveRequestedSToTrade, c->ID);
-                            g_pSystemLogBox->AddText(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
-                            break;
+                        if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
+                            abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
+                            abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                        {
+                            if (IsShopInViewport(c))
+                            {
+                                g_pSystemLogBox->AddText(I18N::Game::YouCannotTradeRightNow,
+                                                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                                return true;
+                            }
+
+                            BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                            BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                            if (abs(Dir1 - Dir2) == 4)
+                            {
+                                SocketClient->ToGameServer()->SendTradeRequest(c->Key);
+                                wchar_t message[100]{};
+                                mu_swprintf(message, I18N::Game::YouHaveRequestedSToTrade, c->ID);
+                                g_pSystemLogBox->AddText(message, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                                break;
+                            }
                         }
                     }
-                }
                 return true;
             }
         }
@@ -2186,13 +2278,11 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 return false;
             }
 
-            if (
-                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY)
-                || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
-                )
+            if (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) ||
+                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE) ||
+                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_TRADE) ||
+                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_MIXINVENTORY) ||
+                g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND))
             {
                 g_pSystemLogBox->AddText(I18N::Game::StoreCanTBeOpened, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
@@ -2261,7 +2351,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
-#endif// UILD_WAR_EVENT
+#endif // UILD_WAR_EVENT
             if (!g_DuelMgr.IsDuelEnabled())
             {
                 int iLevel = CharacterAttribute->Level;
@@ -2272,18 +2362,18 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     g_pSystemLogBox->AddText(szError, mu::ui::window::TYPE_ERROR_MESSAGE);
                     return 3;
                 }
-                else
-                    if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+                else if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+                {
+                    CHARACTER* c = &CharactersClient[SelectedCharacter];
+                    OBJECT* o = &c->Object;
+                    if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
+                        abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                     {
-                        CHARACTER* c = &CharactersClient[SelectedCharacter];
-                        OBJECT* o = &c->Object;
-                        if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                            abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                            abs((c->PositionY) - (Hero->PositionY)) <= 1) {
-                            SocketClient->ToGameServer()->SendDuelStartRequest(c->Key, MU_C16(c->ID));
-                        }
+                        SocketClient->ToGameServer()->SendDuelStartRequest(c->Key, MU_C16(c->ID));
                     }
-                    else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
+                }
+                else
+                    for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                     {
                         CHARACTER* c = &CharactersClient[i];
                         OBJECT* o = &c->Object;
@@ -2304,7 +2394,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             }
             else
             {
-                g_pSystemLogBox->AddText(I18N::Game::YouCannotChallengePlayerIsAlreadyInADuel, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                g_pSystemLogBox->AddText(I18N::Game::YouCannotChallengePlayerIsAlreadyInADuel,
+                                         mu::ui::window::TYPE_SYSTEM_MESSAGE);
             }
         }
         if (wcscmp(Text, I18N::Game::DuelCancel) == 0 || wcsicmp(Text, L"/duelend") == 0)
@@ -2315,7 +2406,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 g_pSystemLogBox->AddText(I18N::Game::CanTBeInChaosCastle, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 return false;
             }
-#endif// GUILD_WAR_EVENT
+#endif // GUILD_WAR_EVENT
             if (g_DuelMgr.IsDuelEnabled())
             {
                 SocketClient->ToGameServer()->SendDuelStopRequest();
@@ -2339,8 +2430,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 CHARACTER* c = &CharactersClient[SelectedCharacter];
                 OBJECT* o = &c->Object;
                 if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                    abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                    abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                    abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                 {
                     GuildPlayerKey = c->Key;
                     SocketClient->ToGameServer()->SendGuildJoinRequest(c->Key);
@@ -2349,28 +2439,28 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
             }
-            else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
-            {
-                CHARACTER* c = &CharactersClient[i];
-                OBJECT* o = &c->Object;
-
-                if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                    abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                    abs((c->PositionY) - (Hero->PositionY)) <= 1)
+            else
+                for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                 {
-                    BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                    BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                    if (abs(Dir1 - Dir2) == 4)
+                    CHARACTER* c = &CharactersClient[i];
+                    OBJECT* o = &c->Object;
+
+                    if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
+                        abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                     {
-                        GuildPlayerKey = c->Key;
-                        SocketClient->ToGameServer()->SendGuildJoinRequest(c->Key);
-                        wchar_t Text[100];
-                        mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourGuild, c->ID);
-                        g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
-                        break;
+                        BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                        BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                        if (abs(Dir1 - Dir2) == 4)
+                        {
+                            GuildPlayerKey = c->Key;
+                            SocketClient->ToGameServer()->SendGuildJoinRequest(c->Key);
+                            wchar_t Text[100];
+                            mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourGuild, c->ID);
+                            g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                            break;
+                        }
                     }
                 }
-            }
             return true;
         }
         if (!wcscmp(Text, I18N::Game::Alliance1354) || !wcsicmp(Text, L"/union") ||
@@ -2393,61 +2483,73 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                 CHARACTER* c = &CharactersClient[SelectedCharacter];
                 OBJECT* o = &c->Object;
                 if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                    abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                    abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                    abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                 {
                     if (!wcscmp(Text, I18N::Game::Alliance1354) || !wcsicmp(Text, L"/union"))
                     {
-                        //SendRequestGuildRelationShip(0x01, 0x01, HIBYTE(CharactersClient[SelectedCharacter].Key), LOBYTE(CharactersClient[SelectedCharacter].Key));
-                        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Alliance, GuildRequestType::Join, CharactersClient[SelectedCharacter].Key);
+                        // SendRequestGuildRelationShip(0x01, 0x01, HIBYTE(CharactersClient[SelectedCharacter].Key),
+                        // LOBYTE(CharactersClient[SelectedCharacter].Key));
+                        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                            GuildRelationshipType::Alliance, GuildRequestType::Join,
+                            CharactersClient[SelectedCharacter].Key);
                     }
                     else if (!wcscmp(Text, I18N::Game::Hostilities) || !wcsicmp(Text, L"/rival"))
                     {
-                        //SendRequestGuildRelationShip(0x02, 0x01, HIBYTE(CharactersClient[SelectedCharacter].Key), LOBYTE(CharactersClient[SelectedCharacter].Key));
-                        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Join, CharactersClient[SelectedCharacter].Key);
+                        // SendRequestGuildRelationShip(0x02, 0x01, HIBYTE(CharactersClient[SelectedCharacter].Key),
+                        // LOBYTE(CharactersClient[SelectedCharacter].Key));
+                        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                            GuildRelationshipType::Hostility, GuildRequestType::Join,
+                            CharactersClient[SelectedCharacter].Key);
                     }
                     else
                     {
                         SetAction(&Hero->Object, PLAYER_RESPECT1);
                         SendRequestAction(Hero->Object, AT_RESPECT1);
-                        //SendRequestGuildRelationShip(0x02, 0x02, HIBYTE(CharactersClient[SelectedCharacter].Key), LOBYTE(CharactersClient[SelectedCharacter].Key));
-                        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Leave, CharactersClient[SelectedCharacter].Key);
+                        // SendRequestGuildRelationShip(0x02, 0x02, HIBYTE(CharactersClient[SelectedCharacter].Key),
+                        // LOBYTE(CharactersClient[SelectedCharacter].Key));
+                        SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                            GuildRelationshipType::Hostility, GuildRequestType::Leave,
+                            CharactersClient[SelectedCharacter].Key);
                     }
                 }
             }
-            else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
-            {
-                CHARACTER* c = &CharactersClient[i];
-                OBJECT* o = &c->Object;
-
-                if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
-                    abs((c->PositionX) - (Hero->PositionX)) <= 1 &&
-                    abs((c->PositionY) - (Hero->PositionY)) <= 1)
+            else
+                for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                 {
-                    BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                    BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                    if (abs(Dir1 - Dir2) == 4) {
-                        if (!wcscmp(Text, I18N::Game::Alliance1354) || !wcsicmp(Text, L"/union"))
+                    CHARACTER* c = &CharactersClient[i];
+                    OBJECT* o = &c->Object;
+
+                    if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
+                        abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                    {
+                        BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                        BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                        if (abs(Dir1 - Dir2) == 4)
                         {
-                            //SendRequestGuildRelationShip(0x01, 0x01, HIBYTE(c->Key), LOBYTE(c->Key));
-                            SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Alliance, GuildRequestType::Join, c->Key);
+                            if (!wcscmp(Text, I18N::Game::Alliance1354) || !wcsicmp(Text, L"/union"))
+                            {
+                                // SendRequestGuildRelationShip(0x01, 0x01, HIBYTE(c->Key), LOBYTE(c->Key));
+                                SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                                    GuildRelationshipType::Alliance, GuildRequestType::Join, c->Key);
+                            }
+                            else if (!wcscmp(Text, I18N::Game::Hostilities) || !wcsicmp(Text, L"/rival"))
+                            {
+                                // SendRequestGuildRelationShip(0x02, 0x01, HIBYTE(c->Key), LOBYTE(c->Key));
+                                SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                                    GuildRelationshipType::Hostility, GuildRequestType::Join, c->Key);
+                            }
+                            else
+                            {
+                                SetAction(&Hero->Object, PLAYER_RESPECT1);
+                                SendRequestAction(Hero->Object, AT_RESPECT1);
+                                // SendRequestGuildRelationShip(0x02, 0x02, HIBYTE(c->Key), LOBYTE(c->Key));
+                                SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(
+                                    GuildRelationshipType::Hostility, GuildRequestType::Leave, c->Key);
+                            }
+                            break;
                         }
-                        else if (!wcscmp(Text, I18N::Game::Hostilities) || !wcsicmp(Text, L"/rival"))
-                        {
-                            //SendRequestGuildRelationShip(0x02, 0x01, HIBYTE(c->Key), LOBYTE(c->Key));
-                            SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Join, c->Key);
-                        }
-                        else
-                        {
-                            SetAction(&Hero->Object, PLAYER_RESPECT1);
-                            SendRequestAction(Hero->Object, AT_RESPECT1);
-                            //SendRequestGuildRelationShip(0x02, 0x02, HIBYTE(c->Key), LOBYTE(c->Key));
-                            SocketClient->ToGameServer()->SendGuildRelationshipChangeRequest(GuildRelationshipType::Hostility, GuildRequestType::Leave, c->Key);
-                        }
-                        break;
                     }
                 }
-            }
             return true;
         }
         if (wcscmp(Text, I18N::Game::Party256) == 0 || wcsicmp(Text, L"/party") == 0 || wcsicmp(Text, L"/pt") == 0)
@@ -2467,7 +2569,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 CHARACTER* c = &CharactersClient[SelectedCharacter];
                 OBJECT* o = &c->Object;
-                if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) && abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+                if (o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
+                    abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                 {
                     PartyKey = c->Key;
                     SocketClient->ToGameServer()->SendPartyInviteRequest(c->Key);
@@ -2476,25 +2579,27 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
                     g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
                 }
             }
-            else for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
-            {
-                CHARACTER* c = &CharactersClient[i];
-                OBJECT* o = &c->Object;
-                if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) && abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
+            else
+                for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
                 {
-                    BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                    BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
-                    if (abs(Dir1 - Dir2) == 4)
+                    CHARACTER* c = &CharactersClient[i];
+                    OBJECT* o = &c->Object;
+                    if (o->Live && o->Kind == KIND_PLAYER && c != Hero && (o->Type == MODEL_PLAYER || c->Change) &&
+                        abs((c->PositionX) - (Hero->PositionX)) <= 1 && abs((c->PositionY) - (Hero->PositionY)) <= 1)
                     {
-                        PartyKey = c->Key;
-                        SocketClient->ToGameServer()->SendPartyInviteRequest(c->Key);
-                        wchar_t Text[100];
-                        mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourParty, c->ID);
-                        g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
-                        break;
+                        BYTE Dir1 = (BYTE)((o->Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                        BYTE Dir2 = (BYTE)((Hero->Object.Angle[2] + 22.5f) / 360.f * 8.f + 1.f) % 8;
+                        if (abs(Dir1 - Dir2) == 4)
+                        {
+                            PartyKey = c->Key;
+                            SocketClient->ToGameServer()->SendPartyInviteRequest(c->Key);
+                            wchar_t Text[100];
+                            mu_swprintf(Text, I18N::Game::YouHaveRequestedSToJoinYourParty, c->ID);
+                            g_pSystemLogBox->AddText(Text, mu::ui::window::TYPE_SYSTEM_MESSAGE);
+                            break;
+                        }
                     }
                 }
-            }
             return true;
         }
         if (wcsicmp(Text, L"/charactername") == 0)
@@ -2517,7 +2622,7 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
             {
                 if (CheckMacroLimit(Text) == true)
                 {
-                    return  false;
+                    return false;
                 }
 
                 // The macro text follows the "/N " prefix. "/N" alone gives
@@ -2536,8 +2641,8 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
         }
 
         wchar_t lpszFilter[] = L"/filter";
-        if ((wcslen(I18N::Game::Filter) > 0 && wcsncmp(Text, I18N::Game::Filter, wcslen(I18N::Game::Filter)) == 0)
-            || (wcsncmp(Text, lpszFilter, wcslen(lpszFilter)) == 0))
+        if ((wcslen(I18N::Game::Filter) > 0 && wcsncmp(Text, I18N::Game::Filter, wcslen(I18N::Game::Filter)) == 0) ||
+            (wcsncmp(Text, lpszFilter, wcslen(lpszFilter)) == 0))
         {
             g_pChatListBox->SetFilterText(Text);
         }
@@ -2597,12 +2702,12 @@ bool CheckCommand(wchar_t* Text, bool bMacroText)
     return false;
 }
 
-//bool IsWebzenCharacter()
+// bool IsWebzenCharacter()
 //{
-//    const std::wstring character_name = std::wstring(Hero->ID);
+//     const std::wstring character_name = std::wstring(Hero->ID);
 //
-//    return character_name.find(L"webzen") >= 0;
-//}
+//     return character_name.find(L"webzen") >= 0;
+// }
 
 bool FindText(const wchar_t* Text, const wchar_t* Token, bool First)
 {
@@ -2616,10 +2721,9 @@ bool FindTextABS(const wchar_t* Text, const wchar_t* Token, bool First)
 
 void SetActionClass(CHARACTER* c, OBJECT* o, int Action, int ActionType)
 {
-    if ((o->CurrentAction >= PLAYER_STOP_MALE && o->CurrentAction <= PLAYER_STOP_RIDE_WEAPON)
-        || o->CurrentAction == PLAYER_STOP_TWO_HAND_SWORD_TWO
-        || o->CurrentAction == PLAYER_RAGE_UNI_STOP_ONE_RIGHT
-        || o->CurrentAction == PLAYER_STOP_RAGEFIGHTER)
+    if ((o->CurrentAction >= PLAYER_STOP_MALE && o->CurrentAction <= PLAYER_STOP_RIDE_WEAPON) ||
+        o->CurrentAction == PLAYER_STOP_TWO_HAND_SWORD_TWO || o->CurrentAction == PLAYER_RAGE_UNI_STOP_ONE_RIGHT ||
+        o->CurrentAction == PLAYER_STOP_RAGEFIGHTER)
     {
         if (!gCharacterManager.IsFemale(c->Class) || (Action >= PLAYER_RESPECT1 && Action <= PLAYER_RUSH1))
             SetAction(o, Action);
@@ -2629,10 +2733,7 @@ void SetActionClass(CHARACTER* c, OBJECT* o, int Action, int ActionType)
     }
 }
 
-
-
 bool EnableFastInput = false;
-
 
 bool SkillKeyPush(int Skill)
 {
@@ -2658,7 +2759,8 @@ void Attack(CHARACTER* c)
         return;
     }
 
-    if (g_isCharacterBuff((&c->Object), eDeBuff_Stun) || g_isCharacterBuff((&c->Object), eDeBuff_Sleep) || g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
+    if (g_isCharacterBuff((&c->Object), eDeBuff_Stun) || g_isCharacterBuff((&c->Object), eDeBuff_Sleep) ||
+        g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
     {
         return;
     }
@@ -2679,6 +2781,14 @@ void Attack(CHARACTER* c)
     auto Skill = CharacterAttribute->Skill[Hero->CurrentSkill];
     float Distance = gSkillManager.GetSkillDistance(Skill, c);
 
+    static int s_latchedMonsterKey = -1;
+
+    if (MouseLButtonPush || Hero->SafeZone || MUHelper::g_MuHelper.IsActive() || EnableFastInput)
+    {
+        s_latchedMonsterKey = -1;
+    }
+
+    bool latchedAutoAttack = false;
     if (!EnableFastInput)
     {
         if (MouseRButtonPress != 0)
@@ -2699,12 +2809,27 @@ void Attack(CHARACTER* c)
         }
         else if ((MouseRButtonPush || MouseRButton) && !(MouseLButtonPush || MouseLButton) && !c->Movement)
         {
+            if (MouseRButtonPush)
+            {
+                if (SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT &&
+                    CharactersClient[SelectedCharacter].Object.Kind == KIND_MONSTER &&
+                    CharactersClient[SelectedCharacter].Dead == 0 && CharactersClient[SelectedCharacter].Object.Live)
+                {
+                    s_latchedMonsterKey = CharactersClient[SelectedCharacter].Key;
+                }
+                else
+                {
+                    s_latchedMonsterKey = -1;
+                }
+            }
             if (Skill == AT_SKILL_NOVA)
             {
-                if (o->Teleport != TELEPORT_END && o->Teleport != TELEPORT_NONE) return;
+                if (o->Teleport != TELEPORT_END && o->Teleport != TELEPORT_NONE)
+                    return;
                 int iReqEng = 0;
                 gSkillManager.GetSkillInformation_Energy(Skill, &iReqEng);
-                if (CharacterAttribute->Energy + CharacterAttribute->AddEnergy < iReqEng) return;
+                if (CharacterAttribute->Energy + CharacterAttribute->AddEnergy < iReqEng)
+                    return;
 
                 MouseRButtonPress = 1;
                 Hero->Object.m_bySkillCount = 0;
@@ -2714,10 +2839,30 @@ void Attack(CHARACTER* c)
             MouseRButtonPush = false;
             Success = true;
         }
+
+        if (!Success && s_latchedMonsterKey != -1 && !(MouseLButtonPush || MouseLButton) && !c->Movement)
+        {
+            const int latchedIdx = FindCharacterIndex(s_latchedMonsterKey);
+            if (latchedIdx >= 0 && latchedIdx < MAX_CHARACTERS_CLIENT && CharactersClient[latchedIdx].Object.Live &&
+                CharactersClient[latchedIdx].Dead == 0 && CharactersClient[latchedIdx].Object.Kind == KIND_MONSTER)
+            {
+                if (SelectedCharacter == -1)
+                {
+                    SelectedCharacter = latchedIdx;
+                }
+                latchedAutoAttack = true;
+            }
+            else
+            {
+                s_latchedMonsterKey = -1;
+                Attacking = -1;
+            }
+        }
+
         GameLogic::Combat::SkillAim::AutoAttackState autoAttack;
-        autoAttack.optionOn = g_pOption->IsAutoAttack();
-        autoAttack.mapAllowsIt = gMapManager.WorldActive != WD_6STADIUM && !gMapManager.InChaosCastle();
-        autoAttack.afterSkillCast = Attacking == 2;
+        autoAttack.optionOn = g_pOption->IsAutoAttack() || latchedAutoAttack;
+        autoAttack.mapAllowsIt = !gMapManager.InChaosCastle();
+        autoAttack.afterSkillCast = (Attacking == 2) || latchedAutoAttack;
         autoAttack.hasSelection = SelectedCharacter != -1;
         autoAttack.selectionAttackable = autoAttack.hasSelection && CheckAttack();
         autoAttack.skill = Skill;
@@ -2768,15 +2913,19 @@ void Attack(CHARACTER* c)
     }
 
     GameLogic::Combat::ExecuteSkill(c, Skill, Distance);
+    if (Attacking == -1)
+    {
+        s_latchedMonsterKey = -1;
+    }
 }
-
 
 BOOL g_bWhileMovingZone = FALSE;
 DWORD g_dwLatestZoneMoving = 0;
 
 void CheckGate()
 {
-    if ((g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true)) || (gMapManager.IsCursedTemple() && g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, false)))
+    if ((g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, true)) ||
+        (gMapManager.IsCursedTemple() && g_pMyInventory->IsItem(ITEM_CURSED_CASTLE_WATER, false)))
     {
         return;
     }
@@ -2786,8 +2935,8 @@ void CheckGate()
         GATE_ATTRIBUTE* gs = &GateAttribute[i];
         if (gs->Flag == 1 && gs->Map == gMapManager.WorldActive)
         {
-            if ((Hero->PositionX) >= gs->x1 && (Hero->PositionY) >= gs->y1 &&
-                (Hero->PositionX) <= gs->x2 && (Hero->PositionY) <= gs->y2)
+            if ((Hero->PositionX) >= gs->x1 && (Hero->PositionY) >= gs->y1 && (Hero->PositionX) <= gs->x2 &&
+                (Hero->PositionY) <= gs->y2)
             {
                 GATE_ATTRIBUTE* gt = &GateAttribute[gs->Target];
                 if ((LoadingWorld) == 0 && Hero->JumpTime == 0)
@@ -2795,8 +2944,9 @@ void CheckGate()
                     bool Success = false;
                     int Level;
 
-                    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD
-                        || gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
+                    if (gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK ||
+                        gCharacterManager.GetBaseClass(Hero->Class) == CLASS_DARK_LORD ||
+                        gCharacterManager.GetBaseClass(Hero->Class) == CLASS_RAGEFIGHTER)
                         Level = gs->Level * 2 / 3;
                     else
                         Level = gs->Level;
@@ -2815,13 +2965,15 @@ void CheckGate()
                         if (((i >= 45 && i <= 49) || (i >= 55 && i <= 56)) &&
                             (helperType >= ITEM_HORN_OF_UNIRIA && helperType <= ITEM_HORN_OF_DINORANT))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotGoToAtlansWhileRidingAUnicorn, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            g_pSystemLogBox->AddText(I18N::Game::YouCannotGoToAtlansWhileRidingAUnicorn,
+                                                     mu::ui::window::TYPE_ERROR_MESSAGE);
                         }
                         else if ((62 <= i && i <= 65) && !GameLogic::Items::HasFlightEquipment(
                                                              CharacterMachine->GetEffectiveEquipment(EQUIPMENT_HELPER),
                                                              CharacterMachine->GetEffectiveEquipment(EQUIPMENT_WING)))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCanEnterIcarusOnlyWithWingsDinorantFenrirr, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            g_pSystemLogBox->AddText(I18N::Game::YouCanEnterIcarusOnlyWithWingsDinorantFenrirr,
+                                                     mu::ui::window::TYPE_ERROR_MESSAGE);
 
                             if (CharacterAttribute->Level < Level)
                             {
@@ -2831,9 +2983,11 @@ void CheckGate()
                             }
                         }
 
-                        else if ((62 <= i && i <= 65) && (CharacterMachine->Equipment[EQUIPMENT_HELPER].Type == ITEM_HORN_OF_UNIRIA))
+                        else if ((62 <= i && i <= 65) &&
+                                 (CharacterMachine->Equipment[EQUIPMENT_HELPER].Type == ITEM_HORN_OF_UNIRIA))
                         {
-                            g_pSystemLogBox->AddText(I18N::Game::YouCannotWarpWhileRidingOnAUnicorn, mu::ui::window::TYPE_ERROR_MESSAGE);
+                            g_pSystemLogBox->AddText(I18N::Game::YouCannotWarpWhileRidingOnAUnicorn,
+                                                     mu::ui::window::TYPE_ERROR_MESSAGE);
                         }
                         else if (CharacterAttribute->Level < Level)
                         {
@@ -2879,7 +3033,8 @@ void CheckGate()
                                 SelectedOperate = -1;
                                 Attacking = -1;
 
-                                if ((gs->Map == WD_0LORENCIA && gt->Map == WD_30BATTLECASTLE) || (gs->Map == WD_30BATTLECASTLE && gt->Map == WD_0LORENCIA))
+                                if ((gs->Map == WD_0LORENCIA && gt->Map == WD_30BATTLECASTLE) ||
+                                    (gs->Map == WD_30BATTLECASTLE && gt->Map == WD_0LORENCIA))
                                 {
                                     g_dwLatestZoneMoving = GetTickCount();
                                     g_bWhileMovingZone = FALSE;
@@ -2904,39 +3059,38 @@ void MoveEffect(OBJECT* o, int iIndex);
 
 namespace
 {
-    // While the hero slides to a server-set position (the basic weapon skills reposition the
-    // hero on every cast), MoveHero would freeze all input until the slide ended, which capped
-    // those skills' auto-attack cadence below the player's attack speed (issue #350). Keep the
-    // auto-attack re-cast running through the slide; the slide still animates smoothly and only
-    // manual move/click input stays suppressed. Returns true when the hero is mid-slide, in
-    // which case MoveHero should stop after this.
-    bool HandleHeroPositionSlide(CHARACTER* c)
+// While the hero slides to a server-set position (the basic weapon skills reposition the
+// hero on every cast), MoveHero would freeze all input until the slide ended, which capped
+// those skills' auto-attack cadence below the player's attack speed (issue #350). Keep the
+// auto-attack re-cast running through the slide; the slide still animates smoothly and only
+// manual move/click input stays suppressed. Returns true when the hero is mid-slide, in
+// which case MoveHero should stop after this.
+bool HandleHeroPositionSlide(CHARACTER* c)
+{
+    if (c->JumpTime <= 0)
     {
-        if (c->JumpTime <= 0)
-        {
-            return false;
-        }
-
-        if (g_pOption->IsAutoAttack() && Attacking != -1 && SelectedCharacter != -1)
-        {
-            Attack(Hero);
-        }
-        return true;
+        return false;
     }
+
+    if (g_pOption->IsAutoAttack() && Attacking != -1 && SelectedCharacter != -1)
+    {
+        Attack(Hero);
+    }
+    return true;
 }
+} // namespace
 
 namespace
 {
 void FillAddFriendName()
 {
-    if (MouseRButtonPush && !::IsStrifeMap(gMapManager.WorldActive) &&
-        SelectedCharacter >= 0 && SelectedCharacter < MAX_CHARACTERS_CLIENT)
+    if (MouseRButtonPush && !::IsStrifeMap(gMapManager.WorldActive) && SelectedCharacter >= 0 &&
+        SelectedCharacter < MAX_CHARACTERS_CLIENT)
     {
         g_pWindowMgr->Dialogs().SetAddFriendName(CharactersClient[SelectedCharacter].ID);
     }
-
 }
-}
+} // namespace
 
 namespace
 {
@@ -3037,9 +3191,7 @@ void MoveHero()
         return;
     }
 
-    if (c->Dead > 0
-        || g_isCharacterBuff(o, eDeBuff_Stun)
-        || g_isCharacterBuff(o, eDeBuff_Sleep))
+    if (c->Dead > 0 || g_isCharacterBuff(o, eDeBuff_Stun) || g_isCharacterBuff(o, eDeBuff_Sleep))
     {
         return;
     }
@@ -3072,9 +3224,8 @@ void MoveHero()
     int Angle;
     bool bLookAtMouse = true;
 
-    if (g_isCharacterBuff(o, eDeBuff_Stun)
-        || g_isCharacterBuff(o, eDeBuff_Sleep)
-        || o->CurrentAction == PLAYER_SKILL_GIANTSWING)
+    if (g_isCharacterBuff(o, eDeBuff_Stun) || g_isCharacterBuff(o, eDeBuff_Sleep) ||
+        o->CurrentAction == PLAYER_SKILL_GIANTSWING)
     {
         Angle = (int)Hero->Object.Angle[2];
         bLookAtMouse = false;
@@ -3085,23 +3236,23 @@ void MoveHero()
         // by the active camera's yaw. The legacy hardcoded -45 was DefaultCamera's default
         // yaw value (DefaultCamera.cpp:260), which silently broke for OrbitalCamera and
         // for any rotated DefaultCamera state.
-        Angle = (int)(Hero->Object.Angle[2] + CreateAngle((float)HeroX, (float)HeroY, (float)MouseX, (float)MouseY) + g_Camera.Angle[2]) + 360;
+        Angle = (int)(Hero->Object.Angle[2] + CreateAngle((float)HeroX, (float)HeroY, (float)MouseX, (float)MouseY) +
+                      g_Camera.Angle[2]) +
+                360;
         Angle %= 360;
-        if (Angle < 120) Angle = 120;
-        if (Angle > 240) Angle = 240;
+        if (Angle < 120)
+            Angle = 120;
+        if (Angle > 240)
+            Angle = 240;
         Angle += 180;
         Angle %= 360;
     }
 
     Hero->Object.HeadTargetAngle[2] = 0.f;
 
-    if ((
-        g_pOption->IsAutoAttack()
-        && Attacking != -1
-        && gMapManager.WorldActive != WD_6STADIUM
-        && gMapManager.InChaosCastle() == false)
-        || o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE
-        || o->CurrentAction == PLAYER_SKILL_GIANTSWING)
+    if ((g_pOption->IsAutoAttack() && Attacking != -1 && gMapManager.WorldActive != WD_6STADIUM &&
+         gMapManager.InChaosCastle() == false) ||
+        o->CurrentAction == PLAYER_ATTACK_SKILL_FURY_STRIKE || o->CurrentAction == PLAYER_SKILL_GIANTSWING)
     {
         bLookAtMouse = false;
     }
@@ -3145,11 +3296,10 @@ void MoveHero()
 
                 if (c->MovementType == MOVEMENT_OPERATE)
                     Action(c, o, false);
+                else if (!CheckArrow() && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF)
+                    SetPlayerStop(Hero);
                 else
-                    if (!CheckArrow() && gCharacterManager.GetBaseClass(Hero->Class) == CLASS_ELF)
-                        SetPlayerStop(Hero);
-                    else
-                        Action(c, o, false);
+                    Action(c, o, false);
             }
             else
             {
@@ -3203,11 +3353,8 @@ void MoveHero()
                     Success = true;
                 }
 
-                if ((
-                    g_pOption->IsAutoAttack()
-                    && gMapManager.WorldActive != WD_6STADIUM
-                    && gMapManager.InChaosCastle() == false)
-                    && (Attacking == 1 && SelectedCharacter != -1))
+                if ((g_pOption->IsAutoAttack() && gMapManager.InChaosCastle() == false) &&
+                    (Attacking == 1 && SelectedCharacter != -1))
                 {
                     Success = true;
                 }
@@ -3272,7 +3419,8 @@ void MoveHero()
             if (!pPickedItem && RightType == -1 &&
                 (GameLogic::Items::IsSwordAxeMaceOrGloveType(LeftType) || GameLogic::Items::IsStaffType(LeftType)))
             {
-                if (g_pMyInventory->IsEquipable(EQUIPMENT_WEAPON_LEFT, &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]))
+                if (g_pMyInventory->IsEquipable(EQUIPMENT_WEAPON_LEFT,
+                                                &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT]))
                 {
                     memcpy(&PickItem, &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT], sizeof(ITEM));
                     CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT].Type = -1;
@@ -3281,7 +3429,8 @@ void MoveHero()
                     SrcInventory = Inventory;
                     SrcInventoryIndex = EQUIPMENT_WEAPON_LEFT;
                     DstInventoryIndex = EQUIPMENT_WEAPON_RIGHT;
-                    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, SrcInventoryIndex, &PickItem, STORAGE_TYPE::INVENTORY, DstInventoryIndex);
+                    SendRequestEquipmentItem(STORAGE_TYPE::INVENTORY, SrcInventoryIndex, &PickItem,
+                                             STORAGE_TYPE::INVENTORY, DstInventoryIndex);
                 }
             }
             MouseUpdateTime = 0;
@@ -3295,7 +3444,8 @@ void MoveHero()
             if (Success)
             {
 #ifdef SEND_POSITION_TO_SERVER
-                if (c->Movement && c->MovementType == MOVEMENT_MOVE && gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
+                if (c->Movement && c->MovementType == MOVEMENT_MOVE &&
+                    gCharacterManager.GetBaseClass(c->Class) == CLASS_ELF)
                 {
                     if (gCharacterManager.GetEquipedBowType(CharacterMachine->Equipment) != BOWTYPE_NONE)
                     {
@@ -3325,7 +3475,8 @@ void MoveHero()
                         }
                         else
                         {
-                            if ((gCharacterManager.GetEquipedBowType() != BOWTYPE_NONE) || (c->MonsterIndex == MONSTER_THUNDER_LICH))
+                            if ((gCharacterManager.GetEquipedBowType() != BOWTYPE_NONE) ||
+                                (c->MonsterIndex == MONSTER_THUNDER_LICH))
                             {
                                 if (CheckArrow() == false)
                                 {
@@ -3361,10 +3512,8 @@ void MoveHero()
                             Action(c, o, true);
                     }
             }
-            else if (SelectedNpc != -1
-                && !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-                && !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE)
-                )
+            else if (SelectedNpc != -1 && !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
+                     !g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_STORAGE))
             {
                 // Talking to an NPC opens a window (dialogue/quest/shop). The physical button is
                 // usually still held at this point, and the held button keeps re-entering this
@@ -3440,14 +3589,12 @@ void MoveHero()
                     TargetX = (BYTE)(CollisionPosition[0] / TERRAIN_SCALE);
                     TargetY = (BYTE)(CollisionPosition[1] / TERRAIN_SCALE);
                     int Wall;
-                    //if(CharacterMachine->Equipment[EQUIPMENT_WING].Type!=-1)
+                    // if(CharacterMachine->Equipment[EQUIPMENT_WING].Type!=-1)
                     //	Wall = TW_NOMOVE;
-                    //else
+                    // else
                     Wall = TW_NOGROUND;
                     WORD CurrAtt = TerrainWall[TargetY * 256 + TargetX];
-                    if (CurrAtt >= Wall && (CurrAtt & TW_ACTION) != TW_ACTION
-                        && (CurrAtt & TW_HEIGHT) != TW_HEIGHT
-                        )
+                    if (CurrAtt >= Wall && (CurrAtt & TW_ACTION) != TW_ACTION && (CurrAtt & TW_HEIGHT) != TW_HEIGHT)
                         DontMove = true;
                     else
                         DontMove = false;
@@ -3470,7 +3617,8 @@ void MoveHero()
                             int iTerrainIndex = TERRAIN_INDEX((int)SelectXF, (int)SelectYF);
                             if ((TerrainWall[iTerrainIndex] & TW_NOMOVE) != TW_NOMOVE)
                             {
-                                CreateEffect(MODEL_MOVE_TARGETPOSITION_EFFECT, vPos, pHeroObj->Angle, vLight, 0, pHeroObj, -1, 0, 0, 0, 0.6f);
+                                CreateEffect(MODEL_MOVE_TARGETPOSITION_EFFECT, vPos, pHeroObj->Angle, vLight, 0,
+                                             pHeroObj, -1, 0, 0, 0, 0.6f);
                             }
                         }
                         else
@@ -3487,22 +3635,22 @@ void MoveHero()
 
     Attack(Hero);
 
-    int Index = ((int)Hero->Object.Position[1] / (int)TERRAIN_SCALE) * 256 + ((int)Hero->Object.Position[0] / (int)TERRAIN_SCALE);
-    if (Index < 0) Index = 0;
-    else if (Index > 65535) Index = 65535;
+    int Index = ((int)Hero->Object.Position[1] / (int)TERRAIN_SCALE) * 256 +
+                ((int)Hero->Object.Position[0] / (int)TERRAIN_SCALE);
+    if (Index < 0)
+        Index = 0;
+    else if (Index > 65535)
+        Index = 65535;
     HeroTile = TerrainMappingLayer1[Index];
 }
-
 
 // The battle master's guild skill: Shift swaps it in for the current skill while the kill
 // count allows it, and releasing Shift restores what was selected before. Lived in
 // UIGuildInfo.cpp until that widget was retired; its only caller is just below.
 static void UseBattleMasterSkill(void)
 {
-    if (!(Hero->EtcPart == PARTS_ATTACK_TEAM_MARK
-        || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2
-        || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3
-        || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK))
+    if (!(Hero->EtcPart == PARTS_ATTACK_TEAM_MARK || Hero->EtcPart == PARTS_ATTACK_TEAM_MARK2 ||
+          Hero->EtcPart == PARTS_ATTACK_TEAM_MARK3 || Hero->EtcPart == PARTS_DEFENSE_TEAM_MARK))
     {
         return;
     }
@@ -3551,9 +3699,9 @@ int FindHotKey(int Skill)
     return SkillIndex;
 }
 
-extern int   CheckX;
-extern int   CheckY;
-extern int   CheckSkill;
+extern int CheckX;
+extern int CheckY;
+extern int CheckSkill;
 
 void SendMacroChat(wchar_t* Text)
 {
@@ -3566,14 +3714,14 @@ void SendMacroChat(wchar_t* Text)
             UI::Chat::CheckChatText(Text);
         }
 
-        //if (CheckAbuseFilter(Text))
+        // if (CheckAbuseFilter(Text))
         //{
-        //    SendChat(I18N::Game::PwnedByTheFilter);
-        //}
-        //else
+        //     SendChat(I18N::Game::PwnedByTheFilter);
+        // }
+        // else
         //{
-        //    SendChat(Text);
-        //}
+        //     SendChat(Text);
+        // }
 
         SocketClient->ToGameServer()->SendPublicChatMessage(MU_C16(Hero->ID), MU_C16(Text));
 
@@ -3622,9 +3770,11 @@ void MoveInterface()
         int x, y, Width, Height;
         if (g_iChatInputType == 0)
         {
-            Width = 190; Height = 29; x = 186; y = 415;
-            if (MouseX >= x && MouseX < x + Width && MouseY >=
-                y && MouseY < y + Height)
+            Width = 190;
+            Height = 29;
+            x = 186;
+            y = 415;
+            if (MouseX >= x && MouseX < x + Width && MouseY >= y && MouseY < y + Height)
             {
                 if (MouseLButtonPush)
                 {
@@ -3635,7 +3785,10 @@ void MoveInterface()
                     PlayBuffer(SOUND_CLICK01);
                 }
             }
-            Width = 58; Height = 29; x = 186 + 190; y = 415;
+            Width = 58;
+            Height = 29;
+            x = 186 + 190;
+            y = 415;
             if (MouseX >= x && MouseX < x + Width && MouseY >= y && MouseY < y + Height)
             {
                 if (MouseLButtonPush)
@@ -3648,7 +3801,10 @@ void MoveInterface()
                 }
             }
         }
-        Width = 20; Height = 29; x = 186 + 190 + 58; y = 415;
+        Width = 20;
+        Height = 29;
+        x = 186 + 190 + 58;
+        y = 415;
         if (MouseX >= x && MouseX < x + Width && MouseY >= y && MouseY < y + Height)
         {
             if (MouseLButtonPush)
@@ -3668,8 +3824,7 @@ void MoveInterface()
 
 bool IsCanBCSkill(int Type)
 {
-    if (Type == 44 || Type == 45 || Type == 46 || Type == 57 || Type == 73 || Type == 74
-        || Type == AT_SKILL_OCCUPY)
+    if (Type == 44 || Type == 45 || Type == 46 || Type == 57 || Type == 73 || Type == 74 || Type == AT_SKILL_OCCUPY)
     {
         if (!gMapManager.InBattleCastle() || !battleCastle::IsBattleCastleStart())
         {
@@ -3683,8 +3838,9 @@ bool IsCanBCSkill(int Type)
 bool CheckSkillUseCondition(OBJECT* o, int Type)
 {
 #ifdef LEM_FIX_USER_LOGOUT_SKILL_ENABLE
-    if (g_bExit)		return false;
-#endif	// LEM_FIX_USER_LOGOUT_SKILL_ENABLE [lem_2010.8.18]
+    if (g_bExit)
+        return false;
+#endif // LEM_FIX_USER_LOGOUT_SKILL_ENABLE [lem_2010.8.18]
     if (IsCanBCSkill(Type) == false)
     {
         return false;
@@ -3713,12 +3869,14 @@ void GetTime(DWORD time, std::wstring& timeText, bool isSecond)
 
         if (day != 0)
         {
-            mu_swprintf(buff, L"%d %ls %d %ls %d %ls %d %ls", day, I18N::Game::Day, oClock, I18N::Game::Hour, minutes, I18N::Game::Minute, second, I18N::Game::Second);
+            mu_swprintf(buff, L"%d %ls %d %ls %d %ls %d %ls", day, I18N::Game::Day, oClock, I18N::Game::Hour, minutes,
+                        I18N::Game::Minute, second, I18N::Game::Second);
             timeText = buff;
         }
         else if (day == 0 && oClock != 0)
         {
-            mu_swprintf(buff, L"%d %ls %d %ls %d %ls", oClock, I18N::Game::Hour, minutes, I18N::Game::Minute, second, I18N::Game::Second);
+            mu_swprintf(buff, L"%d %ls %d %ls %d %ls", oClock, I18N::Game::Hour, minutes, I18N::Game::Minute, second,
+                        I18N::Game::Second);
             timeText = buff;
         }
         else if (day == 0 && oClock == 0 && minutes != 0)
@@ -3739,7 +3897,8 @@ void GetTime(DWORD time, std::wstring& timeText, bool isSecond)
 
         if (day != 0)
         {
-            mu_swprintf(buff, L"%d %ls %d %ls %d %ls", day, I18N::Game::Day, oClock, I18N::Game::Hour, minutes, I18N::Game::Minute);
+            mu_swprintf(buff, L"%d %ls %d %ls %d %ls", day, I18N::Game::Day, oClock, I18N::Game::Hour, minutes,
+                        I18N::Game::Minute);
             timeText = buff;
         }
         else if (day == 0 && oClock != 0)
@@ -3759,10 +3918,14 @@ void RenderBar(float x, float y, float Width, float Height, float Bar, bool Disa
 {
     if (clipping)
     {
-        if (x < 0) x = 0;
-        if (y < 0) y = 0;
-        if (x + Width + 4 > REFERENCE_WIDTH) x = REFERENCE_WIDTH - (Width + 1 + 4);
-        if (y + Height + 4 > REFERENCE_HEIGHT - 47) y = REFERENCE_HEIGHT - 47 - (Height + 1 + 4);
+        if (x < 0)
+            x = 0;
+        if (y < 0)
+            y = 0;
+        if (x + Width + 4 > REFERENCE_WIDTH)
+            x = REFERENCE_WIDTH - (Width + 1 + 4);
+        if (y + Height + 4 > REFERENCE_HEIGHT - 47)
+            y = REFERENCE_HEIGHT - 47 - (Height + 1 + 4);
     }
 
     EnableAlphaTest();
@@ -3820,7 +3983,7 @@ void RenderInterface(bool Render)
         battleCastle::RenderBuildTimes();
     }
 
-    g_pUIMapName->Render();		// rozy
+    g_pUIMapName->Render(); // rozy
 
     if (!overlaysRecorded)
         M39Kanturu3rd::RenderKanturu3rdinterface();
@@ -3848,7 +4011,7 @@ void RenderOutSides()
         RenderBitmapUV(BITMAP_CHROME + 3, 0.f, 0.f, (float)REFERENCE_WIDTH,
                        UI::Scaling::ScreenOverlayFullHeight(WindowWidth, WindowHeight), fWindX, 0.f, 3.f, 2.f);
     }
-#endif	// ASG_ADD_MAP_KARUTAN
+#endif // ASG_ADD_MAP_KARUTAN
     else if (WD_34CRYWOLF_1ST == gMapManager.WorldActive)
     {
         if (ashies == true)
@@ -3870,7 +4033,6 @@ void RenderOutSides()
         battleCastle::RenderBaseSmoke();
     }
     TheMapProcess().RenderFrontSideVisual();
-
 }
 
 void MoveBattleSoccerGoalEffect()
@@ -3931,21 +4093,23 @@ void MoveBattleSoccerEffect(CHARACTER* c)
 
 void RenderPartyHP()
 {
-    if (PartyNumber <= 0) return;
+    if (PartyNumber <= 0)
+        return;
 
-    float   Width = 38.f;
-    wchar_t    Text[100];
+    float Width = 38.f;
+    wchar_t Text[100];
 
     for (int j = 0; j < PartyNumber; ++j)
     {
         PARTY_t* p = &Party[j];
 
-        if (p->index <= -1) continue;
+        if (p->index <= -1)
+            continue;
 
         const CHARACTER* c = &CharactersClient[p->index];
         const OBJECT* o = &c->Object;
-        vec3_t      Position;
-        int         ScreenX, ScreenY;
+        vec3_t Position;
+        int ScreenX, ScreenY;
 
         Vector(o->Position[0], o->Position[1], o->Position[2] + o->BoundingBoxMax[2] + 100.f, Position);
         CameraProjection::WorldToScreen(g_Camera, Position, &ScreenX, &ScreenY);
@@ -3960,25 +4124,23 @@ void RenderPartyHP()
 
         EnableAlphaTest();
         RenderColorQuadARGB(static_cast<float>(ScreenX + 1), static_cast<float>(ScreenY + 1), Width + 4.f, 5.f,
-            0x80000000u);
+                            0x80000000u);
 
         EnableAlphaBlend();
         RenderColorQuadARGB(static_cast<float>(ScreenX), static_cast<float>(ScreenY), Width + 4.f, 5.f, 0xFF330000u);
-        RenderColorQuadARGB(static_cast<float>(ScreenX + 2), static_cast<float>(ScreenY + 2), Width, 1.f,
-            0xFF320A00u);
+        RenderColorQuadARGB(static_cast<float>(ScreenX + 2), static_cast<float>(ScreenY + 2), Width, 1.f, 0xFF320A00u);
 
         int stepHP = std::min<int>(10, p->stepHP);
 
         for (int k = 0; k < stepHP; ++k)
         {
             RenderColorQuadARGB(static_cast<float>(ScreenX + 2 + (k * 4)), static_cast<float>(ScreenY + 2), 3.f, 2.f,
-                0xFFFA0A00u);
+                                0xFFFA0A00u);
         }
         DisableAlphaBlend();
     }
     DisableAlphaBlend();
 }
-
 
 bool MacroCooldownFraction(float& fraction)
 {
@@ -4006,8 +4168,10 @@ void RenderCursor()
     float u = 0.f;
     float v = 0.f;
     int Frame = (int)(WorldTime * 0.01f) % 6;
-    if (Frame == 1 || Frame == 3 || Frame == 5) u = 0.5f;
-    if (Frame == 2 || Frame == 3 || Frame == 4) v = 0.5f;
+    if (Frame == 1 || Frame == 3 || Frame == 5)
+        u = 0.5f;
+    if (Frame == 2 || Frame == 3 || Frame == 4)
+        v = 0.5f;
     if (g_iKeyPadEnable || ErrorMessage)
     {
         RenderBitmap(BITMAP_CURSOR, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
@@ -4032,13 +4196,12 @@ void RenderCursor()
         if ((gMapManager.WorldActive == WD_0LORENCIA && Operates[SelectedOperate].Owner->Type == MODEL_POSE_BOX) ||
             (gMapManager.WorldActive == WD_1DUNGEON && Operates[SelectedOperate].Owner->Type == 60) ||
             (gMapManager.WorldActive == WD_2DEVIAS && Operates[SelectedOperate].Owner->Type == 91) ||
-            (gMapManager.WorldActive == WD_3NORIA && Operates[SelectedOperate].Owner->Type == 38)
-            )
+            (gMapManager.WorldActive == WD_3NORIA && Operates[SelectedOperate].Owner->Type == 38))
             RenderBitmap(BITMAP_CURSOR + 6, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
         else
             RenderBitmap(BITMAP_CURSOR + 7, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
     }
-    else if ((!Hero->SafeZone/*||EnableEdit*/) && SelectedCharacter != -1)
+    else if ((!Hero->SafeZone /*||EnableEdit*/) && SelectedCharacter != -1)
     {
         if (CheckAttack() && !MouseOnWindow)
         {
@@ -4069,11 +4232,11 @@ void RenderCursor()
             RenderBitmap(BITMAP_CURSOR + 1, (float)MouseX - 2.f, (float)MouseY - 2.f, 24.f, 24.f);
         }
     }
-    else if (((g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY) || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY_EXT))
-        && g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON)
-        || (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP)
-            && g_pNPCShop->GetShopState() == mu::ui::window::CNPCShop::SHOP_STATE_REPAIR)
-        )
+    else if (((g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY) ||
+               g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_INVENTORY_EXT)) &&
+              g_pMyInventory->GetRepairMode() == SEASON3B::REPAIR_MODE_ON) ||
+             (g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_NPCSHOP) &&
+              g_pNPCShop->GetShopState() == mu::ui::window::CNPCShop::SHOP_STATE_REPAIR))
     {
         if (MouseLButton == false)
         {
@@ -4135,8 +4298,6 @@ void ForwardSelectModel()
     }
 }
 
-
-
 int TotalPacketSize = 0;
 int OldTime = timeGetTime();
 extern int MixItemValue;
@@ -4155,7 +4316,7 @@ void RenderDebugWindow()
     }
 
 #ifdef ENABLE_EDIT
-    wchar_t Text[256] {};
+    wchar_t Text[256]{};
     if (EditFlag == EDIT_MAPPING)
     {
         int sx = REFERENCE_WIDTH - 30;
@@ -4184,16 +4345,15 @@ void RenderDebugWindow()
             g_pRenderText->RenderText(REFERENCE_WIDTH - 64, i * 10, ColorTable[i]);
         }
     }
-#endif //ENABLE_EDIT
+#endif // ENABLE_EDIT
 }
-
 
 bool IsGMCharacter()
 {
-    if ((Hero->Object.Kind == KIND_PLAYER && Hero->Object.Type == MODEL_PLAYER && Hero->Object.SubType == MODEL_GM_CHARACTER)
-        || (g_isCharacterBuff((&Hero->Object), eBuff_GMEffect))
-        || (Hero->CtlCode & CTLCODE_08OPERATOR)
-        || (Hero->CtlCode & CTLCODE_20OPERATOR))
+    if ((Hero->Object.Kind == KIND_PLAYER && Hero->Object.Type == MODEL_PLAYER &&
+         Hero->Object.SubType == MODEL_GM_CHARACTER) ||
+        (g_isCharacterBuff((&Hero->Object), eBuff_GMEffect)) || (Hero->CtlCode & CTLCODE_08OPERATOR) ||
+        (Hero->CtlCode & CTLCODE_20OPERATOR))
     {
         return true;
     }

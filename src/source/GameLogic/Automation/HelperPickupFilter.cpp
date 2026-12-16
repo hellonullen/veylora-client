@@ -19,7 +19,11 @@ bool ShouldPickUpHelperItem(const MUHelper::ConfigData& config, ITEM* item)
         return false;
     }
 
-    if ((config.bPickZen && IsMoneyItem(item)) || (config.bPickJewel && GameLogic::Items::IsJewelItem(item)) ||
+    const bool isEventTicketMaterial = item->Type == ITEM_DEVILS_EYE || item->Type == ITEM_DEVILS_KEY ||
+                                       item->Type == (ITEM_HELPER + 16) || item->Type == (ITEM_HELPER + 17) ||
+                                       item->Type == ITEM_BOX_OF_LUCK;
+    if ((config.bPickZen && IsMoneyItem(item)) ||
+        (config.bPickJewel && !isEventTicketMaterial && GameLogic::Items::IsJewelItem(item)) ||
         (config.bPickAncient && IsAncientItem(item)) || (config.bPickExcellent && IsExcellentItem(item)) ||
         (config.iPickSocketMinimum > 0 && item->SocketCount >= config.iPickSocketMinimum))
     {

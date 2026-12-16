@@ -11,11 +11,15 @@
         "pl": "Jabłko",
         "pt": "Maçã"
       },
-      "tags": ["healingPotion"],
+      "tags": [
+        "healingPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -34,11 +38,15 @@
         "pl": "Mała mikstura leczenia",
         "pt": "Pequena poção de cura"
       },
-      "tags": ["healingPotion"],
+      "tags": [
+        "healingPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -57,11 +65,15 @@
         "pl": "Mikstura leczenia",
         "pt": "Poção de cura"
       },
-      "tags": ["healingPotion"],
+      "tags": [
+        "healingPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -80,11 +92,15 @@
         "pl": "Duża mikstura leczenia",
         "pt": "Grande poção de cura"
       },
-      "tags": ["healingPotion"],
+      "tags": [
+        "healingPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -104,11 +120,15 @@
         "pl": "Mała mikstura many",
         "pt": "Pequena poção de mana"
       },
-      "tags": ["manaPotion"],
+      "tags": [
+        "manaPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -127,11 +147,15 @@
         "pl": "Mikstura many",
         "pt": "Poção de mana"
       },
-      "tags": ["manaPotion"],
+      "tags": [
+        "manaPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -150,11 +174,15 @@
         "pl": "Duża mikstura many",
         "pt": "Grande poção de mana"
       },
-      "tags": ["manaPotion"],
+      "tags": [
+        "manaPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -189,7 +217,10 @@
             "zh-TW": "傷害+20% 效果增加"
           },
           "color": "darkRed",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -206,7 +237,10 @@
             "zh-TW": "持續時間 60 秒"
           },
           "color": "darkRed",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -223,7 +257,10 @@
             "zh-TW": "僅適用於城堡大門和雕像"
           },
           "color": "darkRed",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -240,7 +277,10 @@
             "zh-TW": "增加+8 AG恢復速度"
           },
           "color": "darkRed",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -257,7 +297,10 @@
             "zh-TW": "增加閃電和冰的抗性"
           },
           "color": "darkRed",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -274,7 +317,10 @@
             "zh-TW": "攻擊速度增加+20"
           },
           "color": "darkRed",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
       "nameLines": [
@@ -292,7 +338,10 @@
             "uk": "Зілля благословення",
             "zh-TW": "祝福藥水"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -308,10 +357,17 @@
             "uk": "Зілля душі",
             "zh-TW": "靈魂藥水"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 1,
       "sellValue": 30,
@@ -329,7 +385,9 @@
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -352,14 +410,28 @@
           "text": {
             "en": "{name}"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": "@oliveOfLove",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "white", "levels": [1, 1]}],
+      "groundLabels": [
+        {
+          "style": "white",
+          "levels": [
+            1,
+            1
+          ]
+        }
+      ],
       "width": 1,
       "height": 2,
       "level": 15,
@@ -390,7 +462,10 @@
             "uk": "Деформація до відповідної області через 3 секунд",
             "zh-TW": "3秒後扭曲到對應區域"
           },
-          "levels": [1, 8]
+          "levels": [
+            1,
+            8
+          ]
         }
       ],
       "width": 1,
@@ -423,7 +498,10 @@
             "uk": "Коли ти впустиш його на землю,",
             "zh-TW": "當你把它丟到地上時，"
           },
-          "levels": [7, 7]
+          "levels": [
+            7,
+            7
+          ]
         },
         {
           "text": {
@@ -439,7 +517,10 @@
             "uk": "[Rena/Zen/Jewel/Item]",
             "zh-TW": "[蕾娜/禪/寶石/物品]"
           },
-          "levels": [7, 7]
+          "levels": [
+            7,
+            7
+          ]
         },
         {
           "text": {
@@ -455,7 +536,10 @@
             "uk": "ви отримаєте один із зазначених вище предметів.",
             "zh-TW": "您將獲得上述物品之一。"
           },
-          "levels": [7, 7]
+          "levels": [
+            7,
+            7
+          ]
         },
         {
           "text": {
@@ -471,7 +555,10 @@
             "uk": "Безкоштовний вхід в Каліму",
             "zh-TW": "免費進入卡利馬"
           },
-          "levels": [14, 14]
+          "levels": [
+            14,
+            14
+          ]
         },
         {
           "text": {
@@ -487,11 +574,17 @@
             "uk": "Підвищити витривалість",
             "zh-TW": "增加耐力"
           },
-          "levels": [14, 14]
+          "levels": [
+            14,
+            14
+          ]
         },
         {
           "text": "@throwForZenOrItems",
-          "when": ["level!=7", "level!=14"]
+          "when": [
+            "level!=7",
+            "level!=14"
+          ]
         },
         {
           "text": "@cannotBeSold",
@@ -500,7 +593,10 @@
         {
           "text": "@cannotStoreInVault",
           "color": "red",
-          "levels": [13, 13]
+          "levels": [
+            13,
+            13
+          ]
         }
       ],
       "nameLines": [
@@ -508,7 +604,10 @@
           "text": {
             "en": "{name}"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -524,7 +623,10 @@
             "uk": "Зірка священного народження",
             "zh-TW": "神聖誕生之星"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -540,7 +642,10 @@
             "uk": "петарда",
             "zh-TW": "鞭炮"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -556,11 +661,17 @@
             "uk": "Серце кохання",
             "zh-TW": "愛的心"
           },
-          "levels": [3, 3]
+          "levels": [
+            3,
+            3
+          ]
         },
         {
           "text": "@oliveOfLove",
-          "levels": [4, 4]
+          "levels": [
+            4,
+            4
+          ]
         },
         {
           "text": {
@@ -576,7 +687,10 @@
             "uk": "Срібна медаль",
             "zh-TW": "銀牌"
           },
-          "levels": [5, 5]
+          "levels": [
+            5,
+            5
+          ]
         },
         {
           "text": {
@@ -592,7 +706,10 @@
             "uk": "Золота медаль",
             "zh-TW": "金牌"
           },
-          "levels": [6, 6]
+          "levels": [
+            6,
+            6
+          ]
         },
         {
           "text": {
@@ -608,7 +725,10 @@
             "uk": "Скринька Неба",
             "zh-TW": "天堂之盒"
           },
-          "levels": [7, 7]
+          "levels": [
+            7,
+            7
+          ]
         },
         {
           "text": {
@@ -624,7 +744,10 @@
             "uk": "Коробка Кундуна +1",
             "zh-TW": "昆頓之盒 +1"
           },
-          "levels": [8, 8]
+          "levels": [
+            8,
+            8
+          ]
         },
         {
           "text": {
@@ -640,7 +763,10 @@
             "uk": "Коробка Кундуна +2",
             "zh-TW": "昆頓之盒 +2"
           },
-          "levels": [9, 9]
+          "levels": [
+            9,
+            9
+          ]
         },
         {
           "text": {
@@ -656,7 +782,10 @@
             "uk": "Коробка Кундуна +3",
             "zh-TW": "昆頓之盒 +3"
           },
-          "levels": [10, 10]
+          "levels": [
+            10,
+            10
+          ]
         },
         {
           "text": {
@@ -672,7 +801,10 @@
             "uk": "Коробка Кундуна +4",
             "zh-TW": "昆頓之盒 +4"
           },
-          "levels": [11, 11]
+          "levels": [
+            11,
+            11
+          ]
         },
         {
           "text": {
@@ -688,7 +820,10 @@
             "uk": "Коробка Кундуна +5",
             "zh-TW": "昆頓之盒 +5"
           },
-          "levels": [12, 12]
+          "levels": [
+            12,
+            12
+          ]
         },
         {
           "text": {
@@ -704,7 +839,10 @@
             "uk": "Серце Темного Лорда",
             "zh-TW": "黑暗領主之心"
           },
-          "levels": [13, 13]
+          "levels": [
+            13,
+            13
+          ]
         },
         {
           "text": {
@@ -720,7 +858,10 @@
             "uk": "Синій мішечок на щастя",
             "zh-TW": "藍色福袋"
           },
-          "levels": [14, 14]
+          "levels": [
+            14,
+            14
+          ]
         },
         {
           "text": {
@@ -736,10 +877,45 @@
             "uk": "Червоний щасливчик",
             "zh-TW": "紅色福袋"
           },
-          "levels": [15, 15]
+          "levels": [
+            15,
+            15
+          ]
         }
       ],
-      "groundLabels": [{"style": "white", "levels": [1, 1]}, {"style": "white", "levels": [3, 3]}, {"style": "white", "levels": [5, 6]}, {"style": "white", "levels": [8, 12]}, {"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "white",
+          "levels": [
+            1,
+            1
+          ]
+        },
+        {
+          "style": "white",
+          "levels": [
+            3,
+            3
+          ]
+        },
+        {
+          "style": "white",
+          "levels": [
+            5,
+            6
+          ]
+        },
+        {
+          "style": "white",
+          "levels": [
+            8,
+            12
+          ]
+        },
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "sellable": false,
@@ -769,7 +945,10 @@
             "uk": "Ви можете зареєструватися, передавши його NPC",
             "zh-TW": "交給NPC即可註冊"
           },
-          "levels": [0, 1]
+          "levels": [
+            0,
+            1
+          ]
         }
       ],
       "nameLines": [
@@ -787,7 +966,10 @@
             "uk": "Дзен",
             "zh-TW": "禪"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -803,7 +985,10 @@
             "uk": "серце",
             "zh-TW": "心"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -819,10 +1004,17 @@
             "uk": "Подарунковий сертифікат на подію Chaos",
             "zh-TW": "混沌活動禮券"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         }
       ],
-      "groundLabels": [{"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -836,7 +1028,10 @@
         "pl": "Klejnot Błogosławieństwa",
         "pt": "Joia da bênção"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -860,7 +1055,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -876,7 +1075,10 @@
         "pl": "Klejnot Duszy",
         "pt": "Joia da alma"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -900,7 +1102,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 30,
@@ -916,7 +1122,11 @@
         "pl": "Zen",
         "pt": "Zen"
       },
-      "groundLabels": [{"style": "zen"}],
+      "groundLabels": [
+        {
+          "style": "zen"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -930,7 +1140,10 @@
         "pl": "Klejnot Życia",
         "pt": "Joia da vida"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -954,7 +1167,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 72,
@@ -979,7 +1196,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "devilSquareEntry"}],
+      "groundLabels": [
+        {
+          "style": "devilSquareEntry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -1004,7 +1225,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "devilSquareEntry"}],
+      "groundLabels": [
+        {
+          "style": "devilSquareEntry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -1032,7 +1257,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "devilSquareEntry"}],
+      "groundLabels": [
+        {
+          "style": "devilSquareEntry"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -1074,7 +1303,10 @@
             "uk": "Використовується в онлайн-події",
             "zh-TW": "用於線上活動"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1090,7 +1322,10 @@
             "uk": "Використовується в події My Friend.",
             "zh-TW": "在「我的朋友」活動中使用。"
           },
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1106,12 +1341,20 @@
             "uk": "Використання при реєстрації облоги",
             "zh-TW": "用於攻城登記"
           },
-          "levels": [3, 3]
+          "levels": [
+            3,
+            3
+          ]
         },
         {
           "text": "@numberOfItems",
-          "when": ["durability"],
-          "levels": [3, 3]
+          "when": [
+            "durability"
+          ],
+          "levels": [
+            3,
+            3
+          ]
         }
       ],
       "nameLines": [
@@ -1120,7 +1363,10 @@
             "en": "{name}"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1137,7 +1383,10 @@
             "zh-TW": "結石"
           },
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "text": {
@@ -1154,7 +1403,10 @@
             "zh-TW": "友誼之石"
           },
           "color": "yellow",
-          "levels": [2, 2]
+          "levels": [
+            2,
+            2
+          ]
         },
         {
           "text": {
@@ -1171,13 +1423,24 @@
             "zh-TW": "主的標誌"
           },
           "color": "yellow",
-          "levels": [3, 3]
+          "levels": [
+            3,
+            3
+          ]
         },
         {
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "eventItem", "levels": [1, 3]}],
+      "groundLabels": [
+        {
+          "style": "eventItem",
+          "levels": [
+            1,
+            3
+          ]
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -1194,7 +1457,10 @@
         "pl": "Klejnot Stworzenia",
         "pt": "Joia da criação"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -1218,7 +1484,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 78,
@@ -1233,7 +1503,9 @@
         "pl": "Zwój Cesarza",
         "pt": "Pergaminho do Imperador"
       },
-      "tags": ["secondClassQuestItem"],
+      "tags": [
+        "secondClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -1253,7 +1525,10 @@
             "en": "{name}"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1270,13 +1545,24 @@
             "zh-TW": "榮譽戒指"
           },
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem", "levels": [1, 1]}],
+      "groundLabels": [
+        {
+          "style": "questItem",
+          "levels": [
+            1,
+            1
+          ]
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -1294,7 +1580,9 @@
         "pl": "Złamany Miecz",
         "pt": "Espada quebrada"
       },
-      "tags": ["secondClassQuestItem"],
+      "tags": [
+        "secondClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -1314,7 +1602,10 @@
             "en": "{name}"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1331,13 +1622,24 @@
             "zh-TW": "暗黑石"
           },
           "color": "yellow",
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         },
         {
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem", "levels": [1, 1]}],
+      "groundLabels": [
+        {
+          "style": "questItem",
+          "levels": [
+            1,
+            1
+          ]
+        }
+      ],
       "width": 1,
       "height": 2,
       "tradable": false,
@@ -1360,7 +1662,9 @@
           "acc": "Łzę Elfa"
         }
       },
-      "tags": ["secondClassQuestItem"],
+      "tags": [
+        "secondClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -1399,7 +1703,9 @@
         "pl": "Odłamek Duszy Czarodzieja",
         "pt": "Fragmento da alma do Mago"
       },
-      "tags": ["secondClassQuestItem"],
+      "tags": [
+        "secondClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -1447,7 +1753,10 @@
             "en": "{name}"
           },
           "color": "yellow",
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1456,7 +1765,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -1475,7 +1788,10 @@
           "text": {
             "en": "{name}"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1483,7 +1799,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -1497,7 +1817,10 @@
         "pl": "Klejnot Strażnika",
         "pt": "Joia do guardião"
       },
-      "tags": ["jewel", "valuable"],
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -1521,7 +1844,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "sellValue": 75,
@@ -1541,7 +1868,9 @@
           "text": "@dropItToReceiveTheGift",
           "colors": [
             {
-              "when": ["level<=1"],
+              "when": [
+                "level<=1"
+              ],
               "color": "purple"
             }
           ]
@@ -1552,7 +1881,10 @@
           "text": {
             "en": "{name}"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1568,10 +1900,24 @@
             "uk": "Бузкова цукерниця",
             "zh-TW": "紫丁香糖果盒"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "giftBoxPink", "levels": [0, 1]}, {"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "giftBoxPink",
+          "levels": [
+            0,
+            1
+          ]
+        },
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -1590,7 +1936,9 @@
           "text": "@dropItToReceiveTheGift",
           "colors": [
             {
-              "when": ["level<=1"],
+              "when": [
+                "level<=1"
+              ],
               "color": "red"
             }
           ]
@@ -1601,7 +1949,10 @@
           "text": {
             "en": "{name}"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1617,10 +1968,24 @@
             "uk": "Помаранчева цукерниця",
             "zh-TW": "橘色糖果盒"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "giftBoxRed", "levels": [0, 1]}, {"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "giftBoxRed",
+          "levels": [
+            0,
+            1
+          ]
+        },
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -1639,7 +2004,9 @@
           "text": "@dropItToReceiveTheGift",
           "colors": [
             {
-              "when": ["level<=1"],
+              "when": [
+                "level<=1"
+              ],
               "color": "blue"
             }
           ]
@@ -1650,7 +2017,10 @@
           "text": {
             "en": "{name}"
           },
-          "levels": [0, 0]
+          "levels": [
+            0,
+            0
+          ]
         },
         {
           "text": {
@@ -1666,10 +2036,24 @@
             "uk": "Темно-синя цукерниця",
             "zh-TW": "海軍藍糖果盒"
           },
-          "levels": [1, 1]
+          "levels": [
+            1,
+            1
+          ]
         }
       ],
-      "groundLabels": [{"style": "giftBoxBlue", "levels": [0, 1]}, {"style": "white"}],
+      "groundLabels": [
+        {
+          "style": "giftBoxBlue",
+          "levels": [
+            0,
+            1
+          ]
+        },
+        {
+          "style": "white"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -1683,11 +2067,15 @@
         "pl": "Mała mikstura SD",
         "pt": "Pequena poção de SD"
       },
-      "tags": ["shieldPotion"],
+      "tags": [
+        "shieldPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -1705,11 +2093,15 @@
         "pl": "Mikstura SD",
         "pt": "Poção de SD"
       },
-      "tags": ["shieldPotion"],
+      "tags": [
+        "shieldPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -1727,11 +2119,15 @@
         "pl": "Duża mikstura SD",
         "pt": "Grande poção de SD"
       },
-      "tags": ["shieldPotion"],
+      "tags": [
+        "shieldPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -1749,11 +2145,15 @@
         "pl": "Mała mikstura złożona",
         "pt": "Pequena poção complexa"
       },
-      "tags": ["complexPotion"],
+      "tags": [
+        "complexPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -1773,11 +2173,15 @@
         "pl": "Mikstura złożona",
         "pt": "Poção complexa"
       },
-      "tags": ["complexPotion"],
+      "tags": [
+        "complexPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -1797,11 +2201,15 @@
         "pl": "Duża mikstura złożona",
         "pt": "Grande poção complexa"
       },
-      "tags": ["complexPotion"],
+      "tags": [
+        "complexPotion"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -1820,7 +2228,9 @@
         "pl": "Kamień szlachetny",
         "pt": "Pedra preciosa"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -1847,7 +2257,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -1863,7 +2277,9 @@
         "pl": "Klejnot Harmonii",
         "pt": "Joia da harmonia"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": "@reinforcementJewel"
@@ -1877,7 +2293,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -1893,7 +2313,10 @@
         "pl": "Niższy kamień rafinacji",
         "pt": "Pedra refinada inferior"
       },
-      "tags": ["refineStone", "valuable"],
+      "tags": [
+        "refineStone",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@grantPowerToReinforcedItem"
@@ -1907,7 +2330,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -1923,7 +2350,10 @@
         "pl": "Wyższy kamień rafinacji",
         "pt": "Pedra refinada superior"
       },
-      "tags": ["refineStone", "valuable"],
+      "tags": [
+        "refineStone",
+        "valuable"
+      ],
       "description": [
         {
           "text": "@grantPowerToReinforcedItem"
@@ -1937,7 +2367,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewel"}],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 25,
@@ -1966,7 +2400,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "halloween"}],
+      "groundLabels": [
+        {
+          "style": "halloween"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 1,
@@ -2000,7 +2438,9 @@
         },
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "nameLines": [
@@ -2010,7 +2450,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "halloween"}],
+      "groundLabels": [
+        {
+          "style": "halloween"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false
@@ -2043,7 +2487,9 @@
         },
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "nameLines": [
@@ -2053,7 +2499,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "halloween"}],
+      "groundLabels": [
+        {
+          "style": "halloween"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false
@@ -2086,7 +2536,9 @@
         },
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "nameLines": [
@@ -2096,7 +2548,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "halloween"}],
+      "groundLabels": [
+        {
+          "style": "halloween"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false
@@ -2129,7 +2585,9 @@
         },
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "nameLines": [
@@ -2139,7 +2597,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "halloween"}],
+      "groundLabels": [
+        {
+          "style": "halloween"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -2172,7 +2634,9 @@
         },
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "nameLines": [
@@ -2182,7 +2646,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "halloween"}],
+      "groundLabels": [
+        {
+          "style": "halloween"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -2252,7 +2720,9 @@
         "pl": "Talizman Szczęścia",
         "pt": "Talismã da sorte"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -2284,10 +2754,16 @@
             "uk": "{durability}% Збільшення рівня успіху комбінації",
             "zh-TW": "{durability}% 組合成功率提升"
           },
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2307,14 +2783,20 @@
         "pl": "Karta Chaosu",
         "pt": "Cartão do caos"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2372,14 +2854,20 @@
         "pl": "Bilet na rzadki przedmiot 1",
         "pt": "Bilhete de item raro1"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2398,14 +2886,20 @@
         "pl": "Bilet na rzadki przedmiot 2",
         "pt": "Bilhete de item raro2"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2424,14 +2918,20 @@
         "pl": "Bilet na rzadki przedmiot 3",
         "pt": "Bilhete de item raro3"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2450,14 +2950,20 @@
         "pl": "Bilet na rzadki przedmiot 4",
         "pt": "Bilhete de item raro4"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2476,14 +2982,20 @@
         "pl": "Bilet na rzadki przedmiot 5",
         "pt": "Bilhete de item raro5"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2539,7 +3051,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -2554,7 +3070,9 @@
         "pl": "Płomień Rycerza Promienia Śmierci",
         "pt": "Chama do Cav. Raio da Morte"
       },
-      "tags": ["thirdClassQuestItem"],
+      "tags": [
+        "thirdClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -2590,7 +3108,9 @@
         "pl": "Róg Piekielnego Górnika",
         "pt": "Chifre do Mineiro do Inferno"
       },
-      "tags": ["thirdClassQuestItem"],
+      "tags": [
+        "thirdClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -2626,7 +3146,9 @@
         "pl": "Pióro Mrocznego Feniksa",
         "pt": "Pena de fênix negra"
       },
-      "tags": ["thirdClassQuestItem"],
+      "tags": [
+        "thirdClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -2662,7 +3184,9 @@
         "pl": "Oko Otchłani",
         "pt": "Olho abissal"
       },
-      "tags": ["thirdClassQuestItem"],
+      "tags": [
+        "thirdClassQuestItem"
+      ],
       "description": [
         {
           "text": "@questItem"
@@ -2698,7 +3222,10 @@
         "pl": "Elitarna mikstura leczenia",
         "pt": "Poção de cura de elite"
       },
-      "tags": ["elitePotion", "cashShop"],
+      "tags": [
+        "elitePotion",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -2721,7 +3248,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2740,7 +3271,10 @@
         "pl": "Elitarna mikstura many",
         "pt": "Poção de mana de elite"
       },
-      "tags": ["elitePotion", "cashShop"],
+      "tags": [
+        "elitePotion",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -2763,7 +3297,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -2782,7 +3320,10 @@
         "pl": "Zwój Szybkości",
         "pt": "Pergaminho da rapidez"
       },
-      "tags": ["buffScroll", "cashShop"],
+      "tags": [
+        "buffScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -2805,7 +3346,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -2824,7 +3369,10 @@
         "pl": "Zwój Obrony",
         "pt": "Pergaminho da defesa"
       },
-      "tags": ["buffScroll", "cashShop"],
+      "tags": [
+        "buffScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -2847,7 +3395,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -2866,7 +3418,10 @@
         "pl": "Zwój Gniewu",
         "pt": "Pergaminho da ira"
       },
-      "tags": ["buffScroll", "cashShop"],
+      "tags": [
+        "buffScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -2889,7 +3444,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -2908,7 +3467,10 @@
         "pl": "Zwój Magii",
         "pt": "Pergaminho do poder de magia"
       },
-      "tags": ["buffScroll", "cashShop"],
+      "tags": [
+        "buffScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -2931,7 +3493,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -2950,7 +3516,10 @@
         "pl": "Zwój Zdrowia",
         "pt": "Pergaminho de vida"
       },
-      "tags": ["buffScroll", "cashShop"],
+      "tags": [
+        "buffScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -2973,7 +3542,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -2992,7 +3565,10 @@
         "pl": "Zwój Many",
         "pt": "Pergaminho de mana"
       },
-      "tags": ["buffScroll", "cashShop"],
+      "tags": [
+        "buffScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3015,7 +3591,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -3034,7 +3614,10 @@
         "pl": "Eliksir Siły",
         "pt": "Elixir da força"
       },
-      "tags": ["elixir", "cashShop"],
+      "tags": [
+        "elixir",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -3074,7 +3657,11 @@
           "text": "@available"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 2,
@@ -3093,7 +3680,10 @@
         "pl": "Eliksir Zwinności",
         "pt": "Elixir da agilidade"
       },
-      "tags": ["elixir", "cashShop"],
+      "tags": [
+        "elixir",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -3133,7 +3723,11 @@
           "text": "@available"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 2,
@@ -3152,7 +3746,10 @@
         "pl": "Eliksir Witalności",
         "pt": "Elixir da vida"
       },
-      "tags": ["elixir", "cashShop"],
+      "tags": [
+        "elixir",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -3192,7 +3789,11 @@
           "text": "@available"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 2,
@@ -3211,7 +3812,10 @@
         "pl": "Eliksir Energii",
         "pt": "Elixir da energia"
       },
-      "tags": ["elixir", "cashShop"],
+      "tags": [
+        "elixir",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -3251,7 +3855,11 @@
           "text": "@available"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 2,
@@ -3270,7 +3878,10 @@
         "pl": "Eliksir Dowodzenia",
         "pt": "Elixir do controle"
       },
-      "tags": ["elixir", "cashShop"],
+      "tags": [
+        "elixir",
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -3325,7 +3936,11 @@
           "text": "@available"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 2,
@@ -3350,7 +3965,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -3370,7 +3989,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -3408,7 +4031,11 @@
           "color": "purple"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false
@@ -3446,7 +4073,11 @@
           "color": "purple"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -3484,7 +4115,11 @@
           "color": "purple"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -3508,7 +4143,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false,
@@ -3533,7 +4172,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false,
@@ -3558,7 +4201,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cherryBlossom"}],
+      "groundLabels": [
+        {
+          "style": "cherryBlossom"
+        }
+      ],
       "width": 1,
       "height": 2,
       "repairable": false,
@@ -3573,8 +4220,14 @@
         "pl": "Karta postaci: Summoner",
         "pt": "Cartão do Pers. Invocador"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3593,14 +4246,20 @@
         "pl": "Złota Karta Chaosu",
         "pt": "Cartão dourado do caos"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3619,14 +4278,20 @@
         "pl": "Rzadka Karta Chaosu",
         "pt": "Cartão raro do caos"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3645,7 +4310,9 @@
         "pl": "Średnia elitarna mikstura leczenia",
         "pt": "Poção média de cura de elite"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -3668,7 +4335,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3687,14 +4358,20 @@
         "pl": "Mini Karta Chaosu",
         "pt": "Mini cartão do caos"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@specialItemsWithCombinations",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3713,7 +4390,9 @@
         "pl": "Talizman Kombinacji Chaosu",
         "pt": "Talismã do Agrup. do Caos"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3764,7 +4443,11 @@
           "color": "purple"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -3783,7 +4466,10 @@
         "pl": "Zwój Bitwy",
         "pt": "Pergaminho da batalha"
       },
-      "tags": ["battleOrStrengthScroll", "cashShop"],
+      "tags": [
+        "battleOrStrengthScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3806,7 +4492,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -3825,7 +4515,10 @@
         "pl": "Zwój Siły",
         "pt": "Pergaminho da força"
       },
-      "tags": ["battleOrStrengthScroll", "cashShop"],
+      "tags": [
+        "battleOrStrengthScroll",
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -3848,7 +4541,11 @@
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 2,
       "height": 2,
@@ -3883,7 +4580,9 @@
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         },
         {
           "text": {
@@ -3908,7 +4607,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false,
@@ -3954,7 +4657,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "level": 32,
@@ -4024,7 +4731,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4051,7 +4762,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4078,7 +4793,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4105,7 +4824,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4132,7 +4855,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4159,7 +4886,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4186,7 +4917,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4240,7 +4975,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4310,7 +5049,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "questItem"}],
+      "groundLabels": [
+        {
+          "style": "questItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -4324,7 +5067,10 @@
         "pl": "Srebrny klucz",
         "pt": "Chave prateada"
       },
-      "tags": ["cashShop", "valuable"],
+      "tags": [
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4342,7 +5088,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4361,7 +5111,10 @@
         "pl": "Złoty klucz",
         "pt": "Chave dourada"
       },
-      "tags": ["cashShop", "valuable"],
+      "tags": [
+        "cashShop",
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4379,7 +5132,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4398,8 +5155,14 @@
         "pl": "Reset umiejętności mistrzowskich",
         "pt": "Reinic. de Habilidade Mestre"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4417,8 +5180,14 @@
         "pl": "Korekta statystyk",
         "pt": "Ajuste de atributos"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4436,8 +5205,14 @@
         "pl": "Usługa przeniesienia postaci",
         "pt": "Serviço Nova Local. de Pers."
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4455,8 +5230,14 @@
         "pl": "Usługa zmiany imienia postaci",
         "pt": "Serviço Novo Nome do Pers."
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4474,8 +5255,14 @@
         "pl": "Usługa przeniesienia na inny serwer",
         "pt": "Serviço Nova Local. de Serv."
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4493,8 +5280,14 @@
         "pl": "Pakiet Premium",
         "pt": "Pacote Premium"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4512,7 +5305,9 @@
         "pl": "Złota moneta goblina",
         "pt": "Moeda dourada do goblin"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": {
@@ -4530,7 +5325,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4548,7 +5347,9 @@
         "pl": "Zapieczętowana złota szkatuła",
         "pt": "Caixa dourada lacrada"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4566,7 +5367,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "droppable": false,
@@ -4581,7 +5386,9 @@
         "pl": "Zapieczętowana srebrna szkatuła",
         "pt": "Caixa prateada lacrada"
       },
-      "tags": ["valuable"],
+      "tags": [
+        "valuable"
+      ],
       "description": [
         {
           "text": {
@@ -4599,7 +5406,11 @@
           }
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "droppable": false,
@@ -4614,13 +5425,19 @@
         "pl": "Złota szkatuła",
         "pt": "Caixa dourada"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@mayTurnIntoRareItem"
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4638,13 +5455,19 @@
         "pl": "Srebrna szkatuła",
         "pt": "Caixa prateada"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@mayTurnIntoRareItem"
         }
       ],
-      "groundLabels": [{"style": "eventItem"}],
+      "groundLabels": [
+        {
+          "style": "eventItem"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4675,8 +5498,14 @@
         "pl": "Karnet 30-dniowy",
         "pt": "Passe de 30 dias"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4694,8 +5523,14 @@
         "pl": "Karnet 90-dniowy",
         "pt": "Passe de 90 dias"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4713,8 +5548,14 @@
         "pl": "Karnet 30-dniowy – punkty",
         "pt": "Passe de 30 dias - Pontos"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4732,8 +5573,14 @@
         "pl": "Karnet 90-dniowy – punkty",
         "pt": "Passe de 90 dias - Pontos"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4751,8 +5598,14 @@
         "pl": "Karnet 3-godzinny",
         "pt": "Passe de 3 horas"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4770,8 +5623,14 @@
         "pl": "Karnet 5-godzinny",
         "pt": "Passe de 5 horas"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4789,8 +5648,14 @@
         "pl": "Karnet 10-godzinny",
         "pt": "Passe de 10 horas"
       },
-      "tags": ["cashShop"],
-      "groundLabels": [{"style": "cashShopService"}],
+      "tags": [
+        "cashShop"
+      ],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4808,7 +5673,9 @@
         "pl": "Elitarna mikstura SD",
         "pt": "Poção de SD de elite"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@numberOfItems",
@@ -4849,13 +5716,19 @@
         "pl": "Paczka A",
         "pt": "Caixa de pacote A"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@boxOfVariousItems"
         }
       ],
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4873,13 +5746,19 @@
         "pl": "Paczka B",
         "pt": "Caixa de pacote B"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@boxOfVariousItems"
         }
       ],
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4897,13 +5776,19 @@
         "pl": "Paczka C",
         "pt": "Caixa de pacote C"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@boxOfVariousItems"
         }
       ],
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4921,13 +5806,19 @@
         "pl": "Paczka D",
         "pt": "Caixa de pacote D"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@boxOfVariousItems"
         }
       ],
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4945,13 +5836,19 @@
         "pl": "Paczka E",
         "pt": "Caixa de pacote E"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@boxOfVariousItems"
         }
       ],
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4969,13 +5866,19 @@
         "pl": "Paczka F",
         "pt": "Caixa de pacote F"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@boxOfVariousItems"
         }
       ],
-      "groundLabels": [{"style": "cashShopService"}],
+      "groundLabels": [
+        {
+          "style": "cashShopService"
+        }
+      ],
       "width": 1,
       "height": 1,
       "tradable": false,
@@ -4993,7 +5896,9 @@
         "pl": "Zwój Leczenia",
         "pt": "Pergaminho da cura"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@automaticHpRecovery3",
@@ -5043,7 +5948,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewelryCase"}],
+      "groundLabels": [
+        {
+          "style": "jewelryCase"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -5067,7 +5976,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewelryCase"}],
+      "groundLabels": [
+        {
+          "style": "jewelryCase"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -5091,7 +6004,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewelryCase"}],
+      "groundLabels": [
+        {
+          "style": "jewelryCase"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -5115,7 +6032,11 @@
           "color": "yellow"
         }
       ],
-      "groundLabels": [{"style": "jewelryCase"}],
+      "groundLabels": [
+        {
+          "style": "jewelryCase"
+        }
+      ],
       "width": 1,
       "height": 1,
       "repairable": false
@@ -5129,14 +6050,20 @@
         "pl": "Bilet na rzadki przedmiot 7",
         "pt": "Bilhete de item raro7"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5155,14 +6082,20 @@
         "pl": "Bilet na rzadki przedmiot 8",
         "pt": "Bilhete de item raro8"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5181,14 +6114,20 @@
         "pl": "Bilet na rzadki przedmiot 9",
         "pt": "Bilhete de item raro9"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5207,14 +6146,20 @@
         "pl": "Bilet na rzadki przedmiot 10",
         "pt": "Bilhete de item raro10"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5233,14 +6178,20 @@
         "pl": "Bilet na rzadki przedmiot 11",
         "pt": "Bilhete de item raro11"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5259,14 +6210,20 @@
         "pl": "Bilet na rzadki przedmiot 12",
         "pt": "Bilhete de item raro12"
       },
-      "tags": ["cashShop"],
+      "tags": [
+        "cashShop"
+      ],
       "description": [
         {
           "text": "@contactCsTeam",
           "color": "blue"
         }
       ],
-      "groundLabels": [{"style": "cashShopItem"}],
+      "groundLabels": [
+        {
+          "style": "cashShopItem"
+        }
+      ],
       "tooltipLayout": "noClassLines",
       "width": 1,
       "height": 1,
@@ -5314,7 +6271,9 @@
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -5334,7 +6293,9 @@
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -5354,7 +6315,9 @@
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 2,
@@ -5374,7 +6337,9 @@
       "description": [
         {
           "text": "@numberOfItems",
-          "when": ["durability"]
+          "when": [
+            "durability"
+          ]
         }
       ],
       "width": 1,
@@ -5526,6 +6491,356 @@
       },
       "width": 1,
       "height": 1,
+      "repairable": false
+    },
+    {
+      "number": 220,
+      "name": {
+        "en": "Jewel of Luck",
+        "es": "Jewel of Luck",
+        "pt": "Jewel of Luck",
+        "ru": "Jewel of Luck"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Adds Luck (+5% crit / +25% jewel upgrade rate) to an item.",
+            "ru": "Добавляет Luck (+5% крит / +25% шанс заточки) к предмету."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 221,
+      "name": {
+        "en": "Jewel of Option",
+        "es": "Jewel of Option",
+        "pt": "Jewel of Option",
+        "ru": "Jewel of Option"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Upgrades the item Additional Option (+Add / HP Rec) to +28 / 7%.",
+            "ru": "Повышает дополнительную опцию (+Add / HP Rec) до +28 / 7%."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 222,
+      "name": {
+        "en": "Jewel of Reoption",
+        "es": "Jewel of Reoption",
+        "pt": "Jewel of Reoption",
+        "ru": "Jewel of Reoption"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Removes the Additional Option (+Add) from an item.",
+            "ru": "Удаляет дополнительную опцию (+Add) с предмета."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 223,
+      "name": {
+        "en": "Jewel of Ancient",
+        "es": "Jewel of Ancient",
+        "pt": "Jewel of Ancient",
+        "ru": "Jewel of Ancient"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Grants an Ancient set bonus to an eligible item.",
+            "ru": "Добавляет Ancient сет-бонус к подходящему предмету."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 224,
+      "name": {
+        "en": "Jewel of Excellent",
+        "es": "Jewel of Excellent",
+        "pt": "Jewel of Excellent",
+        "ru": "Jewel of Excellent"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Adds an Excellent option to a non-Ancient item.",
+            "ru": "Добавляет случайную Excellent опцию (нельзя на Ancient)."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 225,
+      "name": {
+        "en": "Jewel of Socket",
+        "es": "Jewel of Socket",
+        "pt": "Jewel of Socket",
+        "ru": "Jewel of Socket"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Adds 1 empty Socket slot (up to 5) to a Socket item.",
+            "ru": "Добавляет 1 пустой сокет-слот (до 5) в сокет-предмет."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 226,
+      "name": {
+        "en": "Jewel of GReset",
+        "es": "Jewel of GReset",
+        "pt": "Jewel of GReset",
+        "ru": "Jewel of GReset"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Special jewel required for Grand Reset rituals.",
+            "ru": "Особый камень для ритуала Grand Reset."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 227,
+      "name": {
+        "en": "Jewel of Wings",
+        "es": "Jewel of Wings",
+        "pt": "Jewel of Wings",
+        "ru": "Jewel of Wings"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Adds a Wing option (or Luck) to Wings or Capes.",
+            "ru": "Добавляет опцию крыльев (или Luck) на крылья и плащи."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 228,
+      "name": {
+        "en": "Jewel of RP Option",
+        "es": "Jewel of RP Option",
+        "pt": "Jewel of RP Option",
+        "ru": "Jewel of RP Option"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Adds HP Recovery +7% option to Rings and Pendants.",
+            "ru": "Добавляет опцию HP Recovery +7% на кольца и кулоны."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 229,
+      "name": {
+        "en": "Jewel of RPW Excellent",
+        "es": "Jewel of RPW Excellent",
+        "pt": "Jewel of RPW Excellent",
+        "ru": "Jewel of RPW Excellent"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Adds an Excellent option to Rings, Pendants, or Wings.",
+            "ru": "Добавляет Excellent опцию на кольца, кулоны или крылья."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
       "repairable": false
     }
   ]
