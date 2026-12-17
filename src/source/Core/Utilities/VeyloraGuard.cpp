@@ -11,8 +11,11 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <cwctype>
+#include <filesystem>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -41,6 +44,7 @@ std::atomic<bool> g_stopping{false};
 std::atomic<bool> g_filesOk{true};
 std::atomic<uint8_t> g_detectedReason{0};
 std::atomic<uint8_t> g_heartbeatCounter{0};
+uint64_t g_expectedFilesDigest = 0;
 bool g_cheatActionTriggered = false;
 uint64_t g_lastHeartbeatMs = 0;
 
@@ -333,14 +337,152 @@ void ShowCheatTerminationNotice(uint8_t reason)
     }
     else if (reason == 4)
     {
-        msg = "[TR] Oyun dosyalari eksik veya bozuk. Launcher ile onarin.\n"
-              "[EN] Game files missing or corrupted. Repair via Launcher.\n"
-              "[RU] Файлы игры повреждены или отсутствуют. Запустите Launcher.\n"
-              "[ES] Archivos del juego danados. Repare con el Launcher.\n"
-              "[PT] Arquivos do jogo corrompidos. Repare pelo Launcher.";
+        msg = "[TR] Oyun dosyalari eksik veya degistirilmis. Launcher ile onarin.\n"
+              "[EN] Game files missing or modified. Repair via Launcher.\n"
+              "[RU] Файлы игры изменены или повреждены. Запустите Launcher.\n"
+              "[ES] Archivos del juego modificados o danados. Repare con el Launcher.\n"
+              "[PT] Arquivos do jogo modificados ou corrompidos. Repare pelo Launcher.";
+    }
+    else if (reason == 5)
+    {
+        msg = "[TR] Oyun yalnizca VeyloraLauncher uzerinden baslatilabilir.\n"
+              "[EN] The game must be launched strictly via VeyloraLauncher.\n"
+              "[RU] Запуск игры возможен только через VeyloraLauncher.\n"
+              "[ES] El juego solo puede iniciarse mediante VeyloraLauncher.\n"
+              "[PT] O jogo so pode ser iniciado pelo VeyloraLauncher.";
     }
 
     Core::Platform::ShowFatalError(std::string("VeyloraGuard"), std::string(msg));
+}
+
+uint64_t ComputeCriticalFilesDigest()
+{
+    wchar_t exeBuf[MAX_PATH]{};
+    const DWORD len = GetModuleFileNameW(nullptr, exeBuf, MAX_PATH);
+    if (len == 0 || len >= MAX_PATH)
+    {
+        return 0;
+    }
+
+    const std::filesystem::path exePath(exeBuf);
+    const std::filesystem::path baseDir = exePath.parent_path();
+
+    const std::filesystem::path targets[] = {
+        exePath,
+        baseDir / L"Data" / L"World1" / L"EncTerrain1.att",
+        baseDir / L"Data" / L"World7" / L"EncTerrain7.att",
+        baseDir / L"Data" / L"World31" / L"EncTerrain31.att",
+        baseDir / L"Data" / L"Items" / L"Group12_Wing.json",
+        baseDir / L"Data" / L"Items" / L"Options" / L"Option.json",
+        baseDir / L"Data" / L"Items" / L"Options" / L"Wings.json",
+        baseDir / L"Data" / L"InGameShopScript" / L"512.2012.084" / L"IBSPackage.txt",
+    };
+
+    uint64_t hash = 14695981039346656037ULL;
+    std::array<uint8_t, 65536> buffer{};
+    constexpr std::array<uint8_t, 4> kMissingSentinel = {0xFF, 0x00, 0xAA, 0x55};
+
+    for (const auto& filePath : targets)
+    {
+        FILE* fp = nullptr;
+        if (_wfopen_s(&fp, filePath.c_str(), L"rb") != 0 || fp == nullptr)
+        {
+            Fnv1aUpdate(hash, kMissingSentinel.data(), kMissingSentinel.size());
+            continue;
+        }
+
+        while (true)
+        {
+            const size_t readCount = std::fread(buffer.data(), 1, buffer.size(), fp);
+            if (readCount > 0)
+            {
+                Fnv1aUpdate(hash, buffer.data(), readCount);
+            }
+            if (readCount < buffer.size())
+            {
+                break;
+            }
+        }
+        std::fclose(fp);
+    }
+
+    return hash;
+}
+
+bool VerifyLauncherTokenAndFiles()
+{
+    char tokenBuf[256]{};
+    const DWORD tokenLen = GetEnvironmentVariableA("VEYLORA_LAUNCH_TOKEN", tokenBuf, sizeof(tokenBuf));
+    if (tokenLen == 0 || tokenLen >= sizeof(tokenBuf))
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    const std::string token(tokenBuf, tokenLen);
+    const size_t p1 = token.find(':');
+    const size_t p2 = p1 != std::string::npos ? token.find(':', p1 + 1) : std::string::npos;
+    if (p1 == std::string::npos || p2 == std::string::npos || token.find(':', p2 + 1) != std::string::npos)
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    const std::string tsStr = token.substr(0, p1);
+    const std::string digestHex = token.substr(p1 + 1, p2 - p1 - 1);
+    const std::string sigHex = token.substr(p2 + 1);
+    if (digestHex.size() != 16 || sigHex.size() != 16)
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    char* tsEnd = nullptr;
+    const long long ts = std::strtoll(tsStr.c_str(), &tsEnd, 10);
+    if (tsEnd == tsStr.c_str() || *tsEnd != '\0')
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    const long long nowSec =
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+    if (nowSec - ts > 300 || ts - nowSec > 300)
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    const std::string payload = tsStr + ":" + digestHex + ":VeyloraMU_LaunchGuard_2026";
+    uint64_t expectedSig = 14695981039346656037ULL;
+    Fnv1aUpdate(expectedSig, payload.data(), payload.size());
+
+    char* sigEnd = nullptr;
+    const uint64_t providedSig = std::strtoull(sigHex.c_str(), &sigEnd, 16);
+    if (sigEnd == sigHex.c_str() || *sigEnd != '\0' || providedSig != expectedSig)
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    char* digestEnd = nullptr;
+    const uint64_t expectedDigest = std::strtoull(digestHex.c_str(), &digestEnd, 16);
+    if (digestEnd == digestHex.c_str() || *digestEnd != '\0' || expectedDigest == 0)
+    {
+        ShowCheatTerminationNotice(5);
+        return false;
+    }
+
+    const uint64_t actualDigest = ComputeCriticalFilesDigest();
+    if (actualDigest == 0 || actualDigest != expectedDigest)
+    {
+        g_filesOk.store(false, std::memory_order_release);
+        ShowCheatTerminationNotice(4);
+        return false;
+    }
+
+    g_expectedFilesDigest = expectedDigest;
+    return true;
 }
 #else
 uint8_t RunPlatformSecurityScan(uint64_t&, uint64_t&, int&)
@@ -353,6 +495,16 @@ void ShowCheatTerminationNotice(uint8_t reason)
     (void)reason;
     Core::Platform::RequestQuit();
 }
+
+uint64_t ComputeCriticalFilesDigest()
+{
+    return 0;
+}
+
+bool VerifyLauncherTokenAndFiles()
+{
+    return true;
+}
 #endif
 
 void GuardWorkerLoop()
@@ -363,9 +515,12 @@ void GuardWorkerLoop()
 
     while (!g_stopping.load(std::memory_order_acquire))
     {
-        if (!CheckCriticalDataFiles())
+        if (!CheckCriticalDataFiles() ||
+            (g_expectedFilesDigest != 0 && ComputeCriticalFilesDigest() != g_expectedFilesDigest))
         {
             g_filesOk.store(false, std::memory_order_release);
+            g_detectedReason.store(4, std::memory_order_release);
+            break;
         }
 
         const uint8_t reason = RunPlatformSecurityScan(prevTickMs, prevWallMs, clockStrikes);
@@ -386,6 +541,11 @@ void VeyloraGuard::Initialize()
 {
     EnsureHwidComputed();
     if (g_initialized.exchange(true))
+    {
+        return;
+    }
+
+    if (!VerifyLauncherTokenAndFiles())
     {
         return;
     }
