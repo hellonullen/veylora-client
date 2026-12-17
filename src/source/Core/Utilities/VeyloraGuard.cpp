@@ -378,36 +378,21 @@ uint64_t ComputeCriticalFilesDigest()
     };
 
     uint64_t hash = 14695981039346656037ULL;
-    std::array<uint8_t, 65536> buffer{};
     constexpr std::array<uint8_t, 4> kMissingSentinel = {0xFF, 0x00, 0xAA, 0x55};
 
     for (const auto& filePath : targets)
     {
-        HANDLE hFile = CreateFileW(filePath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
-                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-        if (hFile == INVALID_HANDLE_VALUE)
+        const std::optional<std::string> bytes = Content::ReadFile(filePath);
+        if (!bytes)
         {
             Fnv1aUpdate(hash, kMissingSentinel.data(), kMissingSentinel.size());
             continue;
         }
 
-        while (true)
+        if (!bytes->empty())
         {
-            DWORD bytesRead = 0;
-            if (!ReadFile(hFile, buffer.data(), static_cast<DWORD>(buffer.size()), &bytesRead, nullptr))
-            {
-                break;
-            }
-            if (bytesRead > 0)
-            {
-                Fnv1aUpdate(hash, buffer.data(), bytesRead);
-            }
-            if (bytesRead < buffer.size())
-            {
-                break;
-            }
+            Fnv1aUpdate(hash, bytes->data(), bytes->size());
         }
-        CloseHandle(hFile);
     }
 
     return hash;
@@ -516,11 +501,13 @@ void GuardWorkerLoop()
     uint64_t prevTickMs = 0;
     uint64_t prevWallMs = 0;
     int clockStrikes = 0;
+    int digestTick = 0;
 
     while (!g_stopping.load(std::memory_order_acquire))
     {
+        const bool digestDue = (digestTick++ % 6) == 0;
         if (!CheckCriticalDataFiles() ||
-            (g_expectedFilesDigest != 0 && ComputeCriticalFilesDigest() != g_expectedFilesDigest))
+            (digestDue && g_expectedFilesDigest != 0 && ComputeCriticalFilesDigest() != g_expectedFilesDigest))
         {
             g_filesOk.store(false, std::memory_order_release);
             g_detectedReason.store(4, std::memory_order_release);
