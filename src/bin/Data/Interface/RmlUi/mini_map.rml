@@ -31,6 +31,8 @@
 			<div class="marker" data-for="marker : markers" data-class-portal="marker.portal"
 			     data-style-width="marker.size + 'px'" data-style-height="marker.size + 'px'"
 			     data-style-transform="marker.transform"></div>
+			<div class="nav-dot" data-for="dot : route_dots"
+			     data-style-transform="dot"></div>
 			<div class="nav-pin" data-if="nav_visible"
 			     data-style-width="nav_pin_size + 'px'" data-style-height="nav_pin_size + 'px'"
 			     data-style-transform="nav_transform"></div>

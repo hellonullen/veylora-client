@@ -150,7 +150,19 @@ body { pointer-events: none; }
 .edges .edge-top:nth-child(24), .edges .edge-bottom:nth-child(24) { left: 805px; }
 .edges .edge-top:nth-child(25), .edges .edge-bottom:nth-child(25) { left: 840px; }
 
-/* Navigator destination pin & top-left Zoom +/- + Nav controls */
+/* Navigator planned route dots, destination pin & top-left Zoom +/- + Nav controls */
+.nav-dot {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 5px;
+	height: 5px;
+	transform-origin: left top;
+	background-color: rgba(110, 231, 183, 225);
+	border: 1px rgba(255, 255, 255, 220);
+	border-radius: 3px;
+	pointer-events: none;
+}
 .nav-pin {
 	position: absolute;
 	left: 0;

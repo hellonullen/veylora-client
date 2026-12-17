@@ -46,5 +46,6 @@ struct MiniMapRmlModel
     float navPinSize = 14.f;
     Rml::String navTransform;
     Rml::String navText;
+    std::vector<Rml::String> routeDots;
 };
 } // namespace mu::ui::window

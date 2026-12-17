@@ -10,6 +10,8 @@
 #include "UI/RmlBridge/RmlThemedView.h"
 
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace Rml
 {
@@ -54,6 +56,7 @@ private:
     void SyncHint();
     void SyncClips();
     void UpdateNavigator();
+    void ClearNavigator();
     void AdjustZoom(float delta);
     void HandleNavigatorClick();
 
@@ -79,6 +82,8 @@ private:
     int m_navTargetX = 0;
     int m_navTargetY = 0;
     int m_navWorld = -1;
+    std::vector<std::pair<int, int>> m_navWaypoints;
+    std::size_t m_navWaypointIdx = 0;
     // The screen the border tiles' matrices were built for (SyncScreen()).
     UI::MiniMap::Screen m_SideLinesScreen;
 };

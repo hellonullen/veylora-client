@@ -137,6 +137,11 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     {
         return (IsRingOrPendant(pItem->Type) || GameLogic::Items::IsWingItem(pItem)) && pItem->Level < 15;
     }
+    if (pJewel->Type == CustomJewelAncient)
+    {
+        return (IsJewelTarget(pItem) || IsRingOrPendant(pItem->Type)) && pItem->AncientDiscriminator == 0 &&
+               pItem->ExcellentFlags == 0;
+    }
     if (!IsJewelTarget(pItem))
     {
         return false;
@@ -165,10 +170,6 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     if (pJewel->Type == CustomJewelReoption)
     {
         return GameLogic::Items::IsWingItem(pItem) && pItem->OptionLevel > 0;
-    }
-    if (pJewel->Type == CustomJewelAncient)
-    {
-        return pItem->AncientDiscriminator == 0 && pItem->ExcellentFlags == 0;
     }
     if (pJewel->Type == CustomJewelExe)
     {

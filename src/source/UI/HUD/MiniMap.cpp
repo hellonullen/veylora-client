@@ -15,6 +15,7 @@
 #include "UI/Inventory/MyInventory.h"
 #include "GameLogic/Automation/Movement.h"
 #include "GameLogic/Items/CSItemOption.h"
+#include "Render/Terrain/ZzzLodTerrain.h"
 #include "World/MapInfra/MapManager.h"
 
 #include "Core/Utilities/StringUtils.h"
@@ -28,8 +29,12 @@
 #include <RmlUi/Core/ElementDocument.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <limits>
+#include <queue>
 
 extern BYTE m_OccupationState;
 extern float g_fWindowMouseX;
@@ -96,6 +101,163 @@ bool MarkerDrawn(const MINI_MAP& data)
         return true;
     return !(gMapManager.WorldActive == WD_34CRYWOLF_1ST && m_OccupationState > 0) ||
            (data.Location[0] == 228 && data.Location[1] == 48 && gMapManager.WorldActive == WD_34CRYWOLF_1ST);
+}
+
+constexpr int kGridSize = 256;
+constexpr int kGridTiles = kGridSize * kGridSize;
+constexpr WORD kBlockedTerrainMask = TW_NOMOVE | TW_NOGROUND | TW_WATER;
+
+bool IsNavTileWalkable(int x, int y)
+{
+    if (x < 1 || x > 254 || y < 1 || y > 254)
+        return false;
+    return (TerrainWall[TERRAIN_INDEX(x, y)] & kBlockedTerrainMask) == 0;
+}
+
+bool SnapToNearestWalkableTile(int& tx, int& ty, int maxRadius = 4)
+{
+    tx = std::clamp(tx, 1, 254);
+    ty = std::clamp(ty, 1, 254);
+    if (IsNavTileWalkable(tx, ty))
+        return true;
+
+    int bestDistSq = std::numeric_limits<int>::max();
+    int bestX = tx;
+    int bestY = ty;
+    bool found = false;
+    for (int dy = -maxRadius; dy <= maxRadius; ++dy)
+    {
+        for (int dx = -maxRadius; dx <= maxRadius; ++dx)
+        {
+            const int nx = tx + dx;
+            const int ny = ty + dy;
+            if (!IsNavTileWalkable(nx, ny))
+                continue;
+            const int distSq = dx * dx + dy * dy;
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                bestX = nx;
+                bestY = ny;
+                found = true;
+            }
+        }
+    }
+    if (found)
+    {
+        tx = bestX;
+        ty = bestY;
+    }
+    return found;
+}
+
+int OctileHeuristic(int x1, int y1, int x2, int y2)
+{
+    const int dx = std::abs(x2 - x1);
+    const int dy = std::abs(y2 - y1);
+    const auto [minD, maxD] = std::minmax(dx, dy);
+    return 14 * minD + 10 * (maxD - minD);
+}
+
+std::vector<std::pair<int, int>> ComputeMapRoute(int sx, int sy, int tx, int ty)
+{
+    sx = std::clamp(sx, 1, 254);
+    sy = std::clamp(sy, 1, 254);
+    if (!SnapToNearestWalkableTile(tx, ty))
+        return {};
+
+    if (sx == tx && sy == ty)
+        return {};
+
+    struct OpenNode
+    {
+        int f;
+        int g;
+        int idx;
+        bool operator>(const OpenNode& o) const
+        {
+            return f > o.f;
+        }
+    };
+
+    constexpr int kInf = std::numeric_limits<int>::max() / 4;
+    std::vector<int> gScore(kGridTiles, kInf);
+    std::vector<int> parent(kGridTiles, -1);
+    std::vector<std::uint8_t> closed(kGridTiles, 0);
+
+    const int startIdx = sy * kGridSize + sx;
+    const int goalIdx = ty * kGridSize + tx;
+
+    std::priority_queue<OpenNode, std::vector<OpenNode>, std::greater<OpenNode>> open;
+    gScore[startIdx] = 0;
+    open.push({OctileHeuristic(sx, sy, tx, ty), 0, startIdx});
+
+    static constexpr std::array<std::pair<int, int>, 8> kDirs{{
+        {-1, -1},
+        {0, -1},
+        {1, -1},
+        {-1, 0},
+        {1, 0},
+        {-1, 1},
+        {0, 1},
+        {1, 1},
+    }};
+
+    bool found = false;
+    while (!open.empty())
+    {
+        const OpenNode cur = open.top();
+        open.pop();
+
+        if (closed[cur.idx])
+            continue;
+        closed[cur.idx] = 1;
+
+        if (cur.idx == goalIdx)
+        {
+            found = true;
+            break;
+        }
+
+        const int cx = cur.idx & 255;
+        const int cy = cur.idx >> 8;
+
+        for (const auto& [dx, dy] : kDirs)
+        {
+            const int nx = cx + dx;
+            const int ny = cy + dy;
+            if (!IsNavTileWalkable(nx, ny))
+                continue;
+
+            // Prevent cutting across wall corners so local 15-tile walking stays clear.
+            if (dx != 0 && dy != 0 && (!IsNavTileWalkable(cx + dx, cy) || !IsNavTileWalkable(cx, cy + dy)))
+                continue;
+
+            const int nIdx = ny * kGridSize + nx;
+            if (closed[nIdx])
+                continue;
+
+            const int stepCost = (dx != 0 && dy != 0) ? 14 : 10;
+            const int tentativeG = cur.g + stepCost;
+            if (tentativeG < gScore[nIdx])
+            {
+                gScore[nIdx] = tentativeG;
+                parent[nIdx] = cur.idx;
+                open.push({tentativeG + OctileHeuristic(nx, ny, tx, ty), tentativeG, nIdx});
+            }
+        }
+    }
+
+    if (!found)
+        return {};
+
+    std::vector<std::pair<int, int>> route;
+    for (int p = goalIdx; p != -1 && p != startIdx; p = parent[p])
+    {
+        route.emplace_back(p & 255, p >> 8);
+    }
+    std::reverse(route.begin(), route.end());
+    return route;
 }
 } // namespace
 
@@ -188,6 +350,13 @@ void mu::ui::window::CMiniMap::AdjustZoom(float delta)
     m_zoom = std::round(next * 4.f) / 4.f;
 }
 
+void mu::ui::window::CMiniMap::ClearNavigator()
+{
+    m_navActive = false;
+    m_navWaypoints.clear();
+    m_navWaypointIdx = 0;
+}
+
 void mu::ui::window::CMiniMap::HandleNavigatorClick()
 {
     if (Hero == nullptr || Hero->Dead > 0)
@@ -206,21 +375,27 @@ void mu::ui::window::CMiniMap::HandleNavigatorClick()
         return;
     }
 
+    std::vector<std::pair<int, int>> route = ComputeMapRoute(Hero->PositionX, Hero->PositionY, tx, ty);
+    if (route.empty())
+    {
+        ClearNavigator();
+        PlayBuffer(SOUND_CLICK01);
+        return;
+    }
+
     // Override any in-progress walk with the newly clicked destination.
     Hero->Path.PathNum = 0;
     Hero->Path.CurrentPath = 0;
     Hero->Movement = false;
 
-    m_navActive = true;
-    m_navTargetX = tx;
-    m_navTargetY = ty;
+    m_navWaypoints = std::move(route);
+    m_navWaypointIdx = 0;
+    m_navTargetX = m_navWaypoints.back().first;
+    m_navTargetY = m_navWaypoints.back().second;
     m_navWorld = gMapManager.WorldActive;
+    m_navActive = true;
 
-    const auto result = GameLogic::Automation::WalkTo(m_navTargetX, m_navTargetY);
-    if (result == GameLogic::Automation::MoveResult::Arrived || result == GameLogic::Automation::MoveResult::NoPath)
-    {
-        m_navActive = false;
-    }
+    UpdateNavigator();
     PlayBuffer(SOUND_CLICK01);
 }
 
@@ -231,18 +406,69 @@ void mu::ui::window::CMiniMap::UpdateNavigator()
 
     if (Hero == nullptr || Hero->Dead > 0 || gMapManager.WorldActive != m_navWorld)
     {
-        m_navActive = false;
+        ClearNavigator();
+        return;
+    }
+
+    while (m_navWaypointIdx < m_navWaypoints.size())
+    {
+        const auto [wx, wy] = m_navWaypoints[m_navWaypointIdx];
+        const int threshold = (m_navWaypointIdx + 1 < m_navWaypoints.size()) ? 2 : 1;
+        if (std::max(std::abs(Hero->PositionX - wx), std::abs(Hero->PositionY - wy)) <= threshold)
+        {
+            ++m_navWaypointIdx;
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    if (m_navWaypointIdx >= m_navWaypoints.size())
+    {
+        ClearNavigator();
         return;
     }
 
     if (GameLogic::Automation::IsWalkInProgress())
         return;
 
-    const auto result = GameLogic::Automation::WalkTo(m_navTargetX, m_navTargetY);
-    if (result == GameLogic::Automation::MoveResult::Arrived || result == GameLogic::Automation::MoveResult::NoPath)
+    constexpr std::array<std::size_t, 4> kLookAheadOffsets{8, 4, 1, 0};
+    for (int attempt = 0; attempt < 2; ++attempt)
     {
-        m_navActive = false;
+        for (const std::size_t offset : kLookAheadOffsets)
+        {
+            const std::size_t probeIdx = std::min(m_navWaypointIdx + offset, m_navWaypoints.size() - 1);
+            const auto [wx, wy] = m_navWaypoints[probeIdx];
+            const auto result = GameLogic::Automation::WalkTo(wx, wy);
+            if (result == GameLogic::Automation::MoveResult::Walking)
+                return;
+            if (result == GameLogic::Automation::MoveResult::Arrived)
+            {
+                m_navWaypointIdx = probeIdx + 1;
+                if (m_navWaypointIdx >= m_navWaypoints.size())
+                {
+                    ClearNavigator();
+                }
+                return;
+            }
+        }
+
+        // Recompute once around dynamic obstacles (e.g. players/NPCs with TW_CHARACTER).
+        if (attempt == 0)
+        {
+            auto replanned = ComputeMapRoute(Hero->PositionX, Hero->PositionY, m_navTargetX, m_navTargetY);
+            if (!replanned.empty())
+            {
+                m_navWaypoints = std::move(replanned);
+                m_navWaypointIdx = 0;
+                continue;
+            }
+        }
+        break;
     }
+
+    ClearNavigator();
 }
 
 bool mu::ui::window::CMiniMap::Update()
@@ -264,7 +490,7 @@ bool mu::ui::window::CMiniMap::Update()
     if (m_PendingNavCancel)
     {
         m_PendingNavCancel = false;
-        m_navActive = false;
+        ClearNavigator();
         if (Hero != nullptr)
         {
             Hero->Path.PathNum = 0;
@@ -408,6 +634,7 @@ void mu::ui::window::CMiniMap::BindRmlModel(Rml::DataModelConstructor& c, MiniMa
     c.Bind("nav_pin_size", &model.navPinSize);
     c.Bind("nav_transform", &model.navTransform);
     c.Bind("nav_text", &model.navText);
+    c.Bind("route_dots", &model.routeDots);
 
     c.BindEventCallback("minimap_close",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { m_PendingClose = true; });
@@ -548,6 +775,7 @@ void mu::ui::window::CMiniMap::SyncMap()
 
     const bool showNav = m_navActive && gMapManager.WorldActive == m_navWorld;
     Sync(m_RmlView.Binder(), &MiniMapRmlModel::navVisible, "nav_visible", showNav);
+    std::vector<Rml::String> routeDots;
     if (showNav)
     {
         const float navY = (static_cast<float>(m_navTargetX) / 256.f) * length;
@@ -562,7 +790,30 @@ void mu::ui::window::CMiniMap::SyncMap()
         char navBuf[48];
         std::snprintf(navBuf, sizeof(navBuf), "Nav: %d, %d", m_navTargetX, m_navTargetY);
         Sync(m_RmlView.Binder(), &MiniMapRmlModel::navText, "nav_text", Rml::String(navBuf));
+
+        if (m_navWaypointIdx < m_navWaypoints.size())
+        {
+            constexpr float kDotSize = 5.f;
+            const std::size_t remaining = m_navWaypoints.size() - m_navWaypointIdx;
+            const std::size_t stride = std::max<std::size_t>(4, remaining / 100);
+            routeDots.reserve((remaining / stride) + 1);
+            for (std::size_t i = m_navWaypointIdx; i < m_navWaypoints.size(); i += stride)
+            {
+                const auto [wx, wy] = m_navWaypoints[i];
+                if (std::max(std::abs(wx - Hero->PositionX), std::abs(wy - Hero->PositionY)) <= 2)
+                    continue;
+                if (std::max(std::abs(wx - m_navTargetX), std::abs(wy - m_navTargetY)) <= 2)
+                    continue;
+                const float dotY = (static_cast<float>(wx) / 256.f) * length;
+                const float dotX = (static_cast<float>(wy) / 256.f) * length;
+                routeDots.push_back(MatrixText(
+                    UI::MiniMap::ElementToQuad(UI::MiniMap::NavPinQuad(screen, heroX, heroY, dotX, dotY, kDotSize,
+                                                                       length, UI::MiniMap::MapRotation),
+                                               kDotSize, kDotSize)));
+            }
+        }
     }
+    Sync(m_RmlView.Binder(), &MiniMapRmlModel::routeDots, "route_dots", std::move(routeDots));
 
     std::vector<MiniMapMarkerEntry> markers;
     for (int i = 0; i < MAX_MINI_MAP_DATA; i++)
