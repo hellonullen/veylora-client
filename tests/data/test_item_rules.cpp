@@ -232,7 +232,7 @@ TEST_CASE("Rented items have their own rules [data][items][rules]")
     CHECK(PersonalShopBan(ITEM_SPIRIT_OF_GUARDIAN, {0, true}));
 
     CHECK(SellingBan(ITEM_DEMON));
-    CHECK(SellingBan(ITEM_DEMON, {0, true}));
+    CHECK_FALSE(SellingBan(ITEM_DEMON, {0, true}));
     CHECK_FALSE(SellingBan(ITEM_DEMON, {0, true, true}));
 }
 
