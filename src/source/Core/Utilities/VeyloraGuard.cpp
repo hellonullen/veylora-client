@@ -11,7 +11,6 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <cwctype>
@@ -384,8 +383,9 @@ uint64_t ComputeCriticalFilesDigest()
 
     for (const auto& filePath : targets)
     {
-        FILE* fp = nullptr;
-        if (_wfopen_s(&fp, filePath.c_str(), L"rb") != 0 || fp == nullptr)
+        HANDLE hFile = CreateFileW(filePath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr,
+                                   OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (hFile == INVALID_HANDLE_VALUE)
         {
             Fnv1aUpdate(hash, kMissingSentinel.data(), kMissingSentinel.size());
             continue;
@@ -393,17 +393,21 @@ uint64_t ComputeCriticalFilesDigest()
 
         while (true)
         {
-            const size_t readCount = std::fread(buffer.data(), 1, buffer.size(), fp);
-            if (readCount > 0)
+            DWORD bytesRead = 0;
+            if (!ReadFile(hFile, buffer.data(), static_cast<DWORD>(buffer.size()), &bytesRead, nullptr))
             {
-                Fnv1aUpdate(hash, buffer.data(), readCount);
+                break;
             }
-            if (readCount < buffer.size())
+            if (bytesRead > 0)
+            {
+                Fnv1aUpdate(hash, buffer.data(), bytesRead);
+            }
+            if (bytesRead < buffer.size())
             {
                 break;
             }
         }
-        std::fclose(fp);
+        CloseHandle(hFile);
     }
 
     return hash;
