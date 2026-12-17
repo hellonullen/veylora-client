@@ -1030,7 +1030,7 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
-
+    bool found = false;
     for (int i = 0; i < m_SetSearchResultCount; i++)
     {
         const auto& set = m_SetSearchResult[i];
@@ -1038,11 +1038,26 @@ int CSItemOption::RenderSetOptionListInItem(const ITEM* ip, int TextNum, bool bI
         {
             // Set Found.
             TNum = RenderSetOptionList(set, TNum, bIsEquippedItem, true);
+            found = true;
             break;
         }
     }
 
-    mu_swprintf(TextList[TNum], L"\n"); TNum++;
+    if (!found)
+    {
+        SET_SEARCH_RESULT_OPT previewSet{};
+        previewSet.SetNumber = m_bySelectedItemOption;
+        previewSet.CompleteSetItemCount = setOption.bySetItemCount;
+        previewSet.ItemCount = 0;
+        wcscpy(previewSet.SetName, setOption.strSetName);
+        const int firstClass = Hero != nullptr ? gCharacterManager.GetBaseClass(Hero->Class) : 0;
+        const int secondClass = Hero != nullptr ? gCharacterManager.IsSecondClass(Hero->Class) : 0;
+        AddSetOptions(previewSet, setOption, firstClass, secondClass);
+        TNum = RenderSetOptionList(previewSet, TNum, false, true);
+    }
+
+    mu_swprintf(TextList[TNum], L"\n");
+    TNum++;
     mu_swprintf(TextList[TNum], L"\n"); TNum++;
 
     return TNum;
