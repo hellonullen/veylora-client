@@ -215,7 +215,10 @@ SkillResult CastSkill(ActionSkillType skill, bool targetRequired, int targetKey,
     g_MovementSkill.m_iSkill = slot;
     g_MovementSkill.m_bMagic = true;
 
+    const BYTE previousCurrentSkill = Hero->CurrentSkill;
+    Hero->CurrentSkill = static_cast<BYTE>(slot);
     const int executed = GameLogic::Combat::ExecuteSkill(Hero, skill, skillDistance);
+    Hero->CurrentSkill = previousCurrentSkill;
     // With auto-attack on, ExecuteSkill arms the per-frame repeat (Attacking = 2), which would recast
     // this skill before the caller picks the next one; -1 is the state with auto-attack off.
     Attacking = -1;
