@@ -6508,8 +6508,8 @@
       "description": [
         {
           "text": {
-            "en": "Adds Luck (+5% crit / +25% jewel upgrade rate) to an item.",
-            "ru": "Добавляет Luck (+5% крит / +25% шанс заточки) к предмету."
+            "en": "Adds Luck (+5% crit / +25% upgrade rate) to Weapons, Sets, or Wings (100%).",
+            "ru": "Добавляет Luck (+5% крит / +25% шанс заточки) на оружие, сеты и крылья (100%)."
           }
         }
       ],
@@ -6543,8 +6543,8 @@
       "description": [
         {
           "text": {
-            "en": "Upgrades the item Additional Option (+Add / HP Rec) to +28 / 7%.",
-            "ru": "Повышает дополнительную опцию (+Add / HP Rec) до +28 / 7%."
+            "en": "Upgrades Weapon/Shield/Set Additional Option directly to +28 (70%).",
+            "ru": "Повышает дополнительную опцию оружия/щита/сета сразу до +28 (70%)."
           }
         }
       ],
@@ -6578,8 +6578,8 @@
       "description": [
         {
           "text": {
-            "en": "Removes the Additional Option (+Add) from an item.",
-            "ru": "Удаляет дополнительную опцию (+Add) с предмета."
+            "en": "Removes Additional Option (+28 or Rec) from Wings/Capes (70%).",
+            "ru": "Удаляет дополнительную опцию (+28 или Rec) с крыльев и плащей (70%)."
           }
         }
       ],
@@ -6613,8 +6613,8 @@
       "description": [
         {
           "text": {
-            "en": "Grants an Ancient set bonus to an eligible item.",
-            "ru": "Добавляет Ancient сет-бонус к подходящему предмету."
+            "en": "Grants a random Ancient set bonus to an eligible non-Excellent item (70%).",
+            "ru": "Добавляет случайный Ancient сет-бонус на обычный (не Exe) предмет (70%)."
           }
         }
       ],
@@ -6648,8 +6648,8 @@
       "description": [
         {
           "text": {
-            "en": "Adds an Excellent option to a non-Ancient item.",
-            "ru": "Добавляет случайную Excellent опцию (нельзя на Ancient)."
+            "en": "Adds up to 3 Excellent options to Weapons/Shields/Sets, including Ancient (80%/50%/15%).",
+            "ru": "Добавляет до 3 Excellent опций на оружие/щит/сет, включая Ancient (80%/50%/15%)."
           }
         }
       ],
@@ -6683,8 +6683,8 @@
       "description": [
         {
           "text": {
-            "en": "Adds 1 empty Socket slot (up to 5) to a Socket item.",
-            "ru": "Добавляет 1 пустой сокет-слот (до 5) в сокет-предмет."
+            "en": "Adds 1 empty Socket slot (up to 5) to a Socket item (70%).",
+            "ru": "Добавляет 1 пустой сокет-слот (до 5) в сокет-предмет (70%)."
           }
         }
       ],
@@ -6718,7 +6718,7 @@
       "description": [
         {
           "text": {
-            "en": "Special jewel required for Grand Reset rituals.",
+            "en": "Special jewel required for the Grand Reset ritual.",
             "ru": "Особый камень для ритуала Grand Reset."
           }
         }
@@ -6753,8 +6753,8 @@
       "description": [
         {
           "text": {
-            "en": "Adds a Wing option (or Luck) to Wings or Capes.",
-            "ru": "Добавляет опцию крыльев (или Luck) на крылья и плащи."
+            "en": "Adds up to 4 Wing options (Ignore/HP/Mana/Return) to Wings/Capes (70%/50%/40%/20%).",
+            "ru": "Добавляет до 4 опций (Ignore/HP/Mana/Return) на крылья и плащи (70%/50%/40%/20%)."
           }
         }
       ],
@@ -6788,8 +6788,8 @@
       "description": [
         {
           "text": {
-            "en": "Adds HP Recovery +7% option to Rings and Pendants.",
-            "ru": "Добавляет опцию HP Recovery +7% на кольца и кулоны."
+            "en": "Increases Ring/Pendant/Wing HP Recovery by +1% up to +7% (60%, no loss on fail).",
+            "ru": "Повышает HP Recovery колец/кулонов/крыльев на +1% до +7% (60%, не сгорает при неудаче)."
           }
         }
       ],
@@ -6823,8 +6823,78 @@
       "description": [
         {
           "text": {
-            "en": "Adds an Excellent option to Rings, Pendants, or Wings.",
-            "ru": "Добавляет Excellent опцию на кольца, кулоны или крылья."
+            "en": "Adds up to 3 Excellent options to Rings or Pendants (80%/50%/15%).",
+            "ru": "Добавляет до 3 Excellent опций на кольца и кулоны (80%/50%/15%)."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 230,
+      "name": {
+        "en": "Jewel of Level",
+        "es": "Jewel of Level",
+        "pt": "Jewel of Level",
+        "ru": "Jewel of Level"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Upgrades Weapon/Shield/Set level up to +15 (70%/50%/40%/20%, no level loss on fail).",
+            "ru": "Точит оружие/щит/сет до +15 (70%/50%/40%/20%, заточка не падает при неудаче)."
+          }
+        }
+      ],
+      "nameLines": [
+        {
+          "color": "yellow"
+        }
+      ],
+      "groundLabels": [
+        {
+          "style": "jewel"
+        }
+      ],
+      "width": 1,
+      "height": 1,
+      "level": 1,
+      "repairable": false
+    },
+    {
+      "number": 231,
+      "name": {
+        "en": "Jewel of RPW Level",
+        "es": "Jewel of RPW Level",
+        "pt": "Jewel of RPW Level",
+        "ru": "Jewel of RPW Level"
+      },
+      "tags": [
+        "jewel",
+        "valuable"
+      ],
+      "description": [
+        {
+          "text": {
+            "en": "Upgrades Ring/Pendant/Wing level up to +15 (70%/50%/40%/20%, no level loss on fail).",
+            "ru": "Точит кольца/кулоны/крылья до +15 (70%/50%/40%/20%, заточка не падает при неудаче)."
           }
         }
       ],

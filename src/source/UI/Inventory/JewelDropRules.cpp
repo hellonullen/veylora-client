@@ -14,7 +14,7 @@ namespace
 // The lucky item potions, dropped like a jewel: +160 needs durability left on a lucky item, +161 no refinement.
 constexpr int LuckyItemDurabilityPotion = ITEM_POTION + 160;
 constexpr int LuckyItemRefinePotion = ITEM_POTION + 161;
-// Veylora Custom Jewels (Group 14, Numbers 220..229)
+// Veylora Custom Jewels (Group 14, Numbers 220..231)
 constexpr int CustomJewelLuck = ITEM_POTION + 220;
 constexpr int CustomJewelOption = ITEM_POTION + 221;
 constexpr int CustomJewelReoption = ITEM_POTION + 222;
@@ -24,6 +24,8 @@ constexpr int CustomJewelSocket = ITEM_POTION + 225;
 constexpr int CustomJewelWings = ITEM_POTION + 227;
 constexpr int CustomJewelRPOption = ITEM_POTION + 228;
 constexpr int CustomJewelRPWExe = ITEM_POTION + 229;
+constexpr int CustomJewelLevel = ITEM_POTION + 230;
+constexpr int CustomJewelRPWLevel = ITEM_POTION + 231;
 
 // Bless and Soul raise an item's level only below these.
 constexpr int BlessMaxTargetLevel = 6;
@@ -33,7 +35,7 @@ constexpr int FenrirFullDurability = 255;
 bool IsCustomUpgradeJewel(const ITEM* pJewel)
 {
     return (pJewel->Type >= CustomJewelLuck && pJewel->Type <= CustomJewelSocket) ||
-           (pJewel->Type >= CustomJewelWings && pJewel->Type <= CustomJewelRPWExe);
+           (pJewel->Type >= CustomJewelWings && pJewel->Type <= CustomJewelRPWLevel);
 }
 
 bool IsRingOrPendant(int type)
@@ -131,6 +133,10 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     {
         return IsRingOrPendant(pItem->Type);
     }
+    if (pJewel->Type == CustomJewelRPWLevel)
+    {
+        return (IsRingOrPendant(pItem->Type) || GameLogic::Items::IsWingItem(pItem)) && pItem->Level < 15;
+    }
     if (!IsJewelTarget(pItem))
     {
         return false;
@@ -171,6 +177,10 @@ bool UI::Inventory::JewelAppliesTo(const ITEM* pJewel, const ITEM* pItem)
     if (pJewel->Type == CustomJewelSocket)
     {
         return g_SocketItemMgr.IsSocketItem(pItem) && pItem->SocketCount < 5;
+    }
+    if (pJewel->Type == CustomJewelLevel)
+    {
+        return !GameLogic::Items::IsWingItem(pItem) && pItem->Level < 15;
     }
     return true;
 }

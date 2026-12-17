@@ -44,6 +44,7 @@ SpinLock _itemsLock;
 // Movement/target globals are defined in ZzzInterface.cpp.
 extern MovementSkill g_MovementSkill;
 extern int SelectedCharacter;
+extern int ActionTarget;
 extern int TargetX;
 extern int TargetY;
 
@@ -235,6 +236,22 @@ void CMuHelper::Work()
 {
     try
     {
+        // Guard against lingering skill/attack chase modes (e.g. from ExecuteSkill when frames
+        // slow down while minimized) dragging Hero outside the configured spot radius.
+        const int maxSpotRadius = std::max({m_iHuntingDistance, m_iObtainingDistance, 1});
+        const int originDist = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, m_posOriginal);
+        if ((Hero->MovementType == MOVEMENT_SKILL || Hero->MovementType == MOVEMENT_ATTACK) &&
+            !GameLogic::Automation::IsSwingInProgress() &&
+            (originDist > maxSpotRadius ||
+             (g_MovementSkill.m_iTarget >= 0 && g_MovementSkill.m_iTarget < MAX_CHARACTERS_CLIENT &&
+              !IsWithinHuntingRange(CharactersClient[g_MovementSkill.m_iTarget].Key))))
+        {
+            LetHeroStop();
+            Hero->MovementType = MOVEMENT_MOVE;
+            g_MovementSkill.m_iTarget = -1;
+            ActionTarget = -1;
+        }
+
         if (!ActivatePet())
         {
             return;
@@ -1043,13 +1060,19 @@ int CMuHelper::SimulateBasicAttack(int iTarget)
 
 int CMuHelper::Regroup()
 {
-    if (!m_config.bReturnToOriginalPosition)
-        return 1;
-
     const int iOriginDistance = ComputeDistanceBetween({Hero->PositionX, Hero->PositionY}, m_posOriginal);
+    const int iMaxSpotDistance = std::max({m_iHuntingDistance, m_iObtainingDistance, 1}) + 2;
     const int iLeashDistance = std::max(m_iHuntingDistance, 1);
-    if (m_iSecondsAway <= m_config.iMaxSecondsAway && iOriginDistance <= iLeashDistance)
+
+    if (!m_config.bReturnToOriginalPosition)
+    {
+        if (iOriginDistance <= iMaxSpotDistance)
+            return 1;
+    }
+    else if (m_iSecondsAway <= m_config.iMaxSecondsAway && iOriginDistance <= iLeashDistance)
+    {
         return 1;
+    }
 
     using GameLogic::Automation::MoveResult;
     const MoveResult result = GameLogic::Automation::WalkTo(m_posOriginal.x, m_posOriginal.y);
@@ -1125,6 +1148,22 @@ int CMuHelper::ObtainItem()
         m_iCurrentItem = SelectItemToObtain();
         if (m_iCurrentItem == MAX_ITEMS)
         {
+            return 1;
+        }
+    }
+    else
+    {
+        const ITEM_t& currentDrop = Items[m_iCurrentItem];
+        if (!currentDrop.Object.Live)
+        {
+            DeleteItem(m_iCurrentItem);
+            return 1;
+        }
+        const int itemX = static_cast<int>(currentDrop.Object.Position[0] / TERRAIN_SCALE);
+        const int itemY = static_cast<int>(currentDrop.Object.Position[1] / TERRAIN_SCALE);
+        if (ComputeDistanceBetween(m_posOriginal, {itemX, itemY}) > m_iObtainingDistance)
+        {
+            DeleteItem(m_iCurrentItem);
             return 1;
         }
     }
