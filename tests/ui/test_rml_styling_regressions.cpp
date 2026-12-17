@@ -1021,8 +1021,8 @@ TEST_CASE("the modern server list grows with the dp ratio like the theme's other
     UI::Tests::RmlLayoutFixture fixture;
     const Rml::Vector2i small{1024, 768};
     const Rml::Vector2i large{1920, 1080};
-    const float ratioGrowth = UI::Scaling::CompanionRatio(large.x, large.y) /
-                              UI::Scaling::CompanionRatio(small.x, small.y);
+    const float ratioGrowth =
+        UI::Scaling::CompanionRatio(large.x, large.y) / UI::Scaling::CompanionRatio(small.x, small.y);
     REQUIRE(ratioGrowth > 1.2f);
 
     const auto widths = [&fixture](Rml::Vector2i viewport, float& row, float& panel)
@@ -1207,7 +1207,10 @@ class TextScaleRestore
 {
 public:
     TextScaleRestore() : m_Percent(GameConfig::GetInstance().GetTextScalePercent()) {}
-    ~TextScaleRestore() { GameConfig::GetInstance().SetTextScalePercent(m_Percent); }
+    ~TextScaleRestore()
+    {
+        GameConfig::GetInstance().SetTextScalePercent(m_Percent);
+    }
     TextScaleRestore(const TextScaleRestore&) = delete;
     TextScaleRestore& operator=(const TextScaleRestore&) = delete;
 

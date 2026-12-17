@@ -157,7 +157,10 @@ TEST_CASE("the text scale resizes a theme's dp text but not its box [ui][scale-i
     struct Restore
     {
         int percent = GameConfig::GetInstance().GetTextScalePercent();
-        ~Restore() { GameConfig::GetInstance().SetTextScalePercent(percent); }
+        ~Restore()
+        {
+            GameConfig::GetInstance().SetTextScalePercent(percent);
+        }
     } const restore;
     Fixture fixture({1280, 720});
     Rml::ElementDocument* document = fixture.context->LoadDocumentFromMemory(R"(<rml><head><style>
