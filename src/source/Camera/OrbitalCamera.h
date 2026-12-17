@@ -27,24 +27,42 @@ public:
     void OnActivate(const CameraState& previousState) override;
     void OnDeactivate() override;
     void ResetView() override;
-    const char* GetName() const override { return "Orbital"; }
+    const char* GetName() const override
+    {
+        return "Orbital";
+    }
     bool DescribeState(wchar_t* text, std::size_t textSize) const override;
 
     // Phase 5: Scene-specific reset
     void ResetForScene(EGameScene scene);
 
     // Public accessors for UI
-    float GetRadius() const { return m_Radius; }
-    float GetTotalYaw() const { return m_BaseYaw + m_DeltaYaw; }
-    float GetTotalPitch() const { return m_BasePitch + m_DeltaPitch; }
+    float GetRadius() const
+    {
+        return m_Radius;
+    }
+    float GetTotalYaw() const
+    {
+        return m_BaseYaw + m_DeltaYaw;
+    }
+    float GetTotalPitch() const
+    {
+        return m_BasePitch + m_DeltaPitch;
+    }
 
     // Phase 5: Public accessor for debug display
     void GetTargetPosition(vec3_t outTarget) const;
 
     // Phase 1: Configuration & Frustum Management
-    const CameraConfig& GetConfig() const override { return m_Config; }
+    const CameraConfig& GetConfig() const override
+    {
+        return m_Config;
+    }
     void SetConfig(const CameraConfig& config) override;
-    const Frustum& GetFrustum() const override { return m_Frustum; }
+    const Frustum& GetFrustum() const override
+    {
+        return m_Frustum;
+    }
 
     bool ShouldCullObject(const vec3_t position, float radius) const override
     {
@@ -64,21 +82,21 @@ public:
         vec3_t position;
         position[0] = x;
         position[1] = y;
-        position[2] = 0.0f;  // Objects on ground
+        position[2] = 0.0f; // Objects on ground
         return !m_Frustum.TestSphere(position, radius);
     }
 
 private:
     CameraState& m_State;
-    std::unique_ptr<DefaultCamera> m_pDefaultCamera;  // Internal default camera for base calculation
+    std::unique_ptr<DefaultCamera> m_pDefaultCamera; // Internal default camera for base calculation
 
     // Phase 1: Configuration and frustum
     CameraConfig m_Config;
     Frustum m_Frustum;
 
     // Orbital parameters
-    vec3_t m_InitialCameraOffset;  // Saved offset from character on first frame
-    bool m_bInitialOffsetSet;      // Has initial offset been captured?
+    vec3_t m_InitialCameraOffset; // Saved offset from character on first frame
+    bool m_bInitialOffsetSet;     // Has initial offset been captured?
     vec3_t m_Target;              // Orbit center (character position)
     float m_BaseYaw;              // Initial yaw when activated
     float m_BasePitch;            // Initial pitch when activated
@@ -87,16 +105,16 @@ private:
     float m_Radius;               // Distance from target
 
     // Phase 5: Scene transition tracking
-    int m_LastSceneFlag;          // Track scene changes to reset target
-    bool m_bJustActivated;        // Skip DefaultCamera update on first frame after activation
+    int m_LastSceneFlag;   // Track scene changes to reset target
+    bool m_bJustActivated; // Skip DefaultCamera update on first frame after activation
 
     // Mount offset that was baked into the inherited position at activation time.
     // We subtract this so only the DELTA is applied, avoiding double-offset.
     float m_ActivationMountOffset = 0.0f;
 
     // Constraints
-    static constexpr float MIN_PITCH = -80.0f;  // Look down limit
-    static constexpr float MAX_PITCH = 80.0f;   // Look up limit
+    static constexpr float MIN_PITCH = -80.0f; // Look down limit
+    static constexpr float MAX_PITCH = 80.0f;  // Look up limit
     // Radius values are absolute camera-to-Hero distances in world units.
     // ComputeCameraTransform normalizes the captured offset direction and
     // scales it to m_Radius, so what you set here is what you get on screen.
@@ -106,25 +124,25 @@ private:
     // actual camera-to-Hero distance of ~sqrt(919² + 919² + 1150²) ≈ 1735.
     // DEFAULT matches that so orbital starts at exactly the Default cam's
     // position. MIN/MAX bracket how far the player can move from there.
-    static constexpr float MIN_RADIUS = 600.0f;
-    static constexpr float MAX_RADIUS = 3000.0f;
+    static constexpr float MIN_RADIUS = 500.0f;
+    static constexpr float MAX_RADIUS = 3200.0f;
     static constexpr float DEFAULT_RADIUS = 1735.0f;
 
     // Input state (middle-mouse drag tracking)
     struct InputState
     {
-        bool Rotating = false;             // Middle mouse button held?
+        bool Rotating = false; // Middle mouse button held?
         int LastMouseX = 0;
         int LastMouseY = 0;
-        float LastEffectivePitch = 0.0f;   // Last effective pitch applied (after constraints)
+        float LastEffectivePitch = 0.0f; // Last effective pitch applied (after constraints)
     } m_Input;
 
     // Helper methods
     void HandleInput();
     void UpdateTarget();
     void ComputeCameraTransform();
-    void UpdateFrustum();  // Phase 1: Rebuild frustum from current state
-    void UpdateConfigForView();  // Phase 1: Adjust config based on zoom level and pitch
+    void UpdateFrustum();       // Phase 1: Rebuild frustum from current state
+    void UpdateConfigForView(); // Phase 1: Adjust config based on zoom level and pitch
 
     // OnActivate / ResetForScene helpers
     void LoadConfigForScene(EGameScene scene);

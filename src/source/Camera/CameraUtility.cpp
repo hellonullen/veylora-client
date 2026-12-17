@@ -7,6 +7,8 @@
 #include "CameraManager.h"
 #include "Camera/CameraMove.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
+#include "Scenes/SceneCore.h"
+#include "UI/Core/WindowSystem.h"
 
 // External variable declarations
 extern short g_shCameraLevel;
@@ -17,9 +19,9 @@ extern float g_fSpecialHeight;
 // each binding once per press instead of on every tick.
 namespace
 {
-    bool s_bF9KeyPressed  = false;  // F9  — cycle camera mode
-    bool s_bF11KeyPressed = false;  // F11 — reset active view
-}
+bool s_bF9KeyPressed = false;  // F9  — cycle camera mode
+bool s_bF11KeyPressed = false; // F11 — reset active view
+} // namespace
 
 /**
  * @brief Handles the camera-related function keys (F9, F11).
@@ -31,15 +33,32 @@ namespace
  */
 static void HandleCameraHotkeys()
 {
-    const bool bF9Down  = Core::Input::IsKeyDown(VK_F9);
+    const bool bF9Down = Core::Input::IsKeyDown(VK_F9);
     const bool bF11Down = Core::Input::IsKeyDown(VK_F11);
 
     if (bF9Down && !s_bF9KeyPressed)
+    {
         CameraManager::Instance().CycleToNextMode();
+        if (SceneFlag == MAIN_SCENE && g_pSystemLogBox != nullptr)
+        {
+            const bool isOrbital = CameraManager::Instance().GetCurrentMode() == CameraMode::Orbital;
+            g_pSystemLogBox->AddText(
+                isOrbital
+                    ? L"[Camera] 3D Orbital ON (Middle-Click Drag = Rotate, Wheel = Zoom, F10 = Lock, F11 = Reset)"
+                    : L"[Camera] 3D Orbital OFF (Default Camera)",
+                mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        }
+    }
     if (bF11Down && !s_bF11KeyPressed)
+    {
         CameraManager::Instance().ResetActiveView();
+        if (SceneFlag == MAIN_SCENE && g_pSystemLogBox != nullptr)
+        {
+            g_pSystemLogBox->AddText(L"[Camera] View reset.", mu::ui::window::TYPE_SYSTEM_MESSAGE);
+        }
+    }
 
-    s_bF9KeyPressed  = bF9Down;
+    s_bF9KeyPressed = bF9Down;
     s_bF11KeyPressed = bF11Down;
 }
 
