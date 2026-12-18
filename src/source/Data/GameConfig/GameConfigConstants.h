@@ -228,8 +228,8 @@ inline constexpr bool CfgDefaultDisableSkillEffectModels = false;
 inline constexpr bool CfgDefaultDisableBoids = false;
 inline constexpr bool CfgDefaultDisableWingShadow = false;
 inline constexpr bool CfgDefaultDisableBodyShadows = false;
-inline constexpr int CfgDefaultFpsCap = -1;             // Uncapped
-inline constexpr wchar_t CfgDefaultTexturePack[] = L""; // The original textures
+inline constexpr int CfgDefaultFpsCap = -1; // Uncapped
+inline constexpr wchar_t CfgDefaultTexturePack[] = L"Lorencia_S21_HQ";
 inline constexpr bool CfgDefaultUseS6PlayerModels = true;
 
 // "default" = the target's pick (its GPU device adapter: Vulkan on Windows to avoid
