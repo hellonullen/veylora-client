@@ -748,21 +748,33 @@ bool mu::ui::window::CChatLogWindow::Update()
 
 bool mu::ui::window::CChatLogWindow::Render()
 {
-    if (IsVisible() && m_bShowChatLog)
+    if (IsVisible() && m_bShowChatLog &&
+        (g_pNewUISystem == nullptr ||
+         (!g_pNewUISystem->IsVisible(INTERFACE_MOVEMAP) && !g_pNewUISystem->IsVisible(INTERFACE_OPTION))))
     {
         const int pointed = m_RmlView.GetModel().pointedIndex;
-        if (pointed >= 0)
+        Rml::Element* lines = m_RmlView.Document() ? m_RmlView.Document()->GetElementById("lines") : nullptr;
+        if (pointed >= 0 && lines != nullptr)
         {
-            type_vector_msgs* pvecMsgs = GetMsgs(GetCurrentMsgType());
-            if (pvecMsgs != nullptr && pointed < static_cast<int>(pvecMsgs->size()))
+            const Rml::Vector2f wellPos = lines->GetAbsoluteOffset();
+            const float wellW = lines->GetClientWidth();
+            const float wellH = lines->GetClientHeight();
+            const bool insideLines = g_fWindowMouseX >= wellPos.x &&
+                                     g_fWindowMouseX <= wellPos.x + std::min(wellW, 360.0f) &&
+                                     g_fWindowMouseY >= wellPos.y && g_fWindowMouseY < wellPos.y + wellH;
+            if (insideLines)
             {
-                const CMessageText* pMsgText = (*pvecMsgs)[pointed];
-                if (pMsgText != nullptr && !pMsgText->GetItemTag().empty())
+                type_vector_msgs* pvecMsgs = GetMsgs(GetCurrentMsgType());
+                if (pvecMsgs != nullptr && pointed < static_cast<int>(pvecMsgs->size()))
                 {
-                    ITEM hoveredItem{};
-                    if (TryDecodePostItemTag(pMsgText->GetItemTag(), hoveredItem))
+                    const CMessageText* pMsgText = (*pvecMsgs)[pointed];
+                    if (pMsgText != nullptr && !pMsgText->GetItemTag().empty())
                     {
-                        ::RenderItemInfoAtPx(g_fWindowMouseX, g_fWindowMouseY, &hoveredItem, false, 0, false);
+                        ITEM hoveredItem{};
+                        if (TryDecodePostItemTag(pMsgText->GetItemTag(), hoveredItem))
+                        {
+                            ::RenderItemInfoAtPx(g_fWindowMouseX, g_fWindowMouseY, &hoveredItem, false, 0, false);
+                        }
                     }
                 }
             }
