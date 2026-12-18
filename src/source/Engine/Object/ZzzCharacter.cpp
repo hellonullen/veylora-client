@@ -6,6 +6,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "Data/GameConfig/GameConfig.h"
 #include "Render/Effects/AuraJointLifecycle.h"
 #include "Core/Content/ContentAudit.h"
 #include "Core/Utilities/Random.h"
@@ -11416,7 +11417,8 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                     VectorCopy(Light, o->Light);
                 }
 
-                if (EquipmentLevelSet == 15 && g_pOption->GetRenderLevel() >= 4)
+                if (EquipmentLevelSet == 15 && g_pOption->GetRenderLevel() >= 4 &&
+                    !GameConfig::GetInstance().GetHidePlus15Effect())
                 {
                     // left
                     const bool spawnTrails = rand_fps_check(1);

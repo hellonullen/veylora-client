@@ -396,6 +396,7 @@ mu::ui::window::COptionWindow::COptionWindow()
     m_bDisableBoids = GameConfig::GetInstance().GetDisableBoids();
     m_bDisableWingShadow = GameConfig::GetInstance().GetDisableWingShadow();
     m_bDisableBodyShadows = GameConfig::GetInstance().GetDisableBodyShadows();
+    m_bHidePlus15Effect = GameConfig::GetInstance().GetHidePlus15Effect();
 
     m_iThemeIndex = -1;
     m_iTexturePackIndex = 0;
@@ -570,6 +571,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.Bind("disable_wing_shadow_label", &model.disableWingShadowLabel);
     c.Bind("disable_body_shadows", &model.disableBodyShadows);
     c.Bind("disable_body_shadows_label", &model.disableBodyShadowsLabel);
+    c.Bind("hide_plus15_effect", &model.hidePlus15Effect);
+    c.Bind("hide_plus15_effect_label", &model.hidePlus15EffectLabel);
     c.Bind("skill_effect_models_locked", &model.skillEffectModelsLocked);
     c.Bind("boids_locked", &model.boidsLocked);
     c.Bind("body_shadows_locked", &model.bodyShadowsLocked);
@@ -717,6 +720,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleDisableWingShadow(); });
     c.BindEventCallback("option_toggle_disable_body_shadows",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleDisableBodyShadows(); });
+    c.BindEventCallback("option_toggle_hide_plus15_effect",
+        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleHidePlus15Effect(); });
     c.BindEventCallback("option_toggle_enhanced_graphics",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlToggleEnhancedGraphics(); });
@@ -952,6 +957,7 @@ void mu::ui::window::COptionWindow::OpenningProcess()
     m_bDisableBoids = GameConfig::GetInstance().GetDisableBoids();
     m_bDisableWingShadow = GameConfig::GetInstance().GetDisableWingShadow();
     m_bDisableBodyShadows = GameConfig::GetInstance().GetDisableBodyShadows();
+    m_bHidePlus15Effect = GameConfig::GetInstance().GetHidePlus15Effect();
 
     RefreshThemeChoices();
     m_iUIScaleIndex = FindCurrentUIScaleIndex();
@@ -992,6 +998,7 @@ void mu::ui::window::COptionWindow::SyncImpliedEffectRows(OptionRmlModel& model)
     syncFlag(model.disableBoids, "disable_boids", m_bDisableBoids || m_bDisableEffects);
     syncFlag(model.disableBodyShadows, "disable_body_shadows", m_bDisableBodyShadows || noBodyShadows);
     syncFlag(model.disableWingShadow, "disable_wing_shadow", m_bDisableWingShadow || noWingShadow);
+    syncFlag(model.hidePlus15Effect, "hide_plus15_effect", m_bHidePlus15Effect);
 }
 
 void mu::ui::window::COptionWindow::RmlToggleDropdown(int dropdownId)
@@ -1317,6 +1324,13 @@ void mu::ui::window::COptionWindow::RmlToggleDisableBodyShadows()
     m_bDisableBodyShadows = !m_bDisableBodyShadows;
     SetDisableBodyShadows(m_bDisableBodyShadows);
     GameConfig::GetInstance().SetDisableBodyShadows(m_bDisableBodyShadows);
+    GameConfig::GetInstance().Save();
+}
+
+void mu::ui::window::COptionWindow::RmlToggleHidePlus15Effect()
+{
+    m_bHidePlus15Effect = !m_bHidePlus15Effect;
+    GameConfig::GetInstance().SetHidePlus15Effect(m_bHidePlus15Effect);
     GameConfig::GetInstance().Save();
 }
 
@@ -2263,6 +2277,11 @@ void mu::ui::window::COptionWindow::SyncRmlModel()
     SyncLabel(model.disableBoidsLabel, "disable_boids_label", I18N::Game::DisableAmbientWildlife);
     SyncLabel(model.disableWingShadowLabel, "disable_wing_shadow_label", I18N::Game::DisableWingShadow);
     SyncLabel(model.disableBodyShadowsLabel, "disable_body_shadows_label", I18N::Game::DisableShadows);
+    if (model.hidePlus15EffectLabel != "Hide +15 Set Effect")
+    {
+        model.hidePlus15EffectLabel = "Hide +15 Set Effect";
+        m_RmlView.MarkDirty("hide_plus15_effect_label");
+    }
     SyncLabel(model.enhancedGraphicsLabel, "enhanced_graphics_label", I18N::Game::EnhancedGraphics);
     SyncLabel(model.lookLightingLabel, "look_lighting_label", I18N::Game::EnhancedLighting);
     SyncLabel(model.lookDynamicLightsLabel, "look_dynamic_lights_label", I18N::Game::DynamicLights);

@@ -568,6 +568,10 @@
 						<span class="opt-label">{{disable_wing_shadow_label}}</span>
 						<div class="opt-control"><div class="opt-toggle" data-class-checked="disable_wing_shadow"><div class="opt-toggle-knob"></div></div></div>
 					</div>
+					<div class="opt-row opt-toggle-row" data-event-click="option_toggle_hide_plus15_effect">
+						<span class="opt-label">{{hide_plus15_effect_label}}</span>
+						<div class="opt-control"><div class="opt-toggle" data-class-checked="hide_plus15_effect"><div class="opt-toggle-knob"></div></div></div>
+					</div>
 				</div>
 
 				<div class="opt-page" data-class-hidden="active_tab != 2">

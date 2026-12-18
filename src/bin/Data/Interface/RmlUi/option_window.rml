@@ -575,6 +575,12 @@
 				<div class="checkbox-tick"></div>
 			</div>
 		</div>
+		<div class="option-row option-checkbox-row" data-event-click="option_toggle_hide_plus15_effect">
+			<span class="option-row-label">{{hide_plus15_effect_label}}</span>
+			<div class="checkbox-box" data-class-checked="hide_plus15_effect">
+				<div class="checkbox-tick"></div>
+			</div>
+		</div>
 	</div>
 
 	<div class="option-tab-panel" data-class-hidden="active_tab != 2">

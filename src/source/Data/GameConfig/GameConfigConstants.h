@@ -116,6 +116,7 @@ inline constexpr wchar_t CfgKeyDisableBoids[] = L"DisableBoids";
 inline constexpr wchar_t CfgKeyDisableWingShadow[] = L"DisableWingShadow";
 // Every body shadow: characters, their wings and pets, objects and wildlife.
 inline constexpr wchar_t CfgKeyDisableBodyShadows[] = L"DisableBodyShadows";
+inline constexpr wchar_t CfgKeyHidePlus15Effect[] = L"HidePlus15Effect";
 // User-chosen FPS cap when VSync is off; -1 = uncapped. Same promotion story as the toggles
 // above, this time for the console-only `$fps <N>` diagnostic.
 inline constexpr wchar_t CfgKeyFpsCap[] = L"FpsCap";
@@ -228,6 +229,7 @@ inline constexpr bool CfgDefaultDisableSkillEffectModels = false;
 inline constexpr bool CfgDefaultDisableBoids = false;
 inline constexpr bool CfgDefaultDisableWingShadow = false;
 inline constexpr bool CfgDefaultDisableBodyShadows = false;
+inline constexpr bool CfgDefaultHidePlus15Effect = false;
 inline constexpr int CfgDefaultFpsCap = -1; // Uncapped
 inline constexpr wchar_t CfgDefaultTexturePack[] = L"Lorencia_S21_HQ";
 inline constexpr bool CfgDefaultUseS6PlayerModels = true;

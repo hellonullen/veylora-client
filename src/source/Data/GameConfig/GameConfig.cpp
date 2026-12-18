@@ -242,6 +242,7 @@ void GameConfig::LoadRenderSettings()
     m_disableBoids = ReadBool(CfgSectionRender, CfgKeyDisableBoids, CfgDefaultDisableBoids);
     m_disableWingShadow = ReadBool(CfgSectionRender, CfgKeyDisableWingShadow, CfgDefaultDisableWingShadow);
     m_disableBodyShadows = ReadBool(CfgSectionRender, CfgKeyDisableBodyShadows, CfgDefaultDisableBodyShadows);
+    m_hidePlus15Effect = ReadBool(CfgSectionRender, CfgKeyHidePlus15Effect, CfgDefaultHidePlus15Effect);
     m_fpsCap = ReadInt(CfgSectionRender, CfgKeyFpsCap, CfgDefaultFpsCap);
     m_texturePack = ReadString(CfgSectionRender, CfgKeyTexturePack, CfgDefaultTexturePack);
     m_useS6PlayerModels = ReadBool(CfgSectionRender, CfgKeyUseS6PlayerModels, CfgDefaultUseS6PlayerModels);
@@ -277,6 +278,7 @@ void GameConfig::SaveRenderSettings()
     WriteBool(CfgSectionRender, CfgKeyDisableBoids, m_disableBoids);
     WriteBool(CfgSectionRender, CfgKeyDisableWingShadow, m_disableWingShadow);
     WriteBool(CfgSectionRender, CfgKeyDisableBodyShadows, m_disableBodyShadows);
+    WriteBool(CfgSectionRender, CfgKeyHidePlus15Effect, m_hidePlus15Effect);
     WriteInt(CfgSectionRender, CfgKeyFpsCap, m_fpsCap);
     WriteString(CfgSectionRender, CfgKeyTexturePack, m_texturePack);
     WriteBool(CfgSectionRender, CfgKeyUseS6PlayerModels, m_useS6PlayerModels);
@@ -427,6 +429,11 @@ void GameConfig::SetDisableWingShadow(bool disabled)
 void GameConfig::SetDisableBodyShadows(bool disabled)
 {
     m_disableBodyShadows = disabled;
+}
+
+void GameConfig::SetHidePlus15Effect(bool hide)
+{
+    m_hidePlus15Effect = hide;
 }
 
 void GameConfig::SetFpsCap(int fps)
