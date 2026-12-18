@@ -1,8 +1,11 @@
 ﻿
 #include "stdafx.h"
 #include "UI/Inventory/MyInventory.h"
+#include "UI/Placement/WindowPlacement.h"
 #include "UI/Core/WindowSystem.h"
 #include "UI/Inventory/CarriedItems.h"
+#include "UI/Inventory/WornItemFit.h"
+#include "Render/Items/ScopedItemDrawScale.h"
 #include "I18N/All.h"
 extern bool SelectFlag;
 #ifdef _EDITOR
@@ -49,6 +52,7 @@ extern bool SelectFlag;
 #include "UI/RmlBridge/RmlStyleKeys.h"
 #include "UI/RmlBridge/RmlDraggable.h"
 #include "UI/RmlBridge/RmlElementBox.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
 #include "UI/RmlBridge/RmlDocumentVisibility.h"
@@ -172,7 +176,16 @@ void CMyInventory::BindRmlModel(Rml::DataModelConstructor& c, MyInventoryRmlMode
     c.Bind("slot_states", &model.slotStates);
     UI::Items::RegisterItemGridCells(c);
     c.Bind("grid_cells", &model.gridCells);
+    c.Bind("companion_open", &model.companionOpen);
+    c.Bind("repair_active", &model.repairActive);
+    c.Bind("tab_bag", &model.tabBag);
+    c.Bind("tab_extension", &model.tabExtension);
+    c.Bind("extension_open", &model.extensionOpen);
+    c.Bind("item_hotkey_assign_open", &model.itemHotkeyAssignOpen);
 
+    c.BindEventCallback("my_inventory_item_hotkey_assign",
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList& args)
+                        { OnItemHotkeyAssignClick(args.empty() ? HOTKEY_Q : args[0].Get<int>()); });
     c.BindEventCallback("my_inventory_set_option_hover",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
         {
@@ -574,7 +587,10 @@ void CMyInventory::SyncNativeLayout()
         Rml::Element* box = document != nullptr ? document->GetElementById(anchor.id) : nullptr;
         Rml::Vector2f offset;
         Rml::Vector2f size;
-        if (box == nullptr || !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
+        // A slot the theme hides keeps the box it had: it is neither hit nor drawn. Only once the document
+        // itself reads as shown, as it does not yet the frame it opens.
+        const bool hidden = box != nullptr && document->IsVisible() && !box->IsVisible(true);
+        if (box == nullptr || hidden || !UI::RmlBridge::DrawnBox(*box, Rml::BoxArea::Border, offset, size))
             offset = size = Rml::Vector2f(0.f, 0.f);
         slot.x = offset.x;
         slot.y = offset.y;
@@ -583,6 +599,11 @@ void CMyInventory::SyncNativeLayout()
 
         const std::string itemId = std::string(anchor.id) + "_item";
         Rml::Element* item = document != nullptr ? document->GetElementById(itemId) : nullptr;
+        if (hidden)
+        {
+            slot.itemX = slot.itemY = slot.itemWidth = slot.itemHeight = 0.f;
+            continue;
+        }
         if (item == nullptr || !UI::RmlBridge::DrawnBox(*item, Rml::BoxArea::Border, offset, size))
             continue;
         slot.itemX = offset.x;
@@ -633,8 +654,51 @@ void CMyInventory::SetRepairMode(bool bRepair)
     }
 }
 
+bool CMyInventory::OffersItemHotkeyHold() const
+{
+    if (!IsVisible() || m_pNewInventoryCtrl == nullptr || CInventoryCtrl::GetPickedItem() != nullptr)
+        return false;
+    const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPointer();
+    return pItem != nullptr && CanRegisterItemHotKey(pItem->Type);
+}
+
+void CMyInventory::ArmItemHotkeyAtPointer()
+{
+    if (!OffersItemHotkeyHold())
+        return;
+    const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPointer();
+    m_ArmedHotkeyItem = ArmedHotkeyItem{pItem->Type, pItem->Level};
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void CMyInventory::OnItemHotkeyAssignClick(int iHotKey)
+{
+    if (!m_ArmedHotkeyItem || iHotKey < HOTKEY_Q || iHotKey > HOTKEY_R)
+        return;
+    const bool changed = g_pMainFrame->GetItemHotKey(iHotKey) != m_ArmedHotkeyItem->type ||
+                         g_pMainFrame->GetItemHotKeyLevel(iHotKey) != m_ArmedHotkeyItem->level;
+    g_pMainFrame->SetItemHotKey(iHotKey, m_ArmedHotkeyItem->type, m_ArmedHotkeyItem->level);
+    // Saved as it changes, as Ctrl and the letter do.
+    if (changed)
+        SaveOptionsIfInGame();
+    m_ArmedHotkeyItem.reset();
+    PlayBuffer(SOUND_CLICK01);
+}
+
+void CMyInventory::DisarmItemHotkeyOnOtherPress()
+{
+    if (!m_ArmedHotkeyItem || !IsPress(VK_LBUTTON))
+        return;
+    Rml::ElementDocument* document = m_RmlView.Document();
+    if (document != nullptr && UI::RmlBridge::IsPointerWithin(document->GetElementById("item_hotkey_assign")))
+        return;
+    m_ArmedHotkeyItem.reset();
+}
+
 bool CMyInventory::UpdateMouseEvent()
 {
+    DisarmItemHotkeyOnOtherPress();
+
     if (m_pNewInventoryCtrl && !m_pNewInventoryCtrl->UpdateMouseEvent())
         return false;
 
@@ -937,8 +1001,20 @@ void CMyInventory::SyncRmlModel()
         || g_pNewUISystem->IsVisible(INTERFACE_MIXINVENTORY)
         || g_pNewUISystem->IsVisible(mu::ui::window::INTERFACE_LUCKYITEMWND)
         || g_pNewUISystem->IsVisible(INTERFACE_STORAGE);
+    if (m_RmlView.GetModel().companionOpen != otherWindowOpen)
+    {
+        m_RmlView.GetModel().companionOpen = otherWindowOpen;
+        m_RmlView.MarkDirty("companion_open");
+        // A theme may size the window by it: the windows beside it move.
+        UI::Placement::Invalidate();
+    }
 
     syncBool(&MyInventoryRmlModel::repairVisible, "repair_visible", m_bRepairEnableLevel && !otherWindowOpen);
+    syncBool(&MyInventoryRmlModel::repairActive, "repair_active", m_RepairMode == SEASON3B::REPAIR_MODE_ON);
+    syncWide(&MyInventoryRmlModel::tabBag, "tab_bag", I18N::Game::Inventory);
+    syncWide(&MyInventoryRmlModel::tabExtension, "tab_extension", I18N::Game::ExpandedInventory);
+    syncBool(&MyInventoryRmlModel::extensionOpen, "extension_open", g_pNewUISystem->IsVisible(INTERFACE_INVENTORY_EXT));
+    syncBool(&MyInventoryRmlModel::itemHotkeyAssignOpen, "item_hotkey_assign_open", m_ArmedHotkeyItem.has_value());
     syncWide(&MyInventoryRmlModel::repairTooltip, "repair_tooltip", I18N::Game::RepairL);
 
     syncBool(&MyInventoryRmlModel::myShopVisible, "myshop_visible", m_bMyShopOpen && !otherWindowOpen);
@@ -1051,31 +1127,23 @@ void CMyInventory::Render3D()
     const float scale = panel != nullptr ? UI::RmlBridge::DrawnScale(*panel) : 1.f;
     for (int i = 0; i < MAX_EQUIPMENT_INDEX; i++)
     {
-        const ITEM* pEquippedItem = &CharacterMachine->Equipment[i];
-        if (pEquippedItem->Type >= 0)
-        {
-            float y = 0.f;
-            if (i == EQUIPMENT_ARMOR)
-            {
-                y = m_EquipmentSlots[i].itemY - 10.f * scale;
-            }
-            else
-            {
-                y = m_EquipmentSlots[i].itemY;
-            }
-
-            RenderItem3D(
-                m_EquipmentSlots[i].itemX,
-                y,
-                m_EquipmentSlots[i].itemWidth,
-                m_EquipmentSlots[i].itemHeight,
-                pEquippedItem->Type,
-                pEquippedItem->Level,
-                pEquippedItem->ExcellentFlags,
-                pEquippedItem->AncientDiscriminator,
-                false);
-        }
+        const ITEM& equippedItem = CharacterMachine->Equipment[i];
+        // A slot the theme hides has no item box (SyncNativeLayout()).
+        if (equippedItem.Type >= 0 && m_EquipmentSlots[i].itemWidth > 0.f)
+            RenderWornItem(i, equippedItem, scale);
     }
+}
+
+void CMyInventory::RenderWornItem(int iSlotIndex, const ITEM& item, float scale) const
+{
+    const EQUIPMENT_ITEM& slot = m_EquipmentSlots[iSlotIndex];
+    const ITEM_ATTRIBUTE& attribute = ItemAttribute[item.Type];
+    const UI::Items::WornItemDraw draw =
+        UI::Items::WornItemDrawFor(UI::RmlBridge::ThemeFitsWornItems(), iSlotIndex == EQUIPMENT_ARMOR, slot.itemWidth,
+                                   slot.itemHeight, scale, attribute.Width, attribute.Height);
+    const Render::Items::ScopedItemDrawScale drawScale(draw.drawScale);
+    RenderItem3D(slot.itemX, slot.itemY - draw.lift * scale, slot.itemWidth, slot.itemHeight, item.Type, item.Level,
+                 item.ExcellentFlags, item.AncientDiscriminator, false);
 }
 
 bool CMyInventory::IsVisible() const
@@ -1086,6 +1154,7 @@ bool CMyInventory::IsVisible() const
 void CMyInventory::OpenningProcess()
 {
     SetRepairMode(false);
+    m_ArmedHotkeyItem.reset();
 
     m_MyShopMode = MYSHOP_MODE_OPEN;
     ChangeMyShopButtonStateOpen();
@@ -1125,6 +1194,7 @@ void CMyInventory::ClosingProcess()
     m_pNewInventoryCtrl->BackupPickedItem();
     RepairEnable = 0;
     SetRepairMode(false);
+    m_ArmedHotkeyItem.reset();
 }
 
 float CMyInventory::GetLayerDepth()
@@ -1563,10 +1633,12 @@ bool CMyInventory::EquipmentWindowProcess()
 
                 if (g_pNewUISystem->IsVisible(INTERFACE_NPCSHOP) && g_pNPCShop->IsRepairShop())
                 {
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
                     GameLogic::Items::RequestRepair(m_iPointedSlot, false);
                 }
                 else if (m_bRepairEnableLevel == true)
                 {
+                    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested});
                     GameLogic::Items::RequestRepair(m_iPointedSlot, true);
                 }
 

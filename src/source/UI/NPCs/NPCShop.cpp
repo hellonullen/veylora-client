@@ -5,6 +5,7 @@
 
 #include "Audio/DSPlaySound.h"
 #include "UI/Core/WindowSystem.h"
+#include "UI/Core/UiExtension.h"
 #include "UI/RmlBridge/RmlPointer.h"
 #include "UI/RmlBridge/RmlWindowClose.h"
 #include "UI/Dialogs/CommonMessageBox.h"
@@ -31,6 +32,16 @@ using namespace SEASON3B;
 using namespace mu::ui::window;
 
 extern int BuyCost;
+
+namespace
+{
+// Asks for the repair of everything the hero wears, and tells the UI extensions the player asked for it.
+void RequestRepairAll()
+{
+    mu::ui::NotifyGameFeedback({.kind = mu::ui::GameFeedback::Kind::RepairRequested, .allItems = true});
+    GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false);
+}
+} // namespace
 
 mu::ui::window::CNPCShop::CNPCShop()
 {
@@ -102,6 +113,7 @@ void mu::ui::window::CNPCShop::BindRmlModel(Rml::DataModelConstructor& c, NPCSho
 
     c.Bind("repair_visible", &model.repairVisible);
     c.Bind("repair_tooltip", &model.repairTooltip);
+    c.Bind("repair_active", &model.repairActive);
     c.Bind("repair_all_tooltip", &model.repairAllTooltip);
     c.Bind("repair_all_label", &model.repairAllLabel);
     c.Bind("repair_gold_text", &model.repairGoldText);
@@ -109,8 +121,8 @@ void mu::ui::window::CNPCShop::BindRmlModel(Rml::DataModelConstructor& c, NPCSho
 
     c.BindEventCallback("npc_shop_repair_click",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { ToggleState(); });
-    c.BindEventCallback("npc_shop_repair_all_click", [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
-                        { GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false); });
+    c.BindEventCallback("npc_shop_repair_all_click",
+                        [](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RequestRepairAll(); });
 }
 
 void mu::ui::window::CNPCShop::BuildRmlUi()
@@ -223,7 +235,7 @@ bool mu::ui::window::CNPCShop::UpdateKeyEvent()
 
     if (mu::ui::window::IsRepeat(VK_SHIFT) && mu::ui::window::IsPress('L'))
     {
-        GameLogic::Items::RequestRepair(GameLogic::Items::PendingRepair::AllEquipment, false);
+        RequestRepairAll();
         return false;
     }
     if (mu::ui::window::IsPress('L'))
@@ -313,6 +325,7 @@ void mu::ui::window::CNPCShop::SyncRmlModel()
     syncWide(&NPCShopRmlModel::taxRateText, "tax_rate_text", taxRateBuf);
 
     syncBool(&NPCShopRmlModel::repairVisible, "repair_visible", m_bRepairShop);
+    syncBool(&NPCShopRmlModel::repairActive, "repair_active", m_dwShopState == SHOP_STATE_REPAIR);
     syncWide(&NPCShopRmlModel::repairTooltip, "repair_tooltip", I18N::Game::RepairL);
     syncWide(&NPCShopRmlModel::repairAllTooltip, "repair_all_tooltip", I18N::Game::RepairAllA);
     syncWide(&NPCShopRmlModel::repairAllLabel, "repair_all_label", I18N::Game::RepairAll);

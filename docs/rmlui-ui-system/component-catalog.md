@@ -390,6 +390,10 @@ The [frame lifecycle](README.md#frame-lifecycle-render-seams) describes renderin
 with the UI item camera. Its drawer uses window pixels; `Sync(image, enabled)` reads the drawn
 image box, sizes the target and sets its source. The camera is cropped to that box and restored
 after drawing. `SetFieldOfView()` handles features that use a different item-camera field of view.
+The image box is read through its parent's transform (`ItemViewBox.h`): RmlUi updates an element's
+transform only when it draws it, and the image stays hidden until it has a frame, so a window scaled
+while it was hidden would otherwise size the first frames at the old scale. While the document is still
+hidden under a transform, the target waits a frame.
 
 References: `CItemHotKey`, the confirm dialog's item preview and `EventItemEntryView`.
 Use drawn slot geometry when framing an item; do not copy RCSS dimensions into C++.
@@ -405,6 +409,18 @@ items and remaining effects draw into the window's item-camera target.
 `GridGeometry`. Rendering, hit tests, drop targets and tooltips use that geometry. RCSS owns
 `--item-cell` and grid dimensions. `PickupAnchor` stores a drag's hold point in cells so it works
 between grids with different pitches. `CMyInventory` is the reference, including equipment slots.
+
+The theme's cells say more than the pitch (`ThemeGridLayout.h`, read with the geometry). A cell
+laid out larger than the original's 20 units draws its items that much larger, the held item too
+(`Render::Items::ScopedItemDrawScale`); a window's own scale does not count, since it scales the
+items already. A grid whose later rows the theme moves away from where they would follow (a tall
+shop or vault grid drawn as two blocks side by side) is split there (`SplitGrid.h`): the cells keep
+their numbers, each row is hit and drawn in its block, and an item reaching across the split is
+drawn smaller inside the block holding more of its rows. A grid inside panes that scroll or clip it
+is hit only where they show it (`ShownArea.h`). An equipment slot the theme hides is neither hit
+nor drawn. The item hotkey icons follow the same rule as the cells: an `.item-icon` laid out larger
+than 20 dp draws its item larger. The shipped themes use 20-unit cells and icons in one block that
+nothing clips, which asks for none of this.
 
 A held item lands on the cell under the centre of its first cell (`GridGeometry::ItemCellOf`),
 as in the original client, so a box a few pixels off a cell line still lands on the nearest cell.
@@ -434,6 +450,25 @@ resolve normal/master skill atlas sprites and lit/grey states. Link `skill_icons
 `master_skill_icons.rcss`, then bind the resolved `image(...)` decorator.
 The skill HUD, master tree and MU Helper provide references. Skill meaning and availability stay
 in the feature; this helper resolves presentation assets.
+
+## Hotkeys without a right button
+
+A mouse binds a skill to a hotkey with Ctrl and a digit over its cell, an item with Ctrl and
+Q/W/E/R over it, and uses a Q/W/E/R slot's item with the right button. For a pointer without a
+right button (a UI extension's `PointerCapabilities`), a theme can wire the same:
+
+| Need | Markup |
+|---|---|
+| Arm a skill of the list by holding a press on it | `data-event-mousedown="skill_cell_press(cell.skill_index)"` on the grid and pet cells ([`HotkeyAssign`](../../src/source/UI/HUD/Skills/SkillHotkeyAssign.h)) |
+| Bind the armed skill | digit buttons with `skill_assign_click(1)` ... `skill_assign_click(0)`, shown while `skill_assign_open` |
+| Use a slot's item | `data-event-click="item_hotkey_click(N)"` on the Q/W/E/R slots |
+| Put an item on a slot | Q/W/E/R buttons in `#item_hotkey_assign` of `my_inventory.rml` with `my_inventory_item_hotkey_assign(N)`, shown while `item_hotkey_assign_open`; the platform's input arms the item (`CMyInventory::ArmItemHotkeyAtPointer()`) |
+| Show the other five skill hotkeys | a button sending `skill_set_flip('press')`, `skill_set_flip('leave')` and `skill_set_flip('click')` ([`HotkeySetFlip`](../../src/source/UI/HUD/Skills/HotkeySetFlip.h)); held, it opens the skill list |
+| Title, hint and digit label of the list | `skills_label`, `skills_hint`, `assign_label` |
+
+The presses and slot clicks act only without a right button, so the same markup keeps a mouse's
+behaviour. The skill tooltip shows only while hover hints show. No shipped theme wires these;
+their documents carry `rml-contract-optional-callback` markers.
 
 ## Sprite digits
 

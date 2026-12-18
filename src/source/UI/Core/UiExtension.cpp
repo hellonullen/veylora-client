@@ -75,6 +75,16 @@ bool ShowsHoverHintsFor(std::span<UiExtension* const> extensions)
     return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->ShowsHoverHints(); });
 }
 
+bool ShowsSelectedMonsterNameFor(std::span<UiExtension* const> extensions)
+{
+    return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->ShowsSelectedMonsterName(); });
+}
+
+bool FocusesFilledInLoginFor(std::span<UiExtension* const> extensions)
+{
+    return std::ranges::all_of(extensions, [](const UiExtension* e) { return e->FocusesFilledInLogin(); });
+}
+
 const UI::RmlBridge::DocumentPlacement* ExtensionPlacementFor(std::string_view documentName,
                                                               std::span<UiExtension* const> extensions)
 {
@@ -128,6 +138,22 @@ void NotifyHudVisibility(bool sceneAllowsShow)
     for (UiExtension* extension : UiExtensions())
     {
         extension->SyncHudVisibility(sceneAllowsShow);
+    }
+}
+
+void NotifyBeforeUpdate(Rml::Context& context)
+{
+    for (UiExtension* extension : UiExtensions())
+    {
+        extension->BeforeUpdate(context);
+    }
+}
+
+void NotifyGameFeedback(const GameFeedback& feedback)
+{
+    for (UiExtension* extension : UiExtensions())
+    {
+        extension->OnGameFeedback(feedback);
     }
 }
 } // namespace mu::ui
