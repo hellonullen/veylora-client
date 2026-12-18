@@ -296,7 +296,8 @@ int ExecuteSkill(CHARACTER* c, ActionSkillType Skill, float Distance)
     {
         CheckTarget(c, Skill, Distance);
 
-        if (CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY))
+        const bool hasAttackTarget = SelectedCharacter != -1 && CheckAttack();
+        if (!hasAttackTarget || CheckWall((c->PositionX), (c->PositionY), TargetX, TargetY))
         {
             for (int i = EQUIPMENT_WEAPON_RIGHT; i <= EQUIPMENT_WEAPON_LEFT; i++)
             {

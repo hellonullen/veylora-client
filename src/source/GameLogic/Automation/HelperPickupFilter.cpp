@@ -35,6 +35,10 @@ bool ShouldPickUpHelperItem(const MUHelper::ConfigData& config, ITEM* item)
         const std::wstring displayName = GetItemDisplayName(item);
         for (const auto& keyword : config.aExtraItems)
         {
+            if (keyword.empty())
+            {
+                continue;
+            }
             if (displayName.find(keyword) != std::wstring::npos)
             {
                 return true;
