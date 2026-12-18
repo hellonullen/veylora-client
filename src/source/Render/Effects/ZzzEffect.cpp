@@ -1438,8 +1438,9 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
 
                 o->BlendMesh = 0;
                 o->Scale = 1.f;
-                o->Direction[1] = -70.f;
-                o->LifeTime = 30;
+                o->Direction[1] = -30.f;
+                o->Gravity = -10.f;
+                o->LifeTime = 40;
 
                 if (o->SubType == 2)
                 {
