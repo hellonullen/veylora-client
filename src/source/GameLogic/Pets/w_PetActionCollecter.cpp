@@ -161,7 +161,9 @@ bool PetActionCollecter::Move(OBJECT* obj, CHARACTER* Owner, int targetKey, doub
 
     case eAction_Get:
     {
-        if (!m_isRooting || SEARCH_LENGTH < Distance || CompTimeControl(3000, m_dwRootingTime))
+        if (!m_isRooting || SEARCH_LENGTH < Distance || CompTimeControl(3000, m_dwRootingTime) ||
+            m_RootItem.itemIndex < 0 || m_RootItem.itemIndex >= MAX_ITEMS || !Items[m_RootItem.itemIndex].Object.Live ||
+            Items[m_RootItem.itemIndex].Item.Type != ITEM_ZEN)
         {
             m_isRooting = false;
             m_dwRootingTime = GetTickCount();
