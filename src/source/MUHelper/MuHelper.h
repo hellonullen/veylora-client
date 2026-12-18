@@ -117,6 +117,7 @@ private:
     int m_iObtainingDistance;
     std::chrono::steady_clock::time_point m_now;
     std::chrono::steady_clock::time_point m_nextSecondAt;
+    std::chrono::steady_clock::time_point m_nextPickupAt;
     int m_iSecondsElapsed;
     int m_iNextBuffCastAt;
     int m_iSecondsAway;

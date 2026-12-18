@@ -35,6 +35,7 @@ constexpr int MAX_ACTIONABLE_DISTANCE = 10;
 constexpr int DEFAULT_DURABILITY_THRESHOLD = 50;
 constexpr auto PICKUP_RETRY_DELAY = std::chrono::seconds(1);
 constexpr auto PICKUP_REQUEST_RETRY_DELAY = std::chrono::seconds(3);
+constexpr auto PICKUP_REACTION_DELAY = std::chrono::milliseconds(500);
 constexpr int MAX_PICKUP_REQUESTS = 3;
 constexpr auto TARGET_RETRY_DELAY = std::chrono::seconds(2);
 
@@ -76,6 +77,10 @@ void CMuHelper::Load(const ConfigData& config)
 {
     m_attackSkills.Reset();
     m_config = config;
+    if (!m_config.bPickAllItems && !m_config.bPickSelectItems)
+    {
+        m_iCurrentItem = MAX_ITEMS;
+    }
     m_iHuntingDistance = ComputeDistanceByRange(m_config.iHuntingRange);
     m_iObtainingDistance = ComputeDistanceByRange(m_config.iObtainingRange);
 }
@@ -142,6 +147,7 @@ void CMuHelper::Start()
     m_iSecondsAway = 0;
     m_now = std::chrono::steady_clock::now();
     m_nextSecondAt = m_now + std::chrono::seconds(1);
+    m_nextPickupAt = m_now;
     m_iNextBuffCastAt = 0;
 
     m_bTimerActivatedBuffOngoing = false;
@@ -1143,8 +1149,18 @@ ActionSkillType CMuHelper::GetDrainLifeSkill()
 
 int CMuHelper::ObtainItem()
 {
+    if (!m_config.bPickAllItems && !m_config.bPickSelectItems)
+    {
+        m_iCurrentItem = MAX_ITEMS;
+        return 1;
+    }
+
     if (m_iCurrentItem == MAX_ITEMS)
     {
+        if (m_now < m_nextPickupAt)
+        {
+            return 1;
+        }
         m_iCurrentItem = SelectItemToObtain();
         if (m_iCurrentItem == MAX_ITEMS)
         {
@@ -1184,14 +1200,17 @@ int CMuHelper::ObtainItem()
             return 1;
         }
         m_itemRetryAt[m_iCurrentItem] = m_now + PICKUP_REQUEST_RETRY_DELAY * (1 << (iRequests - 1));
+        m_nextPickupAt = m_now + PICKUP_REACTION_DELAY;
         m_iCurrentItem = MAX_ITEMS;
         return 1;
     }
     case PickupResult::Gone:
         DeleteItem(m_iCurrentItem);
+        m_nextPickupAt = m_now + PICKUP_REACTION_DELAY;
         return 1;
     case PickupResult::NoPath:
         m_itemRetryAt[m_iCurrentItem] = m_now + PICKUP_RETRY_DELAY;
+        m_nextPickupAt = m_now + PICKUP_REACTION_DELAY;
         m_iCurrentItem = MAX_ITEMS;
         return 1;
     case PickupResult::Approaching:
@@ -1220,7 +1239,7 @@ void CMuHelper::AddItem(int iItemId, POINT posWhere)
 {
     _itemsLock.lock();
     m_setItems.insert(iItemId);
-    m_itemRetryAt.erase(iItemId);
+    m_itemRetryAt[iItemId] = std::chrono::steady_clock::now() + PICKUP_REACTION_DELAY;
     m_itemPickupRequests.erase(iItemId);
     _itemsLock.unlock();
 }
