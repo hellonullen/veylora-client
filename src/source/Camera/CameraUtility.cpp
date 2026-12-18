@@ -39,13 +39,13 @@ static void HandleCameraHotkeys()
     if (bF9Down && !s_bF9KeyPressed)
     {
         CameraManager::Instance().CycleToNextMode();
+        const bool isOrbital = CameraManager::Instance().GetCurrentMode() == CameraMode::Orbital;
+        CameraManager::Instance().SetZoomLocked(!isOrbital);
         if (SceneFlag == MAIN_SCENE && g_pSystemLogBox != nullptr)
         {
-            const bool isOrbital = CameraManager::Instance().GetCurrentMode() == CameraMode::Orbital;
             g_pSystemLogBox->AddText(
-                isOrbital
-                    ? L"[Camera] 3D Orbital ON (Middle-Click Drag = Rotate, Wheel = Zoom, F10 = Lock, F11 = Reset)"
-                    : L"[Camera] 3D Orbital OFF (Default Camera)",
+                isOrbital ? L"[Camera] 3D Camera & Zoom ON (Middle-Click = Rotate, Wheel = Zoom, F9 = OFF, F11 = Reset)"
+                          : L"[Camera] 3D Camera & Zoom OFF (Default Camera)",
                 mu::ui::window::TYPE_SYSTEM_MESSAGE);
         }
     }
