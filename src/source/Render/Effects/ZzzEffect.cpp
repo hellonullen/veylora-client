@@ -1431,7 +1431,6 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
                 break;
             case MODEL_ARROW_BOMB:
                 o->Velocity = 1.f;
-                o->LifeTime = 30;
                 AngleMatrix(o->Angle, Matrix);
                 Vector(-10.f, -60.f, 135.f, p1);
                 VectorRotate(p1, Matrix, p2);
@@ -1439,9 +1438,8 @@ void CreateEffect(int Type, vec3_t Position, vec3_t Angle, vec3_t Light, int Sub
 
                 o->BlendMesh = 0;
                 o->Scale = 1.f;
-                o->Direction[1] = -30.f;
-                o->Gravity = -10.f;
-                o->LifeTime = 40;
+                o->Direction[1] = -70.f;
+                o->LifeTime = 30;
 
                 if (o->SubType == 2)
                 {

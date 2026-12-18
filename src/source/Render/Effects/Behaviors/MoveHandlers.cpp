@@ -4922,13 +4922,6 @@ bool Move_MODEL_ARROW_BOMB(OBJECT* o, int index, float Luminosity)
             VectorAdd(Position, o->Position, Position);
             CreateParticleFpsChecked(BITMAP_BUBBLE, Position, o->Angle, o->Light, 1);
         }
-        MoveJump(o);
-        if ((int)o->LifeTime == 1)
-        {
-            CreateBomb(o->Position, true);
-            if (o->Owner == &Hero->Object && o->SubType != 99)
-                AttackCharacterRange(o->Skill, o->Position, 100.f, o->Weapon, o->PKKey);
-        }
 
         Vector(Luminosity * 0.6f, Luminosity * 0.8f, Luminosity * 0.8f, Light);
         AddTerrainLight(o->Position[0], o->Position[1], Light, 2, PrimaryTerrainLight);
