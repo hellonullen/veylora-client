@@ -5750,7 +5750,7 @@ void CheckClientArrow(OBJECT* o)
     }
     else
     {
-        if (rand_fps_check(2))
+        if (o->Type == MODEL_ARROW_BOMB || rand_fps_check(2))
             if (o->Owner == &Hero->Object)
             {
                 float range = 100.f;
