@@ -721,7 +721,8 @@ void mu::ui::window::COptionWindow::BindRmlModel(Rml::DataModelConstructor& c, O
     c.BindEventCallback("option_toggle_disable_body_shadows",
         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleDisableBodyShadows(); });
     c.BindEventCallback("option_toggle_hide_plus15_effect",
-        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&) { RmlToggleHidePlus15Effect(); });
+                        [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
+                        { RmlToggleHidePlus15Effect(); });
     c.BindEventCallback("option_toggle_enhanced_graphics",
                         [this](Rml::DataModelHandle, Rml::Event&, const Rml::VariantList&)
                         { RmlToggleEnhancedGraphics(); });
