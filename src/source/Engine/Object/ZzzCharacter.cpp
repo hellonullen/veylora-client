@@ -13108,4 +13108,1330 @@ void SetCharacterClass(CHARACTER* c)
     {
         c->BodyPart[BODYPART_ARMOR].Type = Data::Items::ToModelSlot(p[EQUIPMENT_ARMOR].Type);
         c->BodyPart[BODYPART_ARMOR].Level = p[EQUIPMENT_ARMOR].Level;
-... [truncated for diff preview]
+        c->BodyPart[BODYPART_ARMOR].ExcellentFlags = p[EQUIPMENT_ARMOR].ExcellentFlags;
+        c->BodyPart[BODYPART_ARMOR].AncientDiscriminator = p[EQUIPMENT_ARMOR].AncientDiscriminator;
+    }
+
+    if (!IsShownEquipment(EQUIPMENT_PANTS))
+    {
+        c->BodyPart[BODYPART_PANTS].Type = static_cast<int>(MODEL_BODY_PANTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_PANTS].Level = 0;
+        c->BodyPart[BODYPART_PANTS].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_PANTS].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_PANTS].Type = Data::Items::ToModelSlot(p[EQUIPMENT_PANTS].Type);
+        c->BodyPart[BODYPART_PANTS].Level = p[EQUIPMENT_PANTS].Level;
+        c->BodyPart[BODYPART_PANTS].ExcellentFlags = p[EQUIPMENT_PANTS].ExcellentFlags;
+        c->BodyPart[BODYPART_PANTS].AncientDiscriminator = p[EQUIPMENT_PANTS].AncientDiscriminator;
+    }
+
+    if (!IsShownEquipment(EQUIPMENT_GLOVES))
+    {
+        c->BodyPart[BODYPART_GLOVES].Type = static_cast<int>(MODEL_BODY_GLOVES) + c->SkinIndex;
+        c->BodyPart[BODYPART_GLOVES].Level = 0;
+        c->BodyPart[BODYPART_GLOVES].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_GLOVES].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_GLOVES].Type = Data::Items::ToModelSlot(p[EQUIPMENT_GLOVES].Type);
+        c->BodyPart[BODYPART_GLOVES].Level = p[EQUIPMENT_GLOVES].Level;
+        c->BodyPart[BODYPART_GLOVES].ExcellentFlags = p[EQUIPMENT_GLOVES].ExcellentFlags;
+        c->BodyPart[BODYPART_GLOVES].AncientDiscriminator = p[EQUIPMENT_GLOVES].AncientDiscriminator;
+    }
+
+    if (!IsShownEquipment(EQUIPMENT_BOOTS))
+    {
+        c->BodyPart[BODYPART_BOOTS].Type = static_cast<int>(MODEL_BODY_BOOTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_BOOTS].Level = 0;
+        c->BodyPart[BODYPART_BOOTS].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_BOOTS].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_BOOTS].Type = Data::Items::ToModelSlot(p[EQUIPMENT_BOOTS].Type);
+        c->BodyPart[BODYPART_BOOTS].Level = p[EQUIPMENT_BOOTS].Level;
+        c->BodyPart[BODYPART_BOOTS].ExcellentFlags = p[EQUIPMENT_BOOTS].ExcellentFlags;
+        c->BodyPart[BODYPART_BOOTS].AncientDiscriminator = p[EQUIPMENT_BOOTS].AncientDiscriminator;
+    }
+
+    ChangeChaosCastleUnit(c);
+
+    SetCharacterScale(c);
+
+    if (c == Hero)
+    {
+        CheckFullSet(Hero);
+    }
+
+    CharacterMachine->CalculateAll();
+}
+
+void SetChangeClass(CHARACTER* c)
+{
+    if (c->Object.Type != MODEL_PLAYER)
+        return;
+
+    bool Success = true;
+
+    if (Engine::Object::IsSitOrPoseAction(c->Object.CurrentAction))
+        Success = false;
+    if (Engine::Object::IsAttackAction(c->Object.CurrentAction))
+        Success = false;
+    if (Success)
+        SetPlayerStop(c);
+
+    if (c->BodyPart[BODYPART_HELM].Type >= MODEL_BODY_HELM)
+    {
+        c->BodyPart[BODYPART_HELM].Type = static_cast<int>(MODEL_BODY_HELM) + c->SkinIndex;
+        c->BodyPart[BODYPART_HELM].Level = 0;
+        c->BodyPart[BODYPART_HELM].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_HELM].AncientDiscriminator = 0;
+    }
+    if (c->BodyPart[BODYPART_ARMOR].Type >= MODEL_BODY_ARMOR)
+    {
+        c->BodyPart[BODYPART_ARMOR].Type = static_cast<int>(MODEL_BODY_ARMOR) + c->SkinIndex;
+        c->BodyPart[BODYPART_ARMOR].Level = 0;
+        c->BodyPart[BODYPART_ARMOR].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_ARMOR].AncientDiscriminator = 0;
+    }
+    if (c->BodyPart[BODYPART_PANTS].Type >= MODEL_BODY_PANTS)
+    {
+        c->BodyPart[BODYPART_PANTS].Type = static_cast<int>(MODEL_BODY_PANTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_PANTS].Level = 0;
+        c->BodyPart[BODYPART_PANTS].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_PANTS].AncientDiscriminator = 0;
+    }
+    if (c->BodyPart[BODYPART_GLOVES].Type >= MODEL_BODY_GLOVES)
+    {
+        c->BodyPart[BODYPART_GLOVES].Type = static_cast<int>(MODEL_BODY_GLOVES) + c->SkinIndex;
+        c->BodyPart[BODYPART_GLOVES].Level = 0;
+        c->BodyPart[BODYPART_GLOVES].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_GLOVES].AncientDiscriminator = 0;
+    }
+    if (c->BodyPart[BODYPART_BOOTS].Type >= MODEL_BODY_BOOTS)
+    {
+        c->BodyPart[BODYPART_BOOTS].Type = static_cast<int>(MODEL_BODY_BOOTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_BOOTS].Level = 0;
+        c->BodyPart[BODYPART_BOOTS].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_BOOTS].AncientDiscriminator = 0;
+    }
+
+    SetCharacterScale(c);
+}
+
+DWORD GetGuildRelationShipTextColor(BYTE GuildRelationShip)
+{
+    DWORD dwColor = 0;
+
+    if (GuildRelationShip == GR_NONE)
+        dwColor = (255u << 24) + (255u << 16) + (230u << 8) + (230u);
+    else if (GuildRelationShip == GR_RIVAL || GuildRelationShip == GR_RIVALUNION)
+        dwColor = (255u << 24) + (0u << 16) + (30u << 8) + (255u);
+    else
+        dwColor = (255u << 24) + (0u << 16) + (255u << 8) + (200u);
+
+    return dwColor;
+}
+
+DWORD GetGuildRelationShipBGColor(BYTE GuildRelationShip)
+{
+    DWORD dwColor = 0;
+
+    if (GuildRelationShip == GR_NONE)
+        dwColor = (150u << 24) + (50u << 16) + (30u << 8) + (10u);
+    else if (GuildRelationShip == GR_RIVAL || GuildRelationShip == GR_RIVALUNION)
+        dwColor = (150u << 24) + (0u << 16) + (0u << 8) + (0u);
+    else
+        dwColor = (150u << 24) + (80u << 16) + (50u << 8) + (20u);
+
+    return dwColor;
+}
+
+CHARACTER* FindCharacterByID(wchar_t* szName)
+{
+    for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
+    {
+        CHARACTER* c = &CharactersClient[i];
+        if (c->Object.Live && !wcscmp(szName, c->ID))
+        {
+            return c;
+        }
+    }
+    return NULL;
+}
+
+CHARACTER* FindCharacterByKey(int Key)
+{
+    for (int i = 0; i < MAX_CHARACTERS_CLIENT; i++)
+    {
+        CHARACTER* c = &CharactersClient[i];
+        if (c->Object.Live && c->Key == Key)
+        {
+            return c;
+        }
+    }
+    return NULL;
+}
+
+int LevelConvert(BYTE Level)
+{
+    switch (Level)
+    {
+    case 0:
+        return 0;
+        break;
+    case 1:
+        return 3;
+        break;
+    case 2:
+        return 5;
+        break;
+    case 3:
+        return 7;
+        break;
+    case 4:
+        return 9;
+        break;
+    case 5:
+        return 11;
+        break;
+    case 6:
+        return 13;
+        break;
+    case 7:
+        return 15;
+        break;
+    }
+    return 0;
+}
+
+void MakeElfHelper(CHARACTER* c)
+{
+    OBJECT* o = &c->Object;
+    c->Wing.Type = MODEL_WINGS_OF_SPIRITS;
+    c->BodyPart[BODYPART_HELM].Type = MODEL_RED_SPIRIT_HELM;
+    c->BodyPart[BODYPART_ARMOR].Type = MODEL_RED_SPRIT_ARMOR;
+    c->BodyPart[BODYPART_PANTS].Type = MODEL_RED_SPIRIT_PANTS;
+    c->BodyPart[BODYPART_GLOVES].Type = MODEL_RED_SPIRIT_GLOVES;
+    c->BodyPart[BODYPART_BOOTS].Type = MODEL_RED_SPIRIT_BOOTS;
+    c->BodyPart[BODYPART_HELM].Level = 13;
+    c->BodyPart[BODYPART_ARMOR].Level = 13;
+    c->BodyPart[BODYPART_PANTS].Level = 13;
+    c->BodyPart[BODYPART_GLOVES].Level = 13;
+    c->BodyPart[BODYPART_BOOTS].Level = 13;
+
+    o->Scale = 1.f;
+    o->CurrentAction = PLAYER_STOP_FLY;
+    o->BoundingBoxMax[2] += 70.f;
+}
+
+// The model slot of a player's wings in the viewport data: the tier in
+// Equipment[4], the wings of that tier in Equipment[8] (the small wings in
+// Equipment[16]). -1 for no wings.
+static int GetViewportWingModel(const BYTE* Equipment)
+{
+    const int code = Equipment[8] & 0x07;
+    switch ((Equipment[4] >> 2) & 3)
+    {
+    case 1: // first wings
+        return code == 4 ? MODEL_WING_OF_CURSE : Data::Items::ToModelSlot(ITEM_WINGS_OF_ELF - 1 + code);
+    case 2: // second wings and capes
+        switch (code)
+        {
+        case 5:
+            return MODEL_CAPE_OF_LORD;
+        case 6:
+            return MODEL_WINGS_OF_DESPAIR;
+        case 7:
+            return MODEL_CAPE_OF_FIGHTER;
+        default:
+            return Data::Items::ToModelSlot(ITEM_WINGS_OF_SPIRITS - 1 + code);
+        }
+    case 3: // third wings and capes, and the small wings
+        switch (code)
+        {
+        case 0:
+            return Data::Items::ToModelSlot(ITEM_SMALL_CAPE_OF_LORD - 1 + (Equipment[16] >> 5));
+        case 6:
+            return MODEL_WING_OF_DIMENSION;
+        case 7:
+            return MODEL_CAPE_OF_OVERRULE;
+        default:
+            return Data::Items::ToModelSlot(ITEM_WING_OF_STORM - 1 + code);
+        }
+    default:
+        return -1;
+    }
+}
+
+void ChangeCharacterExt(int Key, BYTE* Equipment, CHARACTER* pCharacter, OBJECT* pHelper)
+{
+    CHARACTER* c;
+    if (pCharacter == NULL)
+        c = &CharactersClient[Key];
+    else
+        c = pCharacter;
+
+    OBJECT* o = &c->Object;
+    if (o->Type != MODEL_PLAYER)
+        return;
+
+    BYTE Type = 0;
+    BYTE ExtBit = 0;
+    short ExtType = 0;
+
+    Type = Equipment[0];
+    ExtType = Equipment[11] & 0xF0;
+    ExtType = (ExtType << 4) | Type;
+
+    int ItemLevels = ((int)Equipment[5] << 16) + ((int)Equipment[6] << 8) + ((int)Equipment[7]);
+    c->Wing.Level = 0;
+    c->Helper.Level = 0;
+    if (ExtType == 0x0FFF)
+    {
+        c->Weapon[0].Type = -1;
+        c->Weapon[0].ExcellentFlags = 0;
+        c->Weapon[0].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->Weapon[0].Type = Data::Items::ToModelSlot(ExtType);
+        c->Weapon[0].Level = LevelConvert((ItemLevels >> 0) & 7);
+        c->Weapon[0].ExcellentFlags = (Equipment[9] & 4) / 4;
+        c->Weapon[0].AncientDiscriminator = (Equipment[10] & 4) / 4;
+    }
+
+    Type = Equipment[1];
+    ExtType = Equipment[12] & 240;
+    ExtType = (ExtType << 4) | Type;
+
+    if (ExtType == 0x0FFF)
+    {
+        c->Weapon[1].Type = -1;
+        c->Weapon[1].ExcellentFlags = 0;
+        c->Weapon[1].AncientDiscriminator = 0;
+    }
+    else
+    {
+        if (gCharacterManager.GetBaseClass(c->Class) == CLASS_DARK_LORD && ITEM_LEGENDARY_STAFF == ExtType)
+        {
+            ITEM* pEquipmentItemSlot = &CharacterMachine->Equipment[EQUIPMENT_WEAPON_LEFT];
+            PET_INFO* pPetInfo = giPetManager::GetPetInfo(pEquipmentItemSlot);
+            giPetManager::CreatePetDarkSpirit(c);
+            if (!gMapManager.InChaosCastle())
+                ((CSPetSystem*)c->m_pPet)->SetPetInfo(pPetInfo);
+        }
+        else
+        {
+            c->Weapon[1].Type = Data::Items::ToModelSlot(ExtType);
+        }
+
+        c->Weapon[1].Level = LevelConvert((ItemLevels >> 3) & 7);
+        c->Weapon[1].ExcellentFlags = (Equipment[9] & 2) / 2;
+        c->Weapon[1].AncientDiscriminator = (Equipment[10] & 2) / 2;
+    }
+
+    c->Wing.Type = GetViewportWingModel(Equipment);
+    if (c->Wing.Type == -1)
+    {
+        c->Wing.ExcellentFlags = 0;
+        c->Wing.AncientDiscriminator = 0;
+    }
+
+    if (pHelper == NULL)
+    {
+        DeleteMount(o);
+        ThePetProcess().DeletePet(c, Data::Items::ToItemType(c->Helper.Type), true);
+    }
+    else
+    {
+        pHelper->Live = false;
+    }
+    Type = Equipment[4] & 3;
+    if (Type == 3)
+    {
+        Type = Equipment[9] & 0x01;
+        if (Type == 1)
+        {
+            c->Helper.Type = MODEL_HORN_OF_DINORANT;
+            if (pHelper == NULL)
+                CreateMount(MODEL_PEGASUS, o->Position, o);
+            else
+                CreateMountSub(MODEL_PEGASUS, o->Position, o, pHelper);
+        }
+        else
+        {
+            c->Helper.Type = -1;
+            c->Helper.ExcellentFlags = 0;
+            c->Helper.AncientDiscriminator = 0;
+        }
+    }
+    else
+    {
+        BYTE _temp = Equipment[15] & 0xE0;
+
+        if (32 == _temp || 64 == _temp || 128 == _temp || 224 == _temp || 160 == _temp || 96 == _temp)
+        {
+            short _type = 0;
+            switch (_temp)
+            {
+            case MONSTER_STONE_GOLEM:
+                _type = 64;
+                break;
+            case MONSTER_ORC_ARCHER:
+                _type = 65;
+                break;
+            case MONSTER_GIANT_OGRE_6:
+                _type = 67;
+                break;
+            case MONSTER_GUARDSMAN:
+                _type = 80;
+                break;
+            case MONSTER_SCHRIKER_1:
+                _type = 106;
+                break;
+            case MONSTER_CHIEF_SKELETON_WARRIOR_3:
+                _type = 123;
+                break;
+            }
+
+            c->Helper.Type = Data::Items::ToModelSlot(ITEM_HELPER + _type);
+
+            ThePetProcess().CreatePet(ITEM_HELPER + _type, c->Helper.Type, o->Position, c);
+        }
+        else
+        {
+            c->Helper.Type = Data::Items::ToModelSlot(ITEM_HELPER + Type);
+            int HelperType = 0;
+            BOOL bCreateHelper = TRUE;
+            switch (Type)
+            {
+            case 0:
+                HelperType = MODEL_HELPER;
+                break;
+            case 2:
+                HelperType = MODEL_UNICON;
+                break;
+            case 3:
+                HelperType = MODEL_PEGASUS;
+                break;
+            default:
+                bCreateHelper = FALSE;
+                break;
+            }
+            if (bCreateHelper == TRUE)
+            {
+                if (pHelper == NULL)
+                    CreateMount(HelperType, o->Position, o);
+                else
+                    CreateMountSub(HelperType, o->Position, o, pHelper);
+            }
+        }
+    }
+
+    Type = Equipment[11] & 0x01;
+    if (Type == 1)
+    {
+        c->Helper.Type = MODEL_DARK_HORSE_ITEM;
+        if (pHelper == NULL)
+            CreateMount(MODEL_DARK_HORSE, o->Position, o);
+        else
+            CreateMountSub(MODEL_DARK_HORSE, o->Position, o, pHelper);
+    }
+
+    Type = Equipment[11] & 0x04;
+    if (Type == 4)
+    {
+        c->Helper.Type = MODEL_HORN_OF_FENRIR;
+
+        Type = Equipment[15] & 3;
+
+        int iFenrirType = Equipment[16] & 1;
+        if (iFenrirType == 1)
+        {
+            Type = 0x04;
+        }
+
+        c->Helper.ExcellentFlags = Type;
+        if (Type == 0x01)
+        {
+            if (pHelper == NULL)
+                CreateMount(MODEL_FENRIR_BLACK, o->Position, o);
+            else
+                CreateMountSub(MODEL_FENRIR_BLACK, o->Position, o, pHelper);
+        }
+        else if (Type == 0x02)
+        {
+            if (pHelper == NULL)
+                CreateMount(MODEL_FENRIR_BLUE, o->Position, o);
+            else
+                CreateMountSub(MODEL_FENRIR_BLUE, o->Position, o, pHelper);
+        }
+        else if (Type == 0x04)
+        {
+            if (pHelper == NULL)
+                CreateMount(MODEL_FENRIR_GOLD, o->Position, o);
+            else
+                CreateMountSub(MODEL_FENRIR_GOLD, o->Position, o, pHelper);
+        }
+        else
+        {
+            if (pHelper == NULL)
+                CreateMount(MODEL_FENRIR_RED, o->Position, o);
+            else
+                CreateMountSub(MODEL_FENRIR_RED, o->Position, o, pHelper);
+        }
+    }
+
+    DeleteParts(c);
+    Type = (Equipment[11] >> 1) & 0x01;
+    if (Type == 1)
+    {
+        if (c->EtcPart <= 0 || c->EtcPart > 3)
+        {
+            c->EtcPart = PARTS_LION;
+        }
+    }
+    else
+    {
+        if (c->EtcPart <= 0 || c->EtcPart > 3)
+        {
+            c->EtcPart = 0;
+        }
+    }
+
+    if (c->Change)
+        return;
+
+    ExtType = (Equipment[2] >> 4) + ((Equipment[8] >> 7) & 1) * 16 + (Equipment[12] & 15) * 32;
+    if (ExtType == 0x1FF)
+    {
+        c->BodyPart[BODYPART_HELM].Type = static_cast<int>(MODEL_BODY_HELM) + c->SkinIndex;
+        c->BodyPart[BODYPART_HELM].Level = 0;
+        c->BodyPart[BODYPART_HELM].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_HELM].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_HELM].Type = Data::Items::ToModelSlot(ITEM_HELM + ExtType);
+        c->BodyPart[BODYPART_HELM].Level = LevelConvert((ItemLevels >> 6) & 7);
+        c->BodyPart[BODYPART_HELM].ExcellentFlags = (Equipment[9] & 128) / 128;
+        c->BodyPart[BODYPART_HELM].AncientDiscriminator = (Equipment[10] & 128) / 128;
+    }
+
+    ExtType = (Equipment[2] & 15) + ((Equipment[8] >> 6) & 1) * 16 + ((Equipment[13] >> 4) & 15) * 32;
+    if (ExtType == 0x1FF)
+    {
+        c->BodyPart[BODYPART_ARMOR].Type = static_cast<int>(MODEL_BODY_ARMOR) + c->SkinIndex;
+        c->BodyPart[BODYPART_ARMOR].Level = 0;
+        c->BodyPart[BODYPART_ARMOR].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_ARMOR].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_ARMOR].Type = Data::Items::ToModelSlot(ITEM_ARMOR + ExtType);
+        c->BodyPart[BODYPART_ARMOR].Level = LevelConvert((ItemLevels >> 9) & 7);
+        c->BodyPart[BODYPART_ARMOR].ExcellentFlags = (Equipment[9] & 64) / 64;
+        c->BodyPart[BODYPART_ARMOR].AncientDiscriminator = (Equipment[10] & 64) / 64;
+    }
+
+    ExtType = (Equipment[3] >> 4) + ((Equipment[8] >> 5) & 1) * 16 + (Equipment[13] & 15) * 32;
+    if (ExtType == 0x1FF)
+    {
+        c->BodyPart[BODYPART_PANTS].Type = static_cast<int>(MODEL_BODY_PANTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_PANTS].Level = 0;
+        c->BodyPart[BODYPART_PANTS].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_PANTS].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_PANTS].Type = Data::Items::ToModelSlot(ITEM_PANTS + ExtType);
+        c->BodyPart[BODYPART_PANTS].Level = LevelConvert((ItemLevels >> 12) & 7);
+        c->BodyPart[BODYPART_PANTS].ExcellentFlags = (Equipment[9] & 32) / 32;
+        c->BodyPart[BODYPART_PANTS].AncientDiscriminator = (Equipment[10] & 32) / 32;
+    }
+
+    ExtType = (Equipment[3] & 15) + ((Equipment[8] >> 4) & 1) * 16 + ((Equipment[14] >> 4) & 15) * 32;
+    if (ExtType == 0x1FF)
+    {
+        c->BodyPart[BODYPART_GLOVES].Type = static_cast<int>(MODEL_BODY_GLOVES) + c->SkinIndex;
+        c->BodyPart[BODYPART_GLOVES].Level = 0;
+        c->BodyPart[BODYPART_GLOVES].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_GLOVES].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_GLOVES].Type = Data::Items::ToModelSlot(ITEM_GLOVES + ExtType);
+        c->BodyPart[BODYPART_GLOVES].Level = LevelConvert((ItemLevels >> 15) & 7);
+        c->BodyPart[BODYPART_GLOVES].ExcellentFlags = (Equipment[9] & 16) / 16;
+        c->BodyPart[BODYPART_GLOVES].AncientDiscriminator = (Equipment[10] & 16) / 16;
+    }
+
+    ExtType = (Equipment[4] >> 4) + ((Equipment[8] >> 3) & 1) * 16 + (Equipment[14] & 15) * 32;
+    if (ExtType == 0x1FF)
+    {
+        c->BodyPart[BODYPART_BOOTS].Type = static_cast<int>(MODEL_BODY_BOOTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_BOOTS].Level = 0;
+        c->BodyPart[BODYPART_BOOTS].ExcellentFlags = 0;
+        c->BodyPart[BODYPART_BOOTS].AncientDiscriminator = 0;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_BOOTS].Type = Data::Items::ToModelSlot(ITEM_BOOTS + ExtType);
+        c->BodyPart[BODYPART_BOOTS].Level = LevelConvert((ItemLevels >> 18) & 7);
+        c->BodyPart[BODYPART_BOOTS].ExcellentFlags = (Equipment[9] & 8) / 8;
+        c->BodyPart[BODYPART_BOOTS].AncientDiscriminator = (Equipment[10] & 8) / 8;
+    }
+
+    c->ExtendState = Equipment[10] & 0x01;
+
+    ChangeChaosCastleUnit(c);
+    SetCharacterScale(c);
+}
+
+namespace
+{
+int ReadBodyEquipmentExtended(CHARACTER* c, BYTE* Equipment)
+{
+    constexpr int BytesPerBodyPart = 3;
+    constexpr int BodyEquipmentLength = (MAX_BODYPART - 1) * BytesPerBodyPart;
+    // A transformed body stays intact, but its bytes still precede wings and helper.
+    if (c->Change)
+        return BodyEquipmentLength;
+
+    int offset = 0;
+    short bodyParts[] = {0, MODEL_BODY_HELM, MODEL_BODY_ARMOR, MODEL_BODY_PANTS, MODEL_BODY_GLOVES, MODEL_BODY_BOOTS};
+    for (int i = 1; i < MAX_BODYPART; i++)
+    {
+        c->BodyPart[i].Type = bodyParts[i] + c->SkinIndex;
+        c->BodyPart[i].ExcellentFlags = 0;
+        c->BodyPart[i].AncientDiscriminator = 0;
+        c->BodyPart[i].Level = 0;
+
+        if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
+        {
+            short number = MAKEWORD(Equipment[offset + 1], Equipment[offset] & 0xF);
+            BYTE group = (Equipment[offset] & 0xF0) >> 4;
+            BYTE glowLevel = (Equipment[offset + 2] & 0xF0) >> 4;
+            bool isAncient = Equipment[offset + 2] & 0x04;
+            bool isExcellent = Equipment[offset + 2] & 0x08;
+
+            if (number > MAX_ITEM_INDEX)
+            {
+                // not supported
+            }
+            else
+            {
+                c->BodyPart[i].Type = Data::Items::ToModelSlot(Data::Items::MakeItemType(group, number));
+                c->BodyPart[i].Level = LevelConvert(glowLevel);
+                c->BodyPart[i].ExcellentFlags = isExcellent;
+                c->BodyPart[i].AncientDiscriminator = isAncient;
+            }
+        }
+
+        offset += BytesPerBodyPart;
+    }
+
+    return BodyEquipmentLength;
+}
+} // namespace
+
+void ReadEquipmentExtended(int Key, BYTE flags, BYTE* Equipment, CHARACTER* pCharacter, OBJECT* pHelper)
+{
+    CHARACTER* c;
+    if (pCharacter == NULL)
+        c = &CharactersClient[Key];
+    else
+        c = pCharacter;
+
+    OBJECT* o = &c->Object;
+    if (o->Type != MODEL_PLAYER)
+        return;
+
+    c->ExtendState = (flags & 0x10) > 0;
+    int offset = 0;
+    for (int i = 0; i < 2; i++)
+    {
+        c->Weapon[i].Type = -1;
+        c->Weapon[i].ExcellentFlags = 0;
+        c->Weapon[i].AncientDiscriminator = 0;
+        if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
+        {
+            short number = MAKEWORD(Equipment[offset + 1], Equipment[offset] & 0xF);
+            BYTE group = (Equipment[offset] & 0xF0) >> 4;
+            bool isAncient = Equipment[offset + 2] & 0x04;
+            bool isExcellent = Equipment[offset + 2] & 0x08;
+            BYTE glowLevel = (Equipment[offset + 2] & 0xF0) >> 4;
+            if (number > MAX_ITEM_INDEX)
+            {
+                // not supported yet!
+            }
+            else if (group == ITEM_GROUP_HELPER && number == ITEM_NUMBER_DARK_SPIRIT)
+            {
+                ITEM* pEquipmentItemSlot = &CharacterMachine->Equipment[i];
+                PET_INFO* pPetInfo = giPetManager::GetPetInfo(pEquipmentItemSlot);
+                giPetManager::CreatePetDarkSpirit(c);
+                if (!gMapManager.InChaosCastle())
+                    ((CSPetSystem*)c->m_pPet)->SetPetInfo(pPetInfo);
+            }
+            else
+            {
+                c->Weapon[i].Type = Data::Items::ToModelSlot(Data::Items::MakeItemType(group, number));
+                c->Weapon[i].Level = LevelConvert(glowLevel);
+                c->Weapon[i].ExcellentFlags = isExcellent;
+                c->Weapon[i].AncientDiscriminator = isAncient;
+            }
+        }
+
+        offset += 3;
+    }
+
+    DeleteParts(c);
+    offset += ReadBodyEquipmentExtended(c, Equipment + offset);
+
+    // Wings:
+    {
+        c->Wing.Type = -1;
+        c->Wing.Level = 0;
+
+        if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
+        {
+            short number = Equipment[offset + 1] + ((Equipment[offset] & 0xF) << 8);
+            BYTE group = (Equipment[offset] & 0xF0) >> 4;
+            if (number > MAX_ITEM_INDEX)
+            {
+                // not supported
+            }
+            else
+            {
+                c->Wing.Type = Data::Items::ToModelSlot(Data::Items::MakeItemType(group, number));
+            }
+        }
+
+        offset += 2;
+    }
+
+    if (pHelper == nullptr)
+    {
+        DeleteCharacterCompanions(c);
+    }
+    else
+    {
+        pHelper->Live = false;
+    }
+
+    // Helper:
+    int HelperVariant = 0;
+    {
+        c->Helper.Type = -1;
+        c->Helper.Level = 0;
+
+        if (Equipment[offset] != 0xFF && Equipment[offset + 1] != 0xFF)
+        {
+            short number = Equipment[offset + 1] + ((Equipment[offset] & 0xF) << 8);
+            short itemNumber = number & (MAX_ITEM_INDEX - 1);
+            HelperVariant = (Equipment[offset] & 0xE) >> 1;
+            BYTE group = (Equipment[offset] & 0xF0) >> 4;
+            c->Helper.Type = Data::Items::ToModelSlot(Data::Items::MakeItemType(group, itemNumber));
+        }
+
+        // offset += 2;
+    }
+
+    switch (c->Helper.Type)
+    {
+    case MODEL_GUARDIAN_ANGEL:
+    case MODEL_HORN_OF_UNIRIA:
+    case MODEL_HORN_OF_DINORANT:
+    {
+        int modelType = 0;
+        switch (c->Helper.Type)
+        {
+        case MODEL_GUARDIAN_ANGEL:
+            modelType = MODEL_HELPER;
+            break;
+        case MODEL_HORN_OF_UNIRIA:
+            modelType = MODEL_UNICON;
+            break;
+        case MODEL_HORN_OF_DINORANT:
+            modelType = MODEL_PEGASUS;
+            break;
+        }
+
+        if (pHelper == NULL)
+            CreateMount(modelType, o->Position, o);
+        else
+            CreateMountSub(modelType, o->Position, o, pHelper);
+        break;
+    }
+    case MODEL_DEMON:
+    case MODEL_SPIRIT_OF_GUARDIAN:
+    case MODEL_PET_RUDOLF:
+    case MODEL_PET_PANDA:
+    case MODEL_PET_UNICORN:
+    case MODEL_PET_SKELETON:
+        ThePetProcess().CreatePet(Data::Items::ToItemType(c->Helper.Type), c->Helper.Type, o->Position, c);
+        break;
+    case MODEL_DARK_HORSE_ITEM:
+        if (pHelper == NULL)
+            CreateMount(MODEL_DARK_HORSE, o->Position, o);
+        else
+            CreateMountSub(MODEL_DARK_HORSE, o->Position, o, pHelper);
+        break;
+    case MODEL_HORN_OF_FENRIR:
+        int type = MODEL_FENRIR_RED;
+        switch (HelperVariant)
+        {
+        case 1:
+            type = MODEL_FENRIR_BLACK;
+            break;
+        case 2:
+            type = MODEL_FENRIR_BLUE;
+            break;
+        case 3:
+            type = MODEL_FENRIR_GOLD;
+            break;
+        }
+        if (pHelper == NULL)
+            CreateMount(type, o->Position, o);
+        else
+            CreateMountSub(type, o->Position, o, pHelper);
+        break;
+    }
+
+    // A transformed Blood Castle carrier keeps the quest-item marker.
+    if (!c->Change || c->EtcPart > 3)
+        c->EtcPart = 0;
+    if ((flags & 0x20) > 0)
+    {
+        c->EtcPart = PARTS_LION;
+    }
+
+    if (!c->Change)
+        ChangeChaosCastleUnit(c);
+    SetCharacterScale(c);
+}
+
+extern int HeroIndex;
+
+// What every monster's character gets after its body: its shown name, its
+// number, its kind and the hero as its target.
+void Setting_Monster(CHARACTER* c, EMonsterType Type)
+{
+    if (c == NULL)
+        return;
+    OBJECT* o = &c->Object;
+    GameLogic::Monsters::Names::WriteShownName(*c, Type);
+
+    c->MonsterIndex = Type;
+    c->Object.ExtState = 0;
+    c->TargetCharacter = HeroIndex;
+    o->Kind = Data::Monsters::GetMonsterObjectKind(Type);
+}
+
+CHARACTER* CreateMonster(EMonsterType Type, int PositionX, int PositionY, int Key)
+{
+    Content::Audit::NoteMonster(static_cast<int>(Type));
+    // Where the monster's files arrive after start-up and are not here yet, a stand-in stands for it; the pump of
+    // the packs makes the monster again, in place, when they are.
+    if (!GameLogic::Monsters::Packs::ReadyToCreate(static_cast<int>(Type), Key))
+    {
+        CHARACTER* standIn = GameLogic::Monsters::Unknown::CreateStandIn(PositionX, PositionY, Key);
+        Setting_Monster(standIn, Type);
+        return standIn;
+    }
+    // A monster comes from its entry in the monster data (MN4), on every map.
+    Data::Monsters::UnknownReason why = Data::Monsters::UnknownReason::NoEntry;
+    if (const Data::Monsters::MonsterDefinition* entry = g_MonsterDatabase.Find(Type))
+    {
+        CHARACTER* c = GameLogic::Monsters::Setup::Create(*entry, PositionX, PositionY, Key,
+                                                          World::Monsters::GetSpawnWorld(), &why);
+        if (c != NULL)
+        {
+            Setting_Monster(c, Type);
+            return c;
+        }
+    }
+
+    // A number without an entry, an entry without a model, a model whose file
+    // is missing: the unknown monsters' look (D64).
+    CHARACTER* c = GameLogic::Monsters::Unknown::Create(Type, why, PositionX, PositionY, Key);
+    Setting_Monster(c, Type);
+    return c;
+}
+
+void RemakeMonstersWhoseFilesArrived()
+{
+    GameLogic::Monsters::Packs::Pump(
+        [](const GameLogic::Monsters::Packs::Waiting& monster)
+        {
+            const CHARACTER* standIn = FindCharacterByKey(monster.key);
+            // The slot may hold another monster by now: that one is not remade.
+            if (standIn != nullptr && standIn->MonsterIndex == monster.number)
+            {
+                // A model whose file was missing before the pack came is tried again.
+                Data::Monsters::ModelLoader::ForgetMissingFiles();
+                if (monster.respawn)
+                {
+                    monster.respawn(*standIn);
+                    return;
+                }
+                CreateMonster(static_cast<EMonsterType>(monster.number), standIn->PositionX, standIn->PositionY,
+                              monster.key);
+            }
+        });
+}
+
+CHARACTER* CreateHero(int Index, CLASS_TYPE Class, int Skin, float x, float y, float Rotate)
+{
+    CHARACTER* c = &CharactersClient[Index];
+    OBJECT* o = &c->Object;
+    CreateCharacterPointer(c, MODEL_PLAYER, 0, 0, Rotate);
+    Vector(0.3f, 0.3f, 0.3f, o->Light);
+    c->Key = Index;
+    o->Position[0] = x;
+    o->Position[1] = y;
+    c->Class = Class;
+    c->SkinIndex = gCharacterManager.GetSkinModelIndex(c->Class);
+    c->Skin = Skin;
+
+    g_CharacterClearBuff(o);
+
+    if (SceneFlag == LOG_IN_SCENE)
+    {
+        c->BodyPart[BODYPART_HELM].Type = MODEL_DARK_MASTER_MASK;
+        c->BodyPart[BODYPART_HELM].Level = 7;
+        c->BodyPart[BODYPART_ARMOR].Type = MODEL_DARK_MASTER_ARMOR;
+        c->BodyPart[BODYPART_ARMOR].Level = 7;
+        c->BodyPart[BODYPART_PANTS].Type = MODEL_DARK_MASTER_PANTS;
+        c->BodyPart[BODYPART_PANTS].Level = 7;
+        c->BodyPart[BODYPART_GLOVES].Type = MODEL_DARK_MASTER_GLOVES;
+        c->BodyPart[BODYPART_GLOVES].Level = 7;
+        c->BodyPart[BODYPART_BOOTS].Type = MODEL_DARK_MASTER_BOOTS;
+        c->BodyPart[BODYPART_BOOTS].Level = 7;
+        c->Weapon[0].Type = MODEL_SOLEIL_SCEPTER;
+        c->Weapon[1].Type = MODEL_DARK_RAVEN_ITEM;
+        c->Weapon[0].Level = 13;
+        c->Wing.Type = MODEL_CAPE_OF_LORD;
+        c->Helper.Type = MODEL_DARK_HORSE_ITEM;
+        // c->Helper.Level = 13;
+    }
+    else
+    {
+        c->BodyPart[BODYPART_HELM].Type = static_cast<int>(MODEL_BODY_HELM) + c->SkinIndex;
+        c->BodyPart[BODYPART_ARMOR].Type = static_cast<int>(MODEL_BODY_ARMOR) + c->SkinIndex;
+        c->BodyPart[BODYPART_PANTS].Type = static_cast<int>(MODEL_BODY_PANTS) + c->SkinIndex;
+        c->BodyPart[BODYPART_GLOVES].Type = static_cast<int>(MODEL_BODY_GLOVES) + c->SkinIndex;
+        c->BodyPart[BODYPART_BOOTS].Type = static_cast<int>(MODEL_BODY_BOOTS) + c->SkinIndex;
+        c->Weapon[0].Type = -1;
+        c->Weapon[1].Type = -1;
+        c->Wing.Type = -1;
+        c->Helper.Type = -1;
+    }
+
+    UnRegisterBuff(eBuff_GMEffect, o);
+
+    c->CtlCode = 0;
+    SetCharacterScale(c);
+    SetPlayerStop(c);
+    return c;
+}
+
+CHARACTER* CreateHellGate(char* ID, int Key, EMonsterType Index, int x, int y, int CreateFlag)
+{
+    CHARACTER* portal = CreateMonster(Index, x, y, Key);
+    portal->Level = Index - 152 + 1;
+
+    // The packet's name holds MAX_USERNAME_SIZE bytes, without a terminator when it is full.
+    wchar_t ownerName[MAX_USERNAME_SIZE + 1]{};
+    CMultiLanguage::ConvertFromUtf8(ownerName, ID, MAX_USERNAME_SIZE);
+
+    // The gate shows its owner: "Magic stone of <owner>".
+    // _TRUNCATE: swprintf_s would abort the MSVC client on a long name.
+    _snwprintf_s(portal->ID, std::size(portal->ID), _TRUNCATE, I18N::Game::MagicStoneOfOwner, ownerName);
+
+    if (portal->Level == 7)
+        portal->Object.SubType = 1;
+
+    return portal;
+}
+
+bool IsBackItem(const CHARACTER* c, int iType)
+{
+    int iBowType = gCharacterManager.GetEquipedBowType(c);
+    if (iBowType != BOWTYPE_NONE)
+    {
+        return true;
+    }
+
+    if (iType >= MODEL_SWORD && iType < MODEL_SHIELD + MAX_ITEM_INDEX && !GameLogic::Items::IsSummonerBookModel(iType))
+    {
+        return true;
+    }
+
+    return false;
+}
+
+bool AreWeaponsOnBack(const CHARACTER* c, const OBJECT* o)
+{
+    bool bBindBack = false;
+
+    if (c->SafeZone)
+    {
+        bBindBack = true;
+    }
+    if ((o->CurrentAction >= PLAYER_GREETING1 && o->CurrentAction <= PLAYER_SALUTE1) ||
+        o->CurrentAction == PLAYER_POINT_DANCE)
+    {
+        bBindBack = true;
+    }
+    if ((gMapManager.WorldActive == WD_7ATLANSE || gMapManager.InHellas() ||
+         gMapManager.WorldActive == WD_67DOPPLEGANGER3) &&
+        (o->CurrentAction == PLAYER_WALK_SWIM || o->CurrentAction == PLAYER_RUN_SWIM))
+    {
+        bBindBack = true;
+    }
+
+    if (gMapManager.InBloodCastle() == true)
+    {
+        bBindBack = false;
+        // Note: Removed legacy 'if (IsGMCharacter()) return bBindBack;' early exit
+        // so GM characters display wings, pets, and quest items in Blood Castle.
+    }
+    if (gMapManager.InChaosCastle() == true)
+    {
+        bBindBack = false;
+    }
+    return bBindBack;
+}
+
+// Whether RenderCharacterBackItem draws weapon `index` on the back: an earlier weapon on the back keeps the later
+// ones there, ammunition always goes there, and the rest only where the weapons are bound to the back.
+bool DrawsWeaponOnBack(const CHARACTER* c, const OBJECT* o, int index)
+{
+    if (o->Type != MODEL_PLAYER || c->Weapon[index].Type < 0)
+        return false;
+    const bool bindBack = AreWeaponsOnBack(c, o);
+    bool back = false;
+    for (int i = 0; i <= index; ++i)
+    {
+        int type = c->Weapon[i].Type;
+        if (type < 0)
+            continue;
+        if (i == 0 && o->Kind == KIND_NPC && gMapManager.WorldActive == WD_0LORENCIA && o->SubType >= MODEL_SKELETON1 &&
+            o->SubType <= MODEL_SKELETON3)
+        {
+            back = true;
+            type = MODEL_GOLDEN_CROSSBOW;
+        }
+        if (IsBackItem(c, type))
+            back = true;
+        if (!GameLogic::Items::IsAmmunitionModel(type) && !bindBack)
+            back = false;
+    }
+    return back;
+}
+
+// The bones the carried parts hang from and the animation they play, from the character's state: the update advances
+// them and the draw shows them, so no draw sets a part the update reads.
+void PrepareCarriedParts(CHARACTER* c)
+{
+    OBJECT* o = &c->Object;
+    PART_t* w = &c->Wing;
+    if (RendersWingCarriedModels(c))
+    {
+        // What the monster carries on its wing part plays its first action.
+        w->CurrentAction = 1;
+        w->PriorAction = 1;
+        w->PlaySpeed = 0.2f;
+        return;
+    }
+    if (o->Type != MODEL_PLAYER)
+        return;
+
+    if (!gMapManager.InChaosCastle() && w->Type != -1)
+    {
+        w->LinkBone = IsLinkedCape(w->Type) ? 19 : 47;
+        w->PlaySpeed = IsFlying(o) ? (w->Type == MODEL_WING_OF_STORM ? 0.5f : 1.f) : 0.25f;
+    }
+    else if (BloodCastleQuestItem(c) != 0)
+    {
+        // The quest item plays on the wing part.
+        w->LinkBone = 47;
+        w->PlaySpeed = QuestItemPlaySpeed(o);
+    }
+
+    if (!gMapManager.InChaosCastle() && c->Helper.Type == MODEL_IMP)
+    {
+        c->Helper.LinkBone = 34;
+        c->Helper.PlaySpeed = 0.5f;
+    }
+
+    // A Stinger Bow on the back flaps its wings.
+    for (int i = 0; i < 2; ++i)
+    {
+        if (c->Weapon[i].Type == MODEL_STINGER_BOW && DrawsWeaponOnBack(c, o, i))
+        {
+            c->Weapon[1].CurrentAction = 2;
+            c->Weapon[1].PlaySpeed = 0.25f;
+        }
+    }
+}
+
+bool IsFlying(const OBJECT* o)
+{
+    return o->CurrentAction == PLAYER_FLY || o->CurrentAction == PLAYER_FLY_CROSSBOW;
+}
+
+bool IsLinkedCape(int type)
+{
+    return type == MODEL_CAPE_OF_EMPEROR || type == MODEL_CAPE_OF_OVERRULE;
+}
+
+int BloodCastleQuestItem(const CHARACTER* c)
+{
+    if (!gMapManager.InBloodCastle())
+        return 0;
+    switch (c->EtcPart)
+    {
+    case 1:
+        return MODEL_DIVINE_STAFF_OF_ARCHANGEL;
+    case 2:
+        return MODEL_DIVINE_SWORD_OF_ARCHANGEL;
+    case 3:
+        return MODEL_DIVINE_CB_OF_ARCHANGEL;
+    }
+    return 0;
+}
+
+float QuestItemPlaySpeed(const OBJECT* o)
+{
+    return IsFlying(o) ? 1.f : 0.25f;
+}
+
+bool IsSkeletonGuard(const OBJECT* o)
+{
+    return o->Kind == KIND_NPC && gMapManager.WorldActive == WD_0LORENCIA && o->Type == MODEL_PLAYER &&
+           o->SubType >= MODEL_SKELETON1 && o->SubType <= MODEL_SKELETON3;
+}
+
+int BackWeaponType(const CHARACTER* c, const OBJECT* o, int index)
+{
+    return index == 0 && IsSkeletonGuard(o) ? MODEL_GOLDEN_CROSSBOW : c->Weapon[index].Type;
+}
+
+PART_t BackWeaponPart(const CHARACTER* c)
+{
+    PART_t part = c->Wing;
+    part.CurrentAction = 0;
+    part.AnimationFrame = 0.f;
+    part.PlaySpeed = 0.f;
+    part.PriorAction = 0;
+    part.PriorAnimationFrame = 0.f;
+    return part;
+}
+
+void ImpOffset(const CHARACTER* c, vec3_t offset)
+{
+    if (IsImpOnRageFighterArmor(c))
+    {
+        Vector(20.f, -5.f, 20.f, offset);
+    }
+    else
+    {
+        Vector(20.f, 0.f, 0.f, offset);
+    }
+}
+
+bool DrawsAttachments(const CHARACTER* c)
+{
+    const OBJECT* o = &c->Object;
+    return !g_isCharacterBuff(o, eBuff_CrywolfNPCHide) && Models[o->Type].NumActions != 0;
+}
+
+namespace
+{
+// The parts RenderCharacter attaches to the character, in its order and at its placements, decided from the
+// character's state: the update advances and poses each before any draw shows it. A part two attachments share (the
+// wing carries the quest item too) takes one step per attachment, each at that attachment's speed.
+void PlanAttachments(CHARACTER* c)
+{
+    OBJECT* o = &c->Object;
+    if (!DrawsAttachments(c))
+        return;
+    const auto plan = [c](float x, float y, float z, PART_t* part, int type, bool link, bool rightHandItem,
+                          int linkBone, float playSpeed, float ownerScale)
+    {
+        if (HidesLinkedPart(c, type))
+            return;
+        const auto bone = static_cast<unsigned char>(linkBone >= 0 ? linkBone : part->LinkBone);
+        Engine::Object::Attachments::Plan(c, part, type, x, y, z, link, rightHandItem, bone, ownerScale, playSpeed);
+    };
+
+    if (RendersWingCarriedModels(c))
+    {
+        WingCarriedModel models[2];
+        const int count = WingCarriedModels(c, models);
+        for (int i = 0; i < count; ++i)
+        {
+            const WingCarriedModel& m = models[i];
+            plan(m.x, m.y, m.z, &c->Wing, m.type, m.link, true, m.bone, c->Wing.PlaySpeed, m.scale);
+        }
+    }
+    if (DrawsNextGradeObjects(c))
+    {
+        ForEachNextGradeObject(c, [&plan, o](PART_t* part, int type, int bone)
+                               { plan(0.f, 0.f, 0.f, part, type, true, true, bone, part->PlaySpeed, o->Scale); });
+    }
+    for (int i = 0; i < 2; ++i)
+    {
+        if (g_CMonkSystem.EqualItemModelType(c->Weapon[i].Type) != MODEL_PHOENIX_SOUL_STAR)
+            continue;
+        const LinkOffset at = PhoenixGloveOffset(i);
+        plan(at.x, at.y, at.z, &c->Weapon[i], MODEL_SWORD_35_WING, true, true, PhoenixGloveBone(i),
+             c->Weapon[i].PlaySpeed, o->Scale);
+    }
+
+    if (o->Type == MODEL_PLAYER)
+    {
+        constexpr int backBone = 47;
+        PART_t backWeapon = BackWeaponPart(c);
+        for (int i = 0; i < 2; ++i)
+        {
+            const int type = BackWeaponType(c, o, i);
+            if (!DrawsWeaponOnBack(c, o, i) || g_CMonkSystem.IsSwordformGloves(type))
+                continue;
+            if (type == MODEL_STINGER_BOW)
+                plan(0.f, 0.f, 15.f, &c->Weapon[1], type, true, true, backBone, c->Weapon[1].PlaySpeed, o->Scale);
+            else
+                plan(0.f, 0.f, 15.f, &backWeapon, type, true, i == 0, backBone, 0.f, o->Scale);
+        }
+        if (const int questItem = BloodCastleQuestItem(c))
+            plan(0.f, 0.f, 15.f, &c->Wing, questItem, true, true, backBone, QuestItemPlaySpeed(o), o->Scale);
+        if (!gMapManager.InChaosCastle())
+        {
+            PART_t* w = &c->Wing;
+            if (w->Type != -1)
+                plan(0.f, 0.f, 15.f, w, w->Type, IsLinkedCape(w->Type), true, -1, w->PlaySpeed, o->Scale);
+            if (c->Helper.Type == MODEL_IMP)
+            {
+                vec3_t at;
+                ImpOffset(c, at);
+                plan(at[0], at[1], at[2], &c->Helper, MODEL_IMP, false, true, -1, c->Helper.PlaySpeed, o->Scale);
+            }
+        }
+    }
+
+    if (!AreWeaponsOnBack(c, o))
+    {
+        for (int i = 0; i < 2; ++i)
+        {
+            PART_t* w = &c->Weapon[i];
+            if (DrawsHeldWeapon(c, i) && !g_CMonkSystem.IsSwordformGloves(w->Type))
+                plan(0.f, 0.f, 0.f, w, w->Type, false, true, -1, w->PlaySpeed, o->Scale);
+        }
+    }
+}
+} // namespace
+
+bool RenderCharacterBackItem(const CHARACTER* c, const OBJECT* o, bool bTranslate)
+{
+    const bool bBindBack = AreWeaponsOnBack(c, o);
+
+    if (o->Type == MODEL_PLAYER)
+    {
+        bool bBack = false;
+        int iBackupType = -1;
+
+        for (int i = 0; i < 2; ++i)
+        {
+            int iType = c->Weapon[i].Type;
+            int iLevel = c->Weapon[i].Level;
+            int iOption1 = c->Weapon[i].ExcellentFlags;
+
+            if (iType < 0)
+                continue;
+
+            if (IsSkeletonGuard(o) && i == 0)
+                iLevel = 8;
+            iType = BackWeaponType(c, o, i);
+            bBack = DrawsWeaponOnBack(c, o, i);
+
+            // 			if(iBackupType == iType)
+            // 			{
+            // 				bBack = false;
+            // 			}
+
+            if (bBack && iType != -1)
+            {
+                // Carried on the back bone, whatever the wing hangs from.
+                constexpr int backBone = 47;
+                PART_t t_Part = BackWeaponPart(c);
+
+                if (iType == MODEL_STINGER_BOW)
+                {
+                    // Its wings flap on the back, as PrepareCarriedParts set them.
+                    RenderLinkObject(0.f, 0.f, 15.f, c, &c->Weapon[1], iType, iLevel, iOption1, true, bTranslate, 0,
+                                     true, backBone);
+                }
+                else if (g_CMonkSystem.IsSwordformGloves(iType))
+                    g_CMonkSystem.RenderSwordformGloves(c, iType, i, o->Alpha, bTranslate);
+                else
+                {
+                    bool bRightHandItem = false;
+                    if (i == 0)
+                        bRightHandItem = true;
+                    RenderLinkObject(0.f, 0.f, 15.f, c, &t_Part, iType, iLevel, iOption1, true, bTranslate, 0,
+                                     bRightHandItem, backBone);
+                }
+            }
+
+            iBackupType = iType;
+        }
+
+        // The Archangel quest item, on the back bone whatever the wing hangs from; it plays on the wing.
+        if (const int questItem = BloodCastleQuestItem(c))
+            RenderLinkObject(0.f, 0.f, 15.f, c, &c->Wing, questItem, 0, 0, true, bTranslate, 0, true, 47);
+
+        RenderParts(c);
+
+        if (gMapManager.InChaosCastle() == false)
+        {
+            const PART_t* w = &c->Wing;
+            if (w->Type != -1)
+            {
+                // Its bone is the one PrepareCarriedParts set.
+                RenderLinkObject(0.f, 0.f, 15.f, c, w, w->Type, w->Level, w->ExcellentFlags, IsLinkedCape(w->Type),
+                                 bTranslate);
+            }
+
+            // 사탄
+            int iType = c->Helper.Type;
+            int iLevel = c->Helper.Level;
+            int iOption1 = 0;
+            if (iType == MODEL_IMP)
+            {
+                const PART_t* w = &c->Helper;
+                iOption1 = w->ExcellentFlags;
+                vec3_t at;
+                ImpOffset(c, at);
+                RenderLinkObject(at[0], at[1], at[2], c, w, iType, iLevel, iOption1, false, bTranslate);
+            }
+        }
+    }
+
+    return bBindBack;
+}
+
+bool IsPlayer(CHARACTER* c)
+{
+    return c && c->Object.Kind == KIND_PLAYER;
+}
+
+bool IsMonster(CHARACTER* c)
+{
+    return c && c->Object.Kind == KIND_MONSTER;
+}
