@@ -11320,7 +11320,8 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                         b->TransformPosition(o->BoneTransform[0], p, Position, true);
                         CreateParticle(BITMAP_WATERFALL_2, Position, o->Angle, o->Light, 3);
                     }
-                    else if (EquipmentLevelSet == 15 && rand_fps_check(1))
+                    else if (EquipmentLevelSet == 15 && rand_fps_check(1) &&
+                             !GameConfig::GetInstance().GetHidePlus15Effect())
                     {
                         Vector(0.0f, -20.0f, 50.0f, p);
                         b->TransformPosition(o->BoneTransform[0], p, Position, true);
@@ -11400,7 +11401,7 @@ void UpdatePlayerEffects(CHARACTER* c, OBJECT* o, BMD* b)
                             CreateJoint(BITMAP_FLARE + 1, o->Position, o->Position, o->Angle, 7, o, 20, 40, 1);
                         }
                     }
-                    else if (EquipmentLevelSet == 15)
+                    else if (EquipmentLevelSet == 15 && !GameConfig::GetInstance().GetHidePlus15Effect())
                     {
                         if (Random::Rand() % 6 == 0)
                         {
